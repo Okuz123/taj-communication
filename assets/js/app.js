@@ -253,6 +253,12 @@ window.App = (function () {
 
   function chrome() {
     $("#header").innerHTML = header();
+    const sharedBroadcast = window.TajBroadcast?.bar?.();
+    if (sharedBroadcast) {
+      const broadcastHost = document.createElement("div");
+      broadcastHost.innerHTML = sharedBroadcast;
+      if (broadcastHost.firstElementChild) $("#header").appendChild(broadcastHost.firstElementChild);
+    }
     $("#footer").innerHTML = footer();
     $("#drawer").innerHTML = drawer();
     const mobile = document.createElement("nav");
