@@ -21,7 +21,8 @@ window.Store.add=function(order){
 };
 const originalOpen=window.Shop?.openOrderWhatsApp;
 if(typeof originalOpen==="function")window.Shop.openOrderWhatsApp=async function(order,afterSend){
- try{if(window.TAJ_LAST_ORDER_PROMISE){await window.TAJ_LAST_ORDER_PROMISE;window.TAJ_LAST_ORDER_PROMISE=null;}}
+ const oldId=order?.id;
+ try{if(window.TAJ_LAST_ORDER_PROMISE){await window.TAJ_LAST_ORDER_PROMISE;window.TAJ_LAST_ORDER_PROMISE=null;}if(oldId&&order?.id!==oldId&&location.hash==="#/order/"+oldId)location.hash="#/order/"+order.id;}
  catch(error){if(window.toast)window.toast("Your request could not be saved online: "+(error.message||"Please try again."),"err");return false;}
  return originalOpen.call(this,order,afterSend);
 };
