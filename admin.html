@@ -4,125 +4,173 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TAJ COMMUNICATION — Owner Admin</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/js/supabase-config.js"></script>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#101827;color:#f4f6fb;font:15px Arial,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:#101827;color:#eef2ff;font:15px system-ui,Arial}
 main{max-width:1050px;margin:35px auto;padding:18px}
-.panel{background:#1c293c;border:1px solid #35445c;border-radius:12px;padding:20px;margin:15px 0}
-input,button{padding:12px;border-radius:7px;border:1px solid #60718a;margin:5px 0;font-size:15px}
-input{width:100%;background:#101827;color:white}
-button{background:#e6ad43;color:#171717;font-weight:bold;cursor:pointer}
-pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#101827;padding:12px;border-radius:8px}
-.hidden{display:none}
-small{color:#b9c5d8}
+.panel{background:#1c293b;border:1px solid #34445c;border-radius:14px;padding:22px;margin:14px 0}
+h1,h2{margin-top:0}input,button{font:inherit;padding:12px;border-radius:8px;border:1px solid #52627a}
+input{display:block;width:100%;margin:10px 0;background:#101827;color:white}
+button{background:#2563eb;color:white;border:0;cursor:pointer;margin:5px 5px 5px 0}
+button.secondary{background:#475569}
+small,.muted{color:#aab8cc}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#101827;padding:12px;border-radius:8px;max-height:360px;overflow:auto}
+#dashboard,#logout{display:none}#status{white-space:pre-wrap;color:#fbbf24}
 </style>
 </head>
 <body>
 <main>
-<h1>TAJ COMMUNICATION</h1>
-<p>Secure owner administration</p>
+  <h1>TAJ COMMUNICATION</h1>
+  <p class="muted">Secure owner administration</p>
 
-<section class="panel" id="login">
-<h2>Owner Login</h2>
-<input id="email" type="email" autocomplete="username" placeholder="Owner email">
-<input id="password" type="password" autocomplete="current-password" placeholder="Password">
-<button id="loginBtn">Sign in</button>
-<p id="loginMessage" role="status"></p>
-</section>
+  <section class="panel" id="login">
+    <h2>Owner sign in</h2>
+    <p class="muted">Use the existing Supabase Auth owner account.</p>
+    <form id="loginForm">
+      <input id="email" type="email" autocomplete="username" placeholder="Owner email" required>
+      <input id="password" type="password" autocomplete="current-password" placeholder="Password" required>
+      <button id="loginButton" type="submit">Sign in securely</button>
+    </form>
+  </section>
 
-<section class="hidden" id="dashboard">
-<div class="panel">
-<h2>Owner dashboard</h2>
-<p id="ownerStatus">Checking owner permissions…</p>
-<button id="refreshBtn">Refresh data</button>
-<button id="logoutBtn">Sign out</button>
-</div>
-<div class="panel">
-<h2>Orders</h2>
-<div id="orders">Not loaded</div>
-</div>
-<div class="panel">
-<h2>Products</h2>
-<div id="products">Not loaded</div>
-</div>
-</section>
+  <section class="panel" id="dashboard">
+    <h2>Owner dashboard</h2>
+    <p id="ownerInfo" class="muted"></p>
+    <button id="refreshButton">Refresh products and orders</button>
+    <button id="logout" class="secondary">Sign out</button>
+    <h3>Products</h3>
+    <pre id="products">Not loaded</pre>
+    <h3>Orders</h3>
+    <pre id="orders">Not loaded</pre>
+  </section>
+  <p id="status" role="status"></p>
 </main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/js/supabase-config.js"></script>
 <script>
-(async function(){
- const message=document.getElementById("loginMessage");
- const loginPanel=document.getElementById("login");
- const dashboard=document.getElementById("dashboard");
- const say=(s)=>message.textContent=s;
+(async function () {
+  "use strict";
+  const status = document.getElementById("status");
+  const loginPanel = document.getElementById("login");
+  const dashboard = document.getElementById("dashboard");
+  const logoutButton = document.getElementById("logout");
+  const loginButton = document.getElementById("loginButton");
 
- if(!window.supabase || !window.TAJ_SUPABASE_URL ||
-    !window.TAJ_SUPABASE_PUBLISHABLE_KEY){
-   say("Supabase configuration or SDK is missing. Check assets/js/supabase-config.js.");
-   return;
- }
+  function say(message) { status.textContent = message; }
 
- const db=window.supabase.createClient(
-   window.TAJ_SUPABASE_URL,
-   window.TAJ_SUPABASE_PUBLISHABLE_KEY
- );
+  const url = window.TAJ_SUPABASE_URL;
+  const key = window.TAJ_SUPABASE_PUBLISHABLE_KEY;
 
- async function checkOwner(){
-   const {data:{session},error:sessionError}=await db.auth.getSession();
-   if(sessionError) throw sessionError;
-   if(!session) return false;
+  if (!window.supabase || !url || !key) {
+    say("Setup error: Supabase JS or the public Supabase configuration was not loaded. Check assets/js/supabase-config.js.");
+    return;
+  }
 
-   const {data,isError,error}=await db.rpc("taj_is_owner");
-   if(error) throw error;
-   if(data!==true) throw new Error("This account does not have owner permission.");
+  // This is the public publishable key, never the service-role key.
+  const client = window.supabase.createClient(url, key, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+  });
 
-   loginPanel.classList.add("hidden");
-   dashboard.classList.remove("hidden");
-   document.getElementById("ownerStatus").textContent=
-     "Owner verified: "+session.user.email;
-   await loadData();
-   return true;
- }
+  async function loadOwnerDashboard() {
+    say("Checking signed-in account permissions…");
+    const { data: sessionData, error: sessionError } = await client.auth.getSession();
+    if (sessionError) throw sessionError;
+    const session = sessionData && sessionData.session;
+    if (!session) {
+      loginPanel.style.display = "block";
+      dashboard.style.display = "none";
+      logoutButton.style.display = "none";
+      say("Sign in with the owner account.");
+      return;
+    }
 
- async function loadTable(table,target){
-   const el=document.getElementById(target);
-   el.textContent="Loading…";
-   const {data,error}=await db.from(table).select("*").limit(100);
-   if(error){
-     el.textContent="Could not load "+table+": "+error.message;
-     return;
-   }
-   const pre=document.createElement("pre");
-   pre.textContent=JSON.stringify(data,null,2);
-   el.replaceChildren(pre);
- }
+    const { data: isOwner, error: ownerError } = await client.rpc("taj_is_owner");
+    if (ownerError) throw ownerError;
+    if (isOwner !== true) {
+      await client.auth.signOut();
+      loginPanel.style.display = "block";
+      dashboard.style.display = "none";
+      say("Access denied: this signed-in account is not verified as an owner. No admin data was opened.");
+      return;
+    }
 
- async function loadData(){
-   await Promise.all([
-     loadTable("shop_orders","orders"),
-     loadTable("products","products")
-   ]);
- }
+    loginPanel.style.display = "none";
+    dashboard.style.display = "block";
+    logoutButton.style.display = "inline-block";
+    document.getElementById("ownerInfo").textContent =
+      "Owner verified: " + session.user.email + " · " + session.user.id;
+    say("Owner verified. Loading data using your authenticated session…");
+    await refreshData();
+  }
 
- document.getElementById("loginBtn").onclick=async()=>{
-   say("Signing in…");
-   const email=document.getElementById("email").value.trim();
-   const password=document.getElementById("password").value;
-   const {error}=await db.auth.signInWithPassword({email,password});
-   if(error){say(error.message);return;}
-   try{await checkOwner();}catch(e){say(e.message);}
- };
+  async function refreshData() {
+    say("Loading products and orders…");
+    const [productsResult, ordersResult] = await Promise.all([
+      client.from("products").select("*").limit(100),
+      client.from("shop_orders").select("*").order("created_at", { ascending: false }).limit(100)
+    ]);
 
- document.getElementById("refreshBtn").onclick=async()=>{
-   await loadData();
- };
- document.getElementById("logoutBtn").onclick=async()=>{
-   await db.auth.signOut();
-   dashboard.classList.add("hidden");
-   loginPanel.classList.remove("hidden");
-   say("Signed out.");
- };
- try{await checkOwner();}catch(e){say(e.message);}
+    document.getElementById("products").textContent = productsResult.error
+      ? "Products query error: " + productsResult.error.message
+      : JSON.stringify(productsResult.data, null, 2);
+
+    document.getElementById("orders").textContent = ordersResult.error
+      ? "Orders query error: " + ordersResult.error.message
+      : JSON.stringify(ordersResult.data, null, 2);
+
+    if (productsResult.error || ordersResult.error) {
+      say("Owner verified, but one or more data queries were blocked or failed. Read the error shown in the relevant section.");
+    } else {
+      say("Owner verified. Products and orders query completed.");
+    }
+  }
+
+  document.getElementById("loginForm").addEventListener("submit", async function (event) {
+    event.preventDefault();
+    loginButton.disabled = true;
+    say("Signing in…");
+    try {
+      const { error } = await client.auth.signInWithPassword({
+        email: document.getElementById("email").value.trim(),
+        password: document.getElementById("password").value
+      });
+      if (error) throw error;
+      await loadOwnerDashboard();
+    } catch (error) {
+      say("Sign-in/check failed: " + (error.message || String(error)));
+    } finally {
+      loginButton.disabled = false;
+    }
+  });
+
+  document.getElementById("refreshButton").addEventListener("click", async function () {
+    try { await refreshData(); }
+    catch (error) { say("Refresh failed: " + (error.message || String(error))); }
+  });
+
+  logoutButton.addEventListener("click", async function () {
+    const { error } = await client.auth.signOut();
+    if (error) say("Sign-out error: " + error.message);
+    else {
+      dashboard.style.display = "none";
+      logoutButton.style.display = "none";
+      loginPanel.style.display = "block";
+      say("Signed out.");
+    }
+  });
+
+  try {
+    await loadOwnerDashboard();
+    client.auth.onAuthStateChange(function () {
+      // Session state is checked again after auth changes.
+      setTimeout(function () {
+        loadOwnerDashboard().catch(function (error) {
+          say("Account check failed: " + (error.message || String(error)));
+        });
+      }, 0);
+    });
+  } catch (error) {
+    say("Admin setup/check failed: " + (error.message || String(error)));
+  }
 })();
 </script>
 </body>
