@@ -85,3 +85,9 @@ textarea.v27-input{resize:vertical;min-height:88px}
  .v27-mobile-nav button{border:0;background:transparent;color:#64748b;display:grid;place-items:center;gap:3px;min-height:47px;font-size:9px;font-weight:800}.v27-mobile-nav button span{font-size:18px}.v27-mobile-nav button.active{color:#2563eb}
 }
 @media(prefers-reduced-motion:reduce){.v27-admin-shell *{transition:none!important;scroll-behavior:auto!important}}
+
+.v27-archive-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,.7fr) auto;align-items:center;gap:10px;padding:12px 0;border-top:1px solid #edf1f7}
+.v27-archive-row>div{display:grid;gap:4px;min-width:0}.v27-archive-row b{font-size:12px}.v27-archive-row small{font-size:10px;color:#7b8799;overflow-wrap:anywhere}
+.v27-order-extra{margin:12px 0;padding:11px;background:#f8faff;border:1px solid #e8edf6;border-radius:10px}
+.v27-order-extra small{font-size:10px;font-weight:800;color:#64748b}.v27-order-extra pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto;font-size:10px;color:#475569;margin:8px 0 0}
+@media(max-width:620px){.v27-archive-row{grid-template-columns:1fr}.v27-archive-row .v27-btn{width:100%}}
