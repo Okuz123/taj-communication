@@ -1,0 +1,456 @@
+===== PROJECT STATUS =====
+ M supabase/functions/create-order/index.ts
+?? DATABASE-REVIEW.txt
+?? PROJECT-HANDOVER.txt
+?? TAJ-FRONTEND-REPORT.txt
+?? TAJ-NEXT-CHECK.txt
+?? assets/js/supabase-config.js
+?? supabase/TAJ-CORRECTED-SETUP.sql
+?? supabase/TAJ-MIGRATIONS-ONLY.sql
+?? supabase/TAJ-MIGRATIONS-TRANSACTION.sql
+?? supabase/combined-production-setup.sql
+?? taj-v10-source.zip
+===== SUPABASE SCRIPT REFERENCES =====
+1:<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#10213b"><title>TAJ COMMUNICATION</title><link rel="manifest" href="manifest.json"><link rel="stylesheet" href="assets/css/styles.css"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet"></head><body><header class="header" id="header"></header><main id="view"></main><footer class="footer" id="footer"></footer><div class="drawer" id="drawer"></div><script src="assets/js/config.js"></script><script src="assets/js/data.js"></script><script src="assets/js/core.js"></script><script src="assets/js/views.js"></script><script src="assets/js/admin.js"></script><script src="assets/js/app.js"></script></body></html>
+===== LOGIN AND REGISTER FORM HANDLERS =====
+assets/js/admin.js:609:    const list=Store.read();list.forEach(o=>{if(o.accountId===id){o.accountTransferHistory=Array.isArray(o.accountTransferHistory)?o.accountTransferHistory:[];o.accountTransferHistory.push({fromAccountId:id,toAccountId:null,transferredAt:now,action:'account-deleted-archived'});delete o.accountId;delete o.accountName;o.previousAccountId=id;}});Store.mem=list;Store.write();localStorage.setItem(TajAccounts.KEY,JSON.stringify(rows.filter(x=>x.id!==id)));Admin.audit?.('account_deleted_archived',{accountId:id,orders:linked.length,at:now});if(sessionStorage.getItem(TajAccounts.SESSION)===id)TajAccounts.logout();toast('Account deleted. Orders retained in archive.');renderTab('accounts');
+assets/js/views.js:1219:  const html = `<section class="section wrap taj-auth-page"><div class="taj-auth-card"><div class="eyebrow">TAJ COMMUNICATION · CUSTOMER ACCOUNT</div><h1 class="h1 mt-8">Create your account</h1><p class="lead mt-8">Create an account with your name, 10-digit mobile number, email address and password.</p><div class="taj-auth-benefits"><span>✓ Save your requests</span><span>✓ View order history</span><span>✓ Request eligible changes</span></div><form id="taj-register-form" class="stack mt-20"><label>Full name<input name="name" autocomplete="name" required maxlength="80" placeholder="Your full name"></label><label>Mobile number <span class="taj-phone-input"><span>+91</span><input name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" required minlength="10" maxlength="10" pattern="[6-9][0-9]{9}" placeholder="10-digit mobile number"></span></label><label>Email address<input name="email" type="email" autocomplete="email" required placeholder="you@example.com"></label><label>Create password<input name="password" type="password" autocomplete="new-password" required minlength="10" placeholder="At least 10 characters"></label><label>Confirm password<input name="confirm" type="password" autocomplete="new-password" required minlength="10" placeholder="Enter password again"></label><label class="taj-check"><input name="terms" type="checkbox" required> <span>I agree to the website terms and privacy notice.</span></label><button class="btn btn-block" type="submit">Create account</button></form><div id="taj-register-notice" class="taj-auth-notice" role="status"></div><p class="small mt-16">Already have an account? <a href="#/login">Login</a>. <a href="#/home">Browse website</a> · <a href="#/guide">How to use</a>.</p><p class="small">Use at least 10 characters with uppercase, lowercase, a number and a symbol. Your password is never shown to admin.</p></div></section>`;
+assets/js/views.js:1220:  return { title: "Create account — TAJ COMMUNICATION", html, mount(root) { const f=root.querySelector('#taj-register-form'); if(f){const phoneInput=f.querySelector('[name=phone]'),emailInput=f.querySelector('[name=email]');const checkUnique=()=>{const users=TajAccounts.all(),phone=String(phoneInput?.value||'').replace(/\D/g,''),email=String(emailInput?.value||'').trim().toLowerCase();if(phone.length===10&&users.some(u=>u.phone===phone))phoneInput.setCustomValidity('This mobile number is already linked to an active account. Please login or contact the shop.');else phoneInput.setCustomValidity('');if(email&&users.some(u=>String(u.email||'').trim().toLowerCase()===email))emailInput.setCustomValidity('This email address is already linked to an active account. Please login or use another email.');else emailInput.setCustomValidity('');};phoneInput?.addEventListener('input',checkUnique);emailInput?.addEventListener('input',checkUnique);} f?.addEventListener('submit',async e=>{e.preventDefault();const fd=new FormData(f),notice=root.querySelector('#taj-register-notice');const name=String(fd.get('name')||'').trim(),phone=String(fd.get('phone')||'').replace(/\D/g,''),email=String(fd.get('email')||'').trim().toLowerCase(),pw=String(fd.get('password')||''),confirmPw=String(fd.get('confirm')||'');if(pw!==confirmPw){notice.textContent='Passwords do not match.';notice.classList.add('is-visible');return;}if(!/^[6-9]\d{9}$/.test(phone)){notice.textContent='Enter a valid 10-digit Indian mobile number.';notice.classList.add('is-visible');return;}if(!email||!Validate.email(email)){notice.textContent='Enter a valid email address.';notice.classList.add('is-visible');return;}try{await TajAccounts.register({name,phone,email,password:pw});toast('Account created successfully');location.hash='#/account';}catch(err){notice.textContent=err.message||'Could not create account.';notice.classList.add('is-visible');}}); } };
+assets/js/views.js:1228:  const html = `<section class="section wrap taj-auth-page"><div class="taj-auth-card"><div class="eyebrow">TAJ COMMUNICATION · CUSTOMER ACCOUNT</div><h1 class="h1 mt-8">Welcome back</h1><p class="lead mt-8">Login to continue with your order and manage your requests.</p><form id="taj-login-form" class="stack mt-20"><label>Mobile number <span class="taj-phone-input"><span>+91</span><input name="phone" type="tel" inputmode="numeric" autocomplete="username" required minlength="10" maxlength="10" pattern="[6-9][0-9]{9}" placeholder="10-digit mobile number"></span></label><label>Password<input name="password" type="password" autocomplete="current-password" required placeholder="Your password"></label><button class="btn btn-block" type="submit">Login</button></form><div id="taj-login-notice" class="taj-auth-notice" role="status"></div><p class="small mt-16">New to TAJ? <a href="#/register">Create an account</a>. <a href="#/home">Browse website</a> · <a href="#/guide">How to use</a>.</p><p class="small">Enter the same 10-digit mobile number used when registering.</p></div></section>`;
+assets/js/views.js:1229:  return { title: "Customer login — TAJ COMMUNICATION", html, mount(root) { root.querySelector('#taj-login-form')?.addEventListener('submit',async e=>{e.preventDefault();const fd=new FormData(e.currentTarget),n=root.querySelector('#taj-login-notice');try{await TajAccounts.login(String(fd.get('phone')||''),String(fd.get('password')||''));toast('Login successful');const back=sessionStorage.getItem('taj.afterLogin')||'#/account';sessionStorage.removeItem('taj.afterLogin');location.hash=back.replace(/^#/, '');}catch(err){n.textContent=err.message||'Login failed.';n.classList.add('is-visible');}}); } };
+assets/js/views.js:1241:  return {title:'My account — TAJ COMMUNICATION',html,mount(root){root.querySelector('#taj-logout')?.addEventListener('click',()=>{TajAccounts.logout();toast('Logged out');location.hash='#/home';});root.querySelectorAll('[data-customer-order]').forEach(form=>form.addEventListener('submit',e=>{e.preventDefault();const id=form.dataset.customerOrder,order=Store.get(id),message=String(new FormData(form).get('message')||'').trim();if(!order||order.accountId!==user.id){toast('Order not found in your account.','err');return;}if(!message||message.length>2000){toast('Enter a message up to 2,000 characters.','err');return;}Store.addMessage(id,'customer',message);toast('Message sent to the shop.');App.render();}));}};
+===== ORDER SUBMISSION HANDLERS =====
+===== CUSTOMER PROFILE AND ORDER TABLES =====
+supabase/TAJ-CORRECTED-SETUP.sql:40:create table if not exists public.shop_orders (
+supabase/TAJ-CORRECTED-SETUP.sql:42:  public_reference text unique not null,
+supabase/TAJ-CORRECTED-SETUP.sql:61:create policy "public read published products" on public.products for select to anon, authenticated using (published = true and availability <> 'hidden');
+supabase/TAJ-CORRECTED-SETUP.sql:65:create policy "admins manage products" on public.products for all to authenticated
+supabase/TAJ-CORRECTED-SETUP.sql:70:create policy "admins read orders" on public.shop_orders for select to authenticated
+supabase/TAJ-CORRECTED-SETUP.sql:73:create policy "admins update orders" on public.shop_orders for update to authenticated
+supabase/TAJ-CORRECTED-SETUP.sql:79:create policy "anonymous analytics insert" on public.visitor_events for insert to anon, authenticated with check (true);
+supabase/TAJ-CORRECTED-SETUP.sql:81:create policy "admins read analytics" on public.visitor_events for select to authenticated
+supabase/TAJ-CORRECTED-SETUP.sql:121:create table if not exists public.customer_profiles (
+supabase/TAJ-CORRECTED-SETUP.sql:130:create policy "customer reads own profile" on public.customer_profiles
+supabase/TAJ-CORRECTED-SETUP.sql:133:create policy "customer inserts own profile" on public.customer_profiles
+supabase/TAJ-CORRECTED-SETUP.sql:136:create policy "customer updates own profile" on public.customer_profiles
+supabase/TAJ-CORRECTED-SETUP.sql:139:create policy "admins read customer profiles" on public.customer_profiles
+supabase/TAJ-CORRECTED-SETUP.sql:145:  add column if not exists customer_user_id uuid references auth.users(id) on delete set null,
+supabase/TAJ-CORRECTED-SETUP.sql:149:  on public.shop_orders(customer_user_id, created_at desc);
+supabase/TAJ-CORRECTED-SETUP.sql:151:create policy "customers read own orders" on public.shop_orders
+supabase/TAJ-CORRECTED-SETUP.sql:152:  for select to authenticated using (customer_user_id = auth.uid());
+supabase/TAJ-CORRECTED-SETUP.sql:154:create policy "customers create own orders" on public.shop_orders
+supabase/TAJ-CORRECTED-SETUP.sql:155:  for insert to authenticated with check (customer_user_id = auth.uid());
+supabase/TAJ-CORRECTED-SETUP.sql:159:create table if not exists public.customer_consents (
+supabase/TAJ-CORRECTED-SETUP.sql:161:  customer_user_id uuid references auth.users(id) on delete cascade,
+supabase/TAJ-CORRECTED-SETUP.sql:170:create index if not exists customer_consents_user_idx on public.customer_consents(customer_user_id, recorded_at desc);
+supabase/TAJ-CORRECTED-SETUP.sql:173:create policy "customers read own consent" on public.customer_consents
+supabase/TAJ-CORRECTED-SETUP.sql:174:  for select to authenticated using (customer_user_id = auth.uid());
+supabase/TAJ-CORRECTED-SETUP.sql:176:create policy "admins read consent" on public.customer_consents
+supabase/TAJ-CORRECTED-SETUP.sql:192:create policy "admins read analytics" on public.visitor_events
+supabase/TAJ-CORRECTED-SETUP.sql:206:create policy "owners manage ip blocklist" on public.ip_blocklist
+supabase/TAJ-CORRECTED-SETUP.sql:221:create policy "admins read audit logs" on public.admin_audit_logs
+supabase/TAJ-CORRECTED-SETUP.sql:236:create policy "customers read own order history" on public.order_status_history
+supabase/TAJ-CORRECTED-SETUP.sql:238:    exists (select 1 from public.shop_orders o where o.id = order_id and o.customer_user_id = auth.uid())
+supabase/TAJ-CORRECTED-SETUP.sql:241:create policy "admins read order history" on public.order_status_history
+supabase/TAJ-CORRECTED-SETUP.sql:265:  public_reference text unique not null,
+supabase/TAJ-CORRECTED-SETUP.sql:278:create policy "admins read guest enquiries" on public.guest_enquiries
+supabase/TAJ-CORRECTED-SETUP.sql:281:create policy "admins update guest enquiries" on public.guest_enquiries
+supabase/TAJ-CORRECTED-SETUP.sql:288:  customer_user_id uuid not null references auth.users(id) on delete cascade,
+supabase/TAJ-CORRECTED-SETUP.sql:297:create policy "customers create own edit requests" on public.order_edit_requests
+supabase/TAJ-CORRECTED-SETUP.sql:299:    customer_user_id = auth.uid() and exists (
+supabase/TAJ-CORRECTED-SETUP.sql:300:      select 1 from public.shop_orders o where o.id = order_id and o.customer_user_id = auth.uid()
+supabase/TAJ-CORRECTED-SETUP.sql:304:create policy "customers read own edit requests" on public.order_edit_requests
+supabase/TAJ-CORRECTED-SETUP.sql:305:  for select to authenticated using (customer_user_id = auth.uid());
+supabase/TAJ-CORRECTED-SETUP.sql:307:create policy "admins manage edit requests" on public.order_edit_requests
+supabase/TAJ-CORRECTED-SETUP.sql:316:  add column if not exists tracking_code text unique;
+supabase/TAJ-CORRECTED-SETUP.sql:319:set tracking_code = coalesce(tracking_code, 'TAJ-' || upper(replace(gen_random_uuid()::text, '-', '')))
+supabase/TAJ-CORRECTED-SETUP.sql:320:where tracking_code is null;
+supabase/TAJ-CORRECTED-SETUP.sql:322:alter table public.shop_orders alter column tracking_code set not null;
+supabase/TAJ-CORRECTED-SETUP.sql:324:create table if not exists public.order_messages (
+supabase/TAJ-CORRECTED-SETUP.sql:339:create policy "customers read own order messages" on public.order_messages
+supabase/TAJ-CORRECTED-SETUP.sql:342:      where o.id = order_id and o.customer_user_id = auth.uid())
+supabase/TAJ-CORRECTED-SETUP.sql:347:create policy "admins read order messages" on public.order_messages
+supabase/TAJ-CORRECTED-SETUP.sql:352:create policy "customers send own order messages" on public.order_messages
+supabase/TAJ-CORRECTED-SETUP.sql:356:      where o.id = order_id and o.customer_user_id = auth.uid())
+supabase/TAJ-CORRECTED-SETUP.sql:361:create policy "admins send order replies" on public.order_messages
+supabase/TAJ-CORRECTED-SETUP.sql:369:create policy "admins update tracking code" on public.shop_orders
+supabase/TAJ-CORRECTED-SETUP.sql:374:comment on column public.shop_orders.tracking_code is 'Customer-visible order reference assigned/updated by authorised admin.';
+supabase/TAJ-CORRECTED-SETUP.sql:410:create policy "admins manage products" on public.products
+supabase/TAJ-CORRECTED-SETUP.sql:416:create policy "admins read orders" on public.shop_orders
+supabase/TAJ-CORRECTED-SETUP.sql:421:create policy "admins update orders" on public.shop_orders
+supabase/TAJ-CORRECTED-SETUP.sql:427:create policy "admins read analytics" on public.visitor_events
+supabase/TAJ-MIGRATIONS-ONLY.sql:40:create table if not exists public.customer_profiles (
+supabase/TAJ-MIGRATIONS-ONLY.sql:49:create policy "customer reads own profile" on public.customer_profiles
+supabase/TAJ-MIGRATIONS-ONLY.sql:52:create policy "customer inserts own profile" on public.customer_profiles
+supabase/TAJ-MIGRATIONS-ONLY.sql:55:create policy "customer updates own profile" on public.customer_profiles
+supabase/TAJ-MIGRATIONS-ONLY.sql:58:create policy "admins read customer profiles" on public.customer_profiles
+supabase/TAJ-MIGRATIONS-ONLY.sql:64:  add column if not exists customer_user_id uuid references auth.users(id) on delete set null,
+supabase/TAJ-MIGRATIONS-ONLY.sql:68:  on public.shop_orders(customer_user_id, created_at desc);
+supabase/TAJ-MIGRATIONS-ONLY.sql:70:create policy "customers read own orders" on public.shop_orders
+supabase/TAJ-MIGRATIONS-ONLY.sql:71:  for select to authenticated using (customer_user_id = auth.uid());
+supabase/TAJ-MIGRATIONS-ONLY.sql:73:create policy "customers create own orders" on public.shop_orders
+supabase/TAJ-MIGRATIONS-ONLY.sql:74:  for insert to authenticated with check (customer_user_id = auth.uid());
+supabase/TAJ-MIGRATIONS-ONLY.sql:78:create table if not exists public.customer_consents (
+supabase/TAJ-MIGRATIONS-ONLY.sql:80:  customer_user_id uuid references auth.users(id) on delete cascade,
+supabase/TAJ-MIGRATIONS-ONLY.sql:89:create index if not exists customer_consents_user_idx on public.customer_consents(customer_user_id, recorded_at desc);
+supabase/TAJ-MIGRATIONS-ONLY.sql:92:create policy "customers read own consent" on public.customer_consents
+supabase/TAJ-MIGRATIONS-ONLY.sql:93:  for select to authenticated using (customer_user_id = auth.uid());
+supabase/TAJ-MIGRATIONS-ONLY.sql:95:create policy "admins read consent" on public.customer_consents
+supabase/TAJ-MIGRATIONS-ONLY.sql:111:create policy "admins read analytics" on public.visitor_events
+supabase/TAJ-MIGRATIONS-ONLY.sql:125:create policy "owners manage ip blocklist" on public.ip_blocklist
+supabase/TAJ-MIGRATIONS-ONLY.sql:140:create policy "admins read audit logs" on public.admin_audit_logs
+supabase/TAJ-MIGRATIONS-ONLY.sql:155:create policy "customers read own order history" on public.order_status_history
+supabase/TAJ-MIGRATIONS-ONLY.sql:157:    exists (select 1 from public.shop_orders o where o.id = order_id and o.customer_user_id = auth.uid())
+supabase/TAJ-MIGRATIONS-ONLY.sql:160:create policy "admins read order history" on public.order_status_history
+supabase/TAJ-MIGRATIONS-ONLY.sql:184:  public_reference text unique not null,
+supabase/TAJ-MIGRATIONS-ONLY.sql:197:create policy "admins read guest enquiries" on public.guest_enquiries
+supabase/TAJ-MIGRATIONS-ONLY.sql:200:create policy "admins update guest enquiries" on public.guest_enquiries
+supabase/TAJ-MIGRATIONS-ONLY.sql:207:  customer_user_id uuid not null references auth.users(id) on delete cascade,
+supabase/TAJ-MIGRATIONS-ONLY.sql:216:create policy "customers create own edit requests" on public.order_edit_requests
+supabase/TAJ-MIGRATIONS-ONLY.sql:218:    customer_user_id = auth.uid() and exists (
+supabase/TAJ-MIGRATIONS-ONLY.sql:219:      select 1 from public.shop_orders o where o.id = order_id and o.customer_user_id = auth.uid()
+supabase/TAJ-MIGRATIONS-ONLY.sql:223:create policy "customers read own edit requests" on public.order_edit_requests
+supabase/TAJ-MIGRATIONS-ONLY.sql:224:  for select to authenticated using (customer_user_id = auth.uid());
+supabase/TAJ-MIGRATIONS-ONLY.sql:226:create policy "admins manage edit requests" on public.order_edit_requests
+supabase/TAJ-MIGRATIONS-ONLY.sql:239:  add column if not exists tracking_code text unique;
+supabase/TAJ-MIGRATIONS-ONLY.sql:242:set tracking_code = coalesce(
+supabase/TAJ-MIGRATIONS-ONLY.sql:243:    tracking_code,
+supabase/TAJ-MIGRATIONS-ONLY.sql:246:where tracking_code is null;
+supabase/TAJ-MIGRATIONS-ONLY.sql:248:alter table public.shop_orders alter column tracking_code set not null;
+supabase/TAJ-MIGRATIONS-ONLY.sql:250:create table if not exists public.order_messages (
+supabase/TAJ-MIGRATIONS-ONLY.sql:265:create policy "customers read own order messages" on public.order_messages
+supabase/TAJ-MIGRATIONS-ONLY.sql:268:      where o.id = order_id and o.customer_user_id = auth.uid())
+supabase/TAJ-MIGRATIONS-ONLY.sql:273:create policy "admins read order messages" on public.order_messages
+supabase/TAJ-MIGRATIONS-ONLY.sql:278:create policy "customers send own order messages" on public.order_messages
+supabase/TAJ-MIGRATIONS-ONLY.sql:282:      where o.id = order_id and o.customer_user_id = auth.uid())
+supabase/TAJ-MIGRATIONS-ONLY.sql:287:create policy "admins send order replies" on public.order_messages
+supabase/TAJ-MIGRATIONS-ONLY.sql:295:create policy "admins update tracking code" on public.shop_orders
+supabase/TAJ-MIGRATIONS-ONLY.sql:300:comment on column public.shop_orders.tracking_code is 'Customer-visible order reference assigned/updated by authorised admin.';
+supabase/TAJ-MIGRATIONS-ONLY.sql:342:create policy "admins manage products"
+supabase/TAJ-MIGRATIONS-ONLY.sql:349:create policy "admins read orders"
+supabase/TAJ-MIGRATIONS-ONLY.sql:355:create policy "admins update orders"
+supabase/TAJ-MIGRATIONS-ONLY.sql:362:create policy "admins read analytics"
+supabase/TAJ-MIGRATIONS-TRANSACTION.sql:41:create table if not exists public.customer_profiles (
+supabase/TAJ-MIGRATIONS-TRANSACTION.sql:50:create policy "customer reads own profile" on public.customer_profiles
+supabase/TAJ-MIGRATIONS-TRANSACTION.sql:53:create policy "customer inserts own profile" on public.customer_profiles
+supabase/TAJ-MIGRATIONS-TRANSACTION.sql:56:create policy "customer updates own profile" on public.customer_profiles
+supabase/TAJ-MIGRATIONS-TRANSACTION.sql:59:create policy "admins read customer profiles" on public.customer_profiles
+supabase/TAJ-MIGRATIONS-TRANSACTION.sql:65:  add column if not exists customer_user_id uuid references auth.users(id) on delete set null,
+supabase/TAJ-MIGRATIONS-TRANSACTION.sql:69:  on public.shop_orders(customer_user_id, created_at desc);
+supabase/TAJ-MIGRATIONS-TRANSACTION.sql:71:create policy "customers read own orders" on public.shop_orders
+supabase/TAJ-MIGRATIONS-TRANSACTION.sql:72:  for select to authenticated using (customer_user_id = auth.uid());
+supabase/TAJ-MIGRATIONS-TRANSACTION.sql:74:create policy "customers create own orders" on public.shop_orders
+supabase/TAJ-MIGRATIONS-TRANSACTION.sql:75:  for insert to authenticated with check (customer_user_id = auth.uid());
+supabase/TAJ-MIGRATIONS-TRANSACTION.sql:79:create table if not exists public.customer_consents (
+supabase/TAJ-MIGRATIONS-TRANSACTION.sql:81:  customer_user_id uuid references auth.users(id) on delete cascade,
+supabase/TAJ-MIGRATIONS-TRANSACTION.sql:90:create index if not exists customer_consents_user_idx on public.customer_consents(customer_user_id, recorded_at desc);
+supabase/TAJ-MIGRATIONS-TRANSACTION.sql:93:create policy "customers read own consent" on public.customer_consents
+supabase/TAJ-MIGRATIONS-TRANSACTION.sql:94:  for select to authenticated using (customer_user_id = auth.uid());
+supabase/TAJ-MIGRATIONS-TRANSACTION.sql:96:create policy "admins read consent" on public.customer_consents
+supabase/TAJ-MIGRATIONS-TRANSACTION.sql:112:create policy "admins read analytics" on public.visitor_events
+supabase/TAJ-MIGRATIONS-TRANSACTION.sql:126:create policy "owners manage ip blocklist" on public.ip_blocklist
+supabase/TAJ-MIGRATIONS-TRANSACTION.sql:141:create policy "admins read audit logs" on public.admin_audit_logs
+supabase/TAJ-MIGRATIONS-TRANSACTION.sql:156:create policy "customers read own order history" on public.order_status_history
+supabase/TAJ-MIGRATIONS-TRANSACTION.sql:158:    exists (select 1 from public.shop_orders o where o.id = order_id and o.customer_user_id = auth.uid())
+supabase/TAJ-MIGRATIONS-TRANSACTION.sql:161:create policy "admins read order history" on public.order_status_history
+supabase/TAJ-MIGRATIONS-TRANSACTION.sql:185:  public_reference text unique not null,
+supabase/TAJ-MIGRATIONS-TRANSACTION.sql:198:create policy "admins read guest enquiries" on public.guest_enquiries
+supabase/TAJ-MIGRATIONS-TRANSACTION.sql:201:create policy "admins update guest enquiries" on public.guest_enquiries
+supabase/TAJ-MIGRATIONS-TRANSACTION.sql:208:  customer_user_id uuid not null references auth.users(id) on delete cascade,
+supabase/TAJ-MIGRATIONS-TRANSACTION.sql:217:create policy "customers create own edit requests" on public.order_edit_requests
+supabase/TAJ-MIGRATIONS-TRANSACTION.sql:219:    customer_user_id = auth.uid() and exists (
+supabase/TAJ-MIGRATIONS-TRANSACTION.sql:220:      select 1 from public.shop_orders o where o.id = order_id and o.customer_user_id = auth.uid()
+supabase/TAJ-MIGRATIONS-TRANSACTION.sql:224:create policy "customers read own edit requests" on public.order_edit_requests
+supabase/TAJ-MIGRATIONS-TRANSACTION.sql:225:  for select to authenticated using (customer_user_id = auth.uid());
+supabase/TAJ-MIGRATIONS-TRANSACTION.sql:227:create policy "admins manage edit requests" on public.order_edit_requests
+supabase/TAJ-MIGRATIONS-TRANSACTION.sql:240:  add column if not exists tracking_code text unique;
+supabase/TAJ-MIGRATIONS-TRANSACTION.sql:243:set tracking_code = coalesce(
+supabase/TAJ-MIGRATIONS-TRANSACTION.sql:244:    tracking_code,
+supabase/TAJ-MIGRATIONS-TRANSACTION.sql:247:where tracking_code is null;
+supabase/TAJ-MIGRATIONS-TRANSACTION.sql:249:alter table public.shop_orders alter column tracking_code set not null;
+supabase/TAJ-MIGRATIONS-TRANSACTION.sql:251:create table if not exists public.order_messages (
+supabase/TAJ-MIGRATIONS-TRANSACTION.sql:266:create policy "customers read own order messages" on public.order_messages
+supabase/TAJ-MIGRATIONS-TRANSACTION.sql:269:      where o.id = order_id and o.customer_user_id = auth.uid())
+supabase/TAJ-MIGRATIONS-TRANSACTION.sql:274:create policy "admins read order messages" on public.order_messages
+supabase/TAJ-MIGRATIONS-TRANSACTION.sql:279:create policy "customers send own order messages" on public.order_messages
+supabase/TAJ-MIGRATIONS-TRANSACTION.sql:283:      where o.id = order_id and o.customer_user_id = auth.uid())
+supabase/TAJ-MIGRATIONS-TRANSACTION.sql:288:create policy "admins send order replies" on public.order_messages
+supabase/TAJ-MIGRATIONS-TRANSACTION.sql:296:create policy "admins update tracking code" on public.shop_orders
+supabase/TAJ-MIGRATIONS-TRANSACTION.sql:301:comment on column public.shop_orders.tracking_code is 'Customer-visible order reference assigned/updated by authorised admin.';
+supabase/TAJ-MIGRATIONS-TRANSACTION.sql:343:create policy "admins manage products"
+supabase/TAJ-MIGRATIONS-TRANSACTION.sql:350:create policy "admins read orders"
+supabase/TAJ-MIGRATIONS-TRANSACTION.sql:356:create policy "admins update orders"
+supabase/TAJ-MIGRATIONS-TRANSACTION.sql:363:create policy "admins read analytics"
+supabase/combined-production-setup.sql:34:create table if not exists public.customer_profiles (
+supabase/combined-production-setup.sql:43:create policy "customer reads own profile" on public.customer_profiles
+supabase/combined-production-setup.sql:46:create policy "customer inserts own profile" on public.customer_profiles
+supabase/combined-production-setup.sql:49:create policy "customer updates own profile" on public.customer_profiles
+supabase/combined-production-setup.sql:52:create policy "admins read customer profiles" on public.customer_profiles
+supabase/combined-production-setup.sql:58:  add column if not exists customer_user_id uuid references auth.users(id) on delete set null,
+supabase/combined-production-setup.sql:62:  on public.shop_orders(customer_user_id, created_at desc);
+supabase/combined-production-setup.sql:64:create policy "customers read own orders" on public.shop_orders
+supabase/combined-production-setup.sql:65:  for select to authenticated using (customer_user_id = auth.uid());
+supabase/combined-production-setup.sql:67:create policy "customers create own orders" on public.shop_orders
+supabase/combined-production-setup.sql:68:  for insert to authenticated with check (customer_user_id = auth.uid());
+supabase/combined-production-setup.sql:72:create table if not exists public.customer_consents (
+supabase/combined-production-setup.sql:74:  customer_user_id uuid references auth.users(id) on delete cascade,
+supabase/combined-production-setup.sql:83:create index if not exists customer_consents_user_idx on public.customer_consents(customer_user_id, recorded_at desc);
+supabase/combined-production-setup.sql:86:create policy "customers read own consent" on public.customer_consents
+supabase/combined-production-setup.sql:87:  for select to authenticated using (customer_user_id = auth.uid());
+supabase/combined-production-setup.sql:89:create policy "admins read consent" on public.customer_consents
+supabase/combined-production-setup.sql:105:create policy "admins read analytics" on public.visitor_events
+supabase/combined-production-setup.sql:119:create policy "owners manage ip blocklist" on public.ip_blocklist
+supabase/combined-production-setup.sql:134:create policy "admins read audit logs" on public.admin_audit_logs
+supabase/combined-production-setup.sql:149:create policy "customers read own order history" on public.order_status_history
+supabase/combined-production-setup.sql:151:    exists (select 1 from public.shop_orders o where o.id = order_id and o.customer_user_id = auth.uid())
+supabase/combined-production-setup.sql:154:create policy "admins read order history" on public.order_status_history
+supabase/combined-production-setup.sql:178:  public_reference text unique not null,
+supabase/combined-production-setup.sql:191:create policy "admins read guest enquiries" on public.guest_enquiries
+supabase/combined-production-setup.sql:194:create policy "admins update guest enquiries" on public.guest_enquiries
+supabase/combined-production-setup.sql:201:  customer_user_id uuid not null references auth.users(id) on delete cascade,
+supabase/combined-production-setup.sql:210:create policy "customers create own edit requests" on public.order_edit_requests
+supabase/combined-production-setup.sql:212:    customer_user_id = auth.uid() and exists (
+supabase/combined-production-setup.sql:213:      select 1 from public.shop_orders o where o.id = order_id and o.customer_user_id = auth.uid()
+supabase/combined-production-setup.sql:217:create policy "customers read own edit requests" on public.order_edit_requests
+supabase/combined-production-setup.sql:218:  for select to authenticated using (customer_user_id = auth.uid());
+supabase/combined-production-setup.sql:220:create policy "admins manage edit requests" on public.order_edit_requests
+supabase/combined-production-setup.sql:227:  add column if not exists tracking_code text unique;
+supabase/combined-production-setup.sql:230:set tracking_code = coalesce(tracking_code, 'TAJ-' || upper(substr(replace(public_reference, '-', ''), 1, 16)))
+supabase/combined-production-setup.sql:231:where tracking_code is null;
+supabase/combined-production-setup.sql:233:alter table public.shop_orders alter column tracking_code set not null;
+supabase/combined-production-setup.sql:235:create table if not exists public.order_messages (
+supabase/combined-production-setup.sql:250:create policy "customers read own order messages" on public.order_messages
+supabase/combined-production-setup.sql:253:      where o.id = order_id and o.customer_user_id = auth.uid())
+supabase/combined-production-setup.sql:258:create policy "admins read order messages" on public.order_messages
+supabase/combined-production-setup.sql:263:create policy "customers send own order messages" on public.order_messages
+supabase/combined-production-setup.sql:267:      where o.id = order_id and o.customer_user_id = auth.uid())
+supabase/combined-production-setup.sql:272:create policy "admins send order replies" on public.order_messages
+supabase/combined-production-setup.sql:280:create policy "admins update tracking code" on public.shop_orders
+supabase/combined-production-setup.sql:285:comment on column public.shop_orders.tracking_code is 'Customer-visible order reference assigned/updated by authorised admin.';
+supabase/schema.sql:37:create table if not exists public.shop_orders (
+supabase/schema.sql:39:  public_reference text unique not null,
+supabase/schema.sql:58:create policy "public read published products" on public.products for select to anon, authenticated using (published = true and availability <> 'hidden');
+supabase/schema.sql:62:create policy "admins manage products" on public.products for all to authenticated
+supabase/schema.sql:67:create policy "admins read orders" on public.shop_orders for select to authenticated
+supabase/schema.sql:70:create policy "admins update orders" on public.shop_orders for update to authenticated
+supabase/schema.sql:76:create policy "anonymous analytics insert" on public.visitor_events for insert to anon, authenticated with check (true);
+supabase/schema.sql:78:create policy "admins read analytics" on public.visitor_events for select to authenticated
+===== EDGE FUNCTION =====
+// TAJ COMMUNICATION — authenticated order creation
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const url = Deno.env.get("SUPABASE_URL") || "";
+const publishableKeys = JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS") || "{}");
+const secretKeys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}");
+const publishableKey = publishableKeys.default || "";
+const secretKey = secretKeys.default || "";
+
+const allowedOrigins = (Deno.env.get("ALLOWED_ORIGINS") || "")
+  .split(",").map((x) => x.trim()).filter(Boolean);
+
+function reply(data: unknown, status: number, origin: string) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      "Content-Type": "application/json",
+      "Cache-Control": "no-store",
+      "Access-Control-Allow-Origin": origin,
+      "Access-Control-Allow-Headers": "authorization, apikey, x-client-info, content-type",
+      "Access-Control-Allow-Methods": "POST, OPTIONS",
+      "Vary": "Origin",
+    },
+  });
+}
+
+Deno.serve(async (req) => {
+  const origin = req.headers.get("Origin") || "";
+
+  if (!origin || !allowedOrigins.includes(origin)) {
+    return new Response("Origin not allowed.", {
+      status: 403,
+      headers: { "Vary": "Origin" },
+    });
+  }
+
+  if (req.method === "OPTIONS") {
+    return new Response(null, {
+      status: 204,
+      headers: {
+        "Access-Control-Allow-Origin": origin,
+        "Access-Control-Allow-Headers": "authorization, apikey, x-client-info, content-type",
+        "Access-Control-Allow-Methods": "POST, OPTIONS",
+        "Access-Control-Max-Age": "600",
+        "Vary": "Origin",
+      },
+    });
+  }
+
+  if (req.method !== "POST") {
+    return reply({ error: "Method not allowed." }, 405, origin);
+  }
+
+  if (!url || !publishableKey || !secretKey || !allowedOrigins.length) {
+    return reply({ error: "Order service is not configured." }, 503, origin);
+  }
+
+  const contentLength = Number(req.headers.get("content-length") || "0");
+  if (contentLength > 8192) {
+    return reply({ error: "Request is too large." }, 413, origin);
+  }
+
+  const authHeader = req.headers.get("Authorization") || "";
+  if (!authHeader.startsWith("Bearer ")) {
+    return reply({ error: "Please sign in before submitting an order." }, 401, origin);
+  }
+
+  let input: Record<string, unknown>;
+
+  try {
+    const raw = await req.text();
+    if (raw.length > 8192) {
+      return reply({ error: "Request is too large." }, 413, origin);
+    }
+    input = JSON.parse(raw);
+  } catch {
+    return reply({ error: "Invalid request." }, 400, origin);
+  }
+
+  const authClient = createClient(url, publishableKey, {
+    global: { headers: { Authorization: authHeader } },
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+
+  const {
+    data: { user },
+    error: authError,
+  } = await authClient.auth.getUser();
+
+  if (authError || !user) {
+    return reply({ error: "Your session is invalid. Please sign in again." }, 401, origin);
+  }
+
+  // Email/password authentication; phone OTP is not required.
+  if (!user.email) {
+    return reply({ error: "A valid signed-in customer account is required." }, 403, origin);
+  }
+
+  const allowedTypes = new Set([
+    "recharge",
+    "sim",
+    "phone",
+    "emi",
+    "support",
+  ]);
+
+  const orderType = String(input.order_type || "support");
+  const summary = String(input.item_summary || "").trim();
+  const customerName = String(input.customer_name || "").trim();
+  const customerPhone = String(input.customer_phone || "")
+    .replace(/\D/g, "")
+    .slice(-10);
+
+  const amount =
+    input.amount === undefined || input.amount === null || input.amount === ""
+      ? 0
+      : Number(input.amount);
+
+  if (
+    !allowedTypes.has(orderType) ||
+    !summary ||
+    summary.length > 1500 ||
+    customerName.length > 100 ||
+    !/^[6-9]\d{9}$/.test(customerPhone) ||
+    !Number.isFinite(amount) ||
+    amount < 0 ||
+    amount > 10000000
+  ) {
+    return reply({ error: "Please check the order details and try again." }, 400, origin);
+  }
+
+  const adminClient = createClient(url, secretKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+
+  const cutoff = new Date(Date.now() - 10 * 60 * 1000).toISOString();
+
+  const { error: attemptError } = await adminClient
+    .from("order_request_attempts")
+    .insert({ user_id: user.id });
+
+  if (attemptError) {
+    return reply({ error: "Order service is temporarily unavailable." }, 503, origin);
+  }
+
+  const { count, error: countError } = await adminClient
+    .from("order_request_attempts")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", user.id)
+    .gte("created_at", cutoff);
+
+  if (countError) {
+    return reply({ error: "Order service is temporarily unavailable." }, 503, origin);
+  }
+
+  if ((count || 0) > 5) {
+    return reply({
+      error: "Too many requests. Please wait a few minutes and try again.",
+    }, 429, origin);
+  }
+
+  const reference = `TAJ-${crypto.randomUUID()
+    .replaceAll("-", "")
+    .slice(0, 12)
+    .toUpperCase()}`;
+
+  const { data, error } = await adminClient
+    .from("shop_orders")
+    .insert({
+      public_reference: reference,
+      order_type: orderType,
+      status: "pending",
+      customer_user_id: user.id,
+      customer_email: user.email,
+      customer_name: customerName || null,
+      customer_phone: customerPhone,
+      item_summary: summary,
+      amount,
+    })
+    .select("id, public_reference, order_type, status, created_at")
+    .single();
+
+  if (error || !data) {
+    return reply({ error: "Could not save your request. Please try again." }, 400, origin);
+  }
+
+  return reply({ order: data }, 201, origin);
+});
+===== ADMIN PRODUCTION LOCK =====
+  } catch(err) {
+    const safe=v=>window.esc(v||"");
+    const htmlRows=rows.map(r=>`<tr><td>${safe(r.id)}</td><td>${safe(r.date)}</td><td>${safe(r.type)}</td><td>${safe(r.customer).replace(/\n/g,"<br>")}</td><td>${safe(r.details).replace(/\n/g,"<br>")}</td><td>${safe(r.amount)}</td><td><b>${safe(r.status)}</b></td></tr>`).join("");
+    const report=window.open("","_blank");
+    if(report){report.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>TAJ COMMUNICATION orders</title><style>@page{size:A4 landscape;margin:14mm}body{font:12px Arial;color:#263244;padding:18px}h1{color:#be1030;margin:0 0 6px}.meta{color:#596579;margin-bottom:18px}table{border-collapse:collapse;width:100%;table-layout:fixed}th{background:#be1030;color:#fff;text-align:left}th,td{border:1px solid #d8bfc5;padding:8px;vertical-align:top;overflow-wrap:anywhere}tbody tr:nth-child(even){background:#fff4f6}td:first-child{color:#be1030;font-weight:bold}.note{margin-top:16px;color:#687386}@media print{button{display:none}}</style></head><body><h1>${safe(shop.name)}</h1><div class="meta">${safe(summary)} · Total orders: ${orders.length}</div><table><thead><tr><th>Order ID</th><th>Date</th><th>Type</th><th>Customer</th><th>Order details / address</th><th>Amount</th><th>Status</th></tr></thead><tbody>${htmlRows}</tbody></table><p class="note">Demo report generated from this browser only. Handle customer information privately.</p><script>window.onload=()=>window.print()<\/script></body></html>`);report.document.close();}
+    toast("Print-ready boxed report opened. Choose Save as PDF.");
+  }
+};
+
+
+/* V10: never expose the browser-only demo admin panel on a public deployment.
+   Replace this gate only after server-verified Supabase Auth + role checks are wired in. */
+if (window.TAJ_PRODUCTION_MODE) {
+  Admin.unlocked = function () { return false; };
+  Admin.lock = function () { try { sessionStorage.removeItem("smw.admin"); } catch (_) {} };
+  Admin.lockScreen = function () {
+    const s = Shop.info();
+    return {
+      title: "Admin portal setup required — " + s.name,
+      html: `<section class="section wrap"><div class="card" style="max-width:620px;margin:28px auto;text-align:center">
+        <div class="info-ico" style="margin:0 auto 16px;width:58px;height:58px">${icon("shield")}</div>
+        <h2 class="h2">Admin portal is protected</h2>
+        <p class="lead mt-8">The local demo PIN has been disabled for this public deployment.</p>
+        <p class="small mt-12">The secure admin portal will be enabled after Supabase authentication, server-side admin roles and database permissions are configured and tested. This prevents the public demo PIN from exposing local customer data.</p>
+        <a class="btn mt-20" href="#/home">Return to storefront</a>
+      </div></section>`
+    };
+  };
+}

@@ -26,6 +26,3 @@ The current database has a hosted `products` table and `shop_orders` table, but 
 - Use HTTPS.
 - Keep MFA enabled for the project owner.
 - Test customer accounts cannot access admin data.
-
-## SDK loading reliability fix
-The homepage now loads the explicit Supabase UMD bundle from jsDelivr and falls back to unpkg if the first CDN fails. TAJ application scripts are then loaded sequentially, so `taj-supabase.js` cannot run before the SDK/configuration. If both CDNs are blocked by the browser/network, the page displays a startup connection error; this is not a password failure.

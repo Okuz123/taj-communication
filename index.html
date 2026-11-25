@@ -37,29 +37,80 @@ function googleTranslateElementInit(){
 }
 </script>
 <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit" async></script>
-<script>
-/* Load the official Supabase UMD bundle with a fallback CDN, then load TAJ
-   application scripts in their required order. This avoids rendering the
-   admin login before the Supabase SDK has initialized. */
-(async function loadTAJApplication() {
-  function loadScript(src) {
+<script type="module">
+/* TAJ bootloader: prefer ESM imports so we do not depend on a UMD global.
+   The app scripts remain classic scripts and are loaded only after Supabase. */
+(async function () {
+  const view = document.getElementById("view");
+  function showError(title, detail) {
+    console.error("[TAJ boot]", title, detail || "");
+    if (view) view.innerHTML =
+      '<section class="section wrap"><div class="card" role="alert">' +
+      '<h2 class="h2">' + title + '</h2><p class="small mt-8">' +
+      String(detail || "Please refresh and try again.").replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])) +
+      '</p></div></section>';
+  }
+  function loadClassic(src) {
     return new Promise((resolve, reject) => {
-      const script = document.createElement("script");
-      script.src = src;
-      script.onload = () => resolve();
-      script.onerror = () => reject(new Error("Could not load " + src));
-      document.head.appendChild(script);
+      const s = document.createElement("script");
+      s.src = src + "?v=20261125-4";
+      s.onload = resolve;
+      s.onerror = () => reject(new Error("Could not load " + src));
+      document.head.appendChild(s);
     });
   }
 
-  try {
+  let sdk = null;
+  let sdkErrors = [];
+  for (const url of [
+    "https://esm.sh/@supabase/supabase-js@2",
+    "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm"
+  ]) {
     try {
-      await loadScript("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js");
-    } catch (firstError) {
-      await loadScript("https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js");
+      const mod = await import(url);
+      if (mod && typeof mod.createClient === "function") {
+        sdk = mod;
+        break;
+      }
+      sdkErrors.push(url + " did not export createClient");
+    } catch (e) {
+      sdkErrors.push(url + ": " + (e && e.message ? e.message : "load failed"));
     }
+  }
 
-    const appScripts = [
+  if (!sdk) {
+    // Last fallback for networks that allow classic CDN scripts but block ESM.
+    for (const url of [
+      "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js",
+      "https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"
+    ]) {
+      try {
+        await new Promise((resolve, reject) => {
+          const s = document.createElement("script");
+          s.src = url;
+          s.onload = resolve;
+          s.onerror = () => reject(new Error("blocked"));
+          document.head.appendChild(s);
+        });
+        if (window.supabase && typeof window.supabase.createClient === "function") {
+          sdk = window.supabase;
+          break;
+        }
+      } catch (e) {
+        sdkErrors.push(url + ": load failed");
+      }
+    }
+  }
+
+  if (!sdk) {
+    showError("Supabase SDK could not load",
+      "The browser could not download the Supabase library from its CDNs. Check the internet connection, browser content blockers, or network restrictions. Details: " + sdkErrors.join(" | "));
+    return;
+  }
+
+  window.supabase = sdk;
+  try {
+    const scripts = [
       "assets/js/config.js",
       "assets/js/supabase-config.js",
       "assets/js/taj-supabase.js",
@@ -71,17 +122,17 @@ function googleTranslateElementInit(){
       "assets/js/taj-admin-auth.js",
       "assets/js/app.js"
     ];
-    for (const src of appScripts) await loadScript(src);
+    for (const src of scripts) await loadClassic(src);
 
-    if (!window.supabase || !window.TAJ_DB) {
-      throw new Error("Supabase SDK loaded, but TAJ_DB was not initialized. Check the project URL and publishable key.");
+    if (!window.TAJ_SUPABASE_URL || !window.TAJ_SUPABASE_PUBLISHABLE_KEY) {
+      throw new Error("Supabase URL or publishable key is missing from assets/js/supabase-config.js.");
     }
-  } catch (error) {
-    console.error("TAJ startup error:", error);
-    const view = document.getElementById("view");
-    if (view) {
-      view.innerHTML = '<section class="section wrap"><div class="card" role="alert"><h2 class="h2">Website connection problem</h2><p class="small mt-8">The Supabase library could not be loaded. Check your internet connection or CDN access, then refresh the page.</p></div></section>';
+    if (!window.TAJ_DB) {
+      throw new Error("The SDK loaded, but the TAJ Supabase client was not created. Check the public project URL and publishable key in assets/js/supabase-config.js.");
     }
+    console.info("[TAJ boot] Supabase client initialized and application scripts loaded.");
+  } catch (e) {
+    showError("TAJ application startup failed", e && e.message ? e.message : "Unknown startup error.");
   }
 })();
 </script>

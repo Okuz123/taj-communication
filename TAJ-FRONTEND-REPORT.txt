@@ -1,0 +1,49 @@
+===== HTML SCRIPT REFERENCES =====
+1:<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#10213b"><title>TAJ COMMUNICATION</title><link rel="manifest" href="manifest.json"><link rel="stylesheet" href="assets/css/styles.css"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet"></head><body><header class="header" id="header"></header><main id="view"></main><footer class="footer" id="footer"></footer><div class="drawer" id="drawer"></div><script src="assets/js/config.js"></script><script src="assets/js/data.js"></script><script src="assets/js/core.js"></script><script src="assets/js/views.js"></script><script src="assets/js/admin.js"></script><script src="assets/js/app.js"></script></body></html>
+===== SUPABASE CONFIG =====
+/*
+ TAJ COMMUNICATION
+ Public Supabase configuration.
+ Never put secret or service-role keys in this file.
+*/
+
+window.TAJ_SUPABASE_URL = "https://wsqzezoxxilpznjzmtue.supabase.co";
+window.TAJ_SUPABASE_PUBLISHABLE_KEY=[REDACTED]
+===== APP AUTH AND ROUTES =====
+14:window.TajAccounts = {
+36:window.App = (function () {
+37:  const ROUTES = {
+45:    login: () => Views.login(),
+46:    register: () => Views.register(),
+85:        ${TajAccounts.current() ? `<a class="btn btn-sm taj-account-link" href="#/account">My Account</a>` : `<a class="btn btn-sm btn-ghost taj-account-link" href="#/login">Login</a><a class="btn btn-sm taj-account-link" href="#/register">Register</a>`}
+263:  function render() {
+271:    else if (ROUTES[name]) view = ROUTES[name]();
+301:    document.addEventListener('submit',function(e){const form=e.target;if(!form?.matches('#rc-form,#sim-form,#co-form,#emi-form'))return;if(!TajAccounts.current()){e.preventDefault();e.stopImmediatePropagation();toast('Please login or create an account before placing an order.','err');TajAccounts.require(form);}},true);
+===== CORE STORE AND ORDERS =====
+281:window.Catalogue = {
+331:window.Store = {
+352:      if (!o.trackingNumber) { o.trackingNumber = "TAJ-TRK-" + String(o.id || uid("ORD")).replace(/[^A-Z0-9]/gi, "").slice(-8).toUpperCase(); changed = true; }
+362:    order.trackingNumber = order.trackingNumber || ("TAJ-TRK-" + String(order.id || uid("ORD")).replace(/[^A-Z0-9]/gi, "").slice(-8).toUpperCase());
+384:    return this.update(id, { trackingNumber: clean });
+===== ADMIN SECURITY =====
+11:Admin.unlocked = function () {
+25:  if (!Admin.unlocked()) return Admin.lockScreen();
+151:Admin.lockScreen = function () {
+947:if (window.TAJ_PRODUCTION_MODE) {
+948:  Admin.unlocked = function () { return false; };
+950:  Admin.lockScreen = function () {
+===== DATABASE ORDER COLUMNS =====
+40:  public_reference text unique not null,
+41:  order_type text not null,
+44:  customer_phone text,
+45:  item_summary text,
+46:  amount numeric(12,2),
+262:  public_reference text unique not null,
+265:  customer_phone text,
+266:  item_summary text not null,
+267:  amount numeric(12,2),
+312:  add column if not exists tracking_code text unique;
+315:set tracking_code = coalesce(tracking_code, 'TAJ-' || upper(substr(replace(public_reference, '-', ''), 1, 16)))
+316:where tracking_code is null;
+318:alter table public.shop_orders alter column tracking_code set not null;
+370:comment on column public.shop_orders.tracking_code is 'Customer-visible order reference assigned/updated by authorised admin.';
