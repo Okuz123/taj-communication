@@ -88,7 +88,7 @@ function phoneCard(p) {
       ${availability}
       <div class="phone-actions">
         <a class="btn btn-sm btn-ghost" href="#/phones/${p.id}">View phone</a>
-        <a class="btn btn-sm btn-wa" target="_blank" rel="noopener" href="${Shop.whatsappLink(message)}">Ask price on WhatsApp</a>
+        <a class="btn btn-sm btn-wa" href="#/phones/${p.id}">Request on WhatsApp</a>
       </div>
     </div>
   </article>`;
@@ -628,7 +628,6 @@ Views.phoneDetail = function (id) {
   const s = Shop.info();
   const p = findPhone(id) || (window.Catalogue ? window.Catalogue.all() : window.PHONES)[0];
   const status = p.availability === "pre-order" ? "Pre-order · upcoming launch" : p.availability === "out-of-stock" ? "Out of stock" : p.availability === "hidden" ? "Not currently listed" : "Available · confirm with shop";
-  const message = `Hi TAJ COMMUNICATION, I want to enquire about ${p.brand} ${p.model}. Please share the current price and availability.`;
   const html = `
   <section class="section wrap">
     <a class="link-more back-link" href="#/phones">${icon("arrowRight")} Back to all phones</a>
@@ -643,13 +642,39 @@ Views.phoneDetail = function (id) {
         <span class="badge ${p.availability==="out-of-stock"?"pending":"completed"}">${status}</span>
         <p class="mt-16" style="color:var(--text-2)">Contact our shop for the latest price, colour options, availability, offers and purchase details.</p>
         <div class="row mt-24" style="gap:10px;flex-wrap:wrap">
-          <a class="btn btn-lg btn-wa" target="_blank" rel="noopener" href="${Shop.whatsappLink(message)}">${icon("whatsapp")} Price & enquiry on WhatsApp</a>
+          <button class="btn btn-lg btn-wa" type="button" id="taj-phone-enquiry">${icon("whatsapp")} Request this phone on WhatsApp</button>
           <a class="btn btn-lg btn-ghost" href="#/phones">Browse more phones</a>
         </div>
       </div>
     </div>
   </section>`;
-  return { title: p.model + " — " + s.name, html, mount() {} };
+  return { title: p.model + " — " + s.name, html, mount(root) {
+    const button=root.querySelector("#taj-phone-enquiry");
+    if(!button)return;
+    button.addEventListener("click",async()=>{
+      if(button.disabled)return;
+      button.disabled=true;button.textContent="Preparing your request…";
+      try{
+        const session=await window.TAJ_AUTH?.session();
+        if(!session?.user){sessionStorage.setItem("taj.afterLogin",location.hash||("#/phones/"+p.id));toast("Please login or create your account before sending a tracked phone enquiry.");location.hash="#/login";return;}
+        const profile=await window.TAJ_AUTH.profile();
+        const name=String(profile?.display_name||session.user.user_metadata?.display_name||session.user.user_metadata?.name||"").trim();
+        const phone=String(profile?.phone||session.user.user_metadata?.phone||"").replace(/\D/g,"").slice(-10);
+        if(!name||! /^[6-9]\d{9}$/.test(phone)){
+          toast("Your account needs a name and valid contact mobile number before this enquiry can be saved.","err");
+          location.hash="#/account";return;
+        }
+        const order={id:uid("TAJ"),type:"phone",status:"pending",createdAt:Date.now(),updatedAt:Date.now(),
+          customer:{name,phone,email:session.user.email||"",city:profile?.city||"",state:profile?.state||""},
+          items:[{label:p.brand+" "+p.model+" phone enquiry",sub:(p.variant||"Price and availability enquiry")+" · "+(p.availability||"availability to confirm"),qty:1,price:Number(p.price||0)}],
+          amount:Number(p.price||0),emi:null,
+          meta:{requestType:"Phone enquiry",sourcePage:"#/phones/"+p.id,enquiryChannel:"WhatsApp",marketingOptIn:false}};
+        Store.add(order);
+        await Shop.openOrderWhatsApp(order,()=>{location.hash="#/order/"+order.id});
+      }catch(error){console.error("TAJ phone enquiry:",error);toast(error?.message||"Could not prepare the phone enquiry. Please try again.","err");}
+      finally{button.disabled=false;button.textContent="Request this phone on WhatsApp";}
+    });
+  }};
 };
 
 /* =====================================================================
