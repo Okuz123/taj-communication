@@ -92,6 +92,24 @@ end; $$;
 revoke all on function public.taj_admin_send_order_message(uuid,text) from public,anon;
 grant execute on function public.taj_admin_send_order_message(uuid,text) to authenticated;
 
+-- Customer replies also create a shared alert for the shop admin.
+create or replace function public.taj_admin_customer_message_alert()
+returns trigger language plpgsql security definer set search_path=public,pg_temp as $
+declare o public.shop_orders;
+begin
+ if new.sender_role='customer' then
+  select * into o from public.shop_orders where id=new.order_id;
+  insert into public.admin_alerts(alert_type,order_id,title,message)
+  values('customer_message',new.order_id,'New customer message',
+    coalesce(o.customer_name,'Customer')||' · '||coalesce(o.public_reference,new.order_id::text)||' sent a message');
+ end if;
+ return new;
+end; $;
+revoke all on function public.taj_admin_customer_message_alert() from public,anon,authenticated;
+drop trigger if exists taj_admin_customer_message_alert_trigger on public.order_messages;
+create trigger taj_admin_customer_message_alert_trigger after insert on public.order_messages
+for each row execute function public.taj_admin_customer_message_alert();
+
 -- Extend the V25 status RPC so that the customer's own account receives the update.
 create or replace function public.taj_admin_update_order(p_order_id uuid,p_status text,p_tracking_code text default null,p_admin_notes text default null)
 returns public.shop_orders language plpgsql security definer set search_path=public,auth,pg_temp as $$
