@@ -2,6 +2,8 @@
 -- Apply after V21. All privileged mutations are server-side SECURITY DEFINER RPCs.
 begin;
 
+alter table public.shop_orders add column if not exists previous_customer_user_id uuid;
+
 grant usage on schema public to authenticated;
 grant select on public.customer_profiles, public.shop_orders to authenticated;
 grant update on public.shop_orders to authenticated;
@@ -36,15 +38,15 @@ begin
   if exists (select 1 from public.admin_users where user_id in (p_from_user_id,p_to_user_id)) then
     raise exception 'Admin accounts cannot be used for customer order transfers';
   end if;
-  if not exists (select 1 from public.customer_profiles where user_id=p_from_user_id) then
-    raise exception 'Source customer profile not found';
+  if not exists (select 1 from public.customer_profiles where user_id=p_from_user_id) and not exists (select 1 from public.shop_orders where previous_customer_user_id=p_from_user_id) then
+    raise exception 'Source customer or archived orders not found';
   end if;
   if not exists (select 1 from public.customer_profiles where user_id=p_to_user_id and is_blocked=false) then
     raise exception 'Destination customer does not exist or is blocked';
   end if;
   update public.shop_orders
-    set customer_user_id=p_to_user_id, archived_at=null, updated_at=now()
-    where customer_user_id=p_from_user_id;
+    set customer_user_id=p_to_user_id, previous_customer_user_id=null, archived_at=null, updated_at=now()
+    where customer_user_id=p_from_user_id or previous_customer_user_id=p_from_user_id;
   get diagnostics moved = row_count;
   insert into public.admin_audit_logs(actor_user_id,action,target_type,target_id,details)
     values(auth.uid(),'customer_orders_transferred','customer',p_from_user_id::text,
@@ -69,7 +71,7 @@ begin
   if not exists (select 1 from public.customer_profiles where user_id=p_user_id) then
     raise exception 'Customer profile not found';
   end if;
-  update public.shop_orders set customer_user_id=null, archived_at=now(), updated_at=now()
+  update public.shop_orders set previous_customer_user_id=p_user_id, customer_user_id=null, archived_at=now(), updated_at=now()
     where customer_user_id=p_user_id;
   get diagnostics retained = row_count;
   insert into public.admin_audit_logs(actor_user_id,action,target_type,target_id,details)
