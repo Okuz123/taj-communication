@@ -874,8 +874,7 @@ Views.apply = function (id) {
         $("#emi-tenure", root).textContent = months + " months";
         $("#emi-provider", root).textContent = provider || "To be confirmed";
         $("#emi-total", root).textContent = "The shop will discuss available finance terms with you before you decide.";
-        const askText = ["Hello TAJ COMMUNICATION, I have a question about a phone finance plan.", "Phone: " + phone.model, "Variant: " + phone.variant, "Listed price: " + money(phone.price), "Requested tenure: " + months + " months", "Preferred finance provider: " + (provider || "Please recommend"), "Please explain available down payment and monthly EMI options.", "I have not submitted an application yet."].join("
-");
+        const askText = ["Hello TAJ COMMUNICATION, I have a question about a phone finance plan.", "Phone: " + phone.model, "Variant: " + phone.variant, "Listed price: " + money(phone.price), "Requested tenure: " + months + " months", "Preferred finance provider: " + (provider || "Please recommend"), "Please explain available down payment and monthly EMI options.", "I have not submitted an application yet."].join("\n");
         askLink.href = Shop.adminWhatsAppLink(askText);
         return { phone, months, provider };
       };
@@ -1185,8 +1184,7 @@ Views.receipt = function (id) {
           o.emi ? "EMI: " + window.money(o.emi.monthly) + " x " + o.emi.months + " months, down " + window.money(o.emi.down) : "",
           "", "Thank you for choosing " + s.name + "."
         ].filter(Boolean);
-        const blob = new Blob([lines.join("
-")], { type: "text/plain" });
+        const blob = new Blob([lines.join("\n")], { type: "text/plain" });
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
         a.download = "receipt-" + o.id + ".txt";
