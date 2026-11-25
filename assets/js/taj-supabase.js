@@ -19,12 +19,12 @@
   });
 
   window.TAJ_AUTH = {
-    async register(name, email, password) {
+    async register(name, email, password, phone) {
       const { data, error } = await window.TAJ_DB.auth.signUp({
         email: String(email).trim().toLowerCase(),
         password,
         options: {
-          data: { display_name: String(name).trim() }
+          data: { display_name: String(name).trim(), phone: String(phone || "").replace(/\\D/g, "").slice(-10) }
         }
       });
 

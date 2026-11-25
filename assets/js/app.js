@@ -12,15 +12,76 @@ window.TajDesign = {
 
 /* ---------------------------- customer accounts ---------------------------- */
 window.TajAccounts = {
-  KEY:'taj.accounts.local.v1', SESSION:'taj.account.session.v1',
-  all(){try{return JSON.parse(localStorage.getItem(this.KEY)||'[]')}catch(e){return[]}},
-  current(){try{const id=sessionStorage.getItem(this.SESSION);return this.all().find(x=>x.id===id)||null}catch(e){return null}},
-  async digest(password,salt){const enc=new TextEncoder();const key=await crypto.subtle.importKey('raw',enc.encode(password),'PBKDF2',false,['deriveBits']);const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(salt),iterations:600000,hash:'SHA-256'},key,256);return [...new Uint8Array(bits)].map(x=>x.toString(16).padStart(2,'0')).join('');},
-  async register(data){if(window.TAJ_PRODUCTION_MODE)throw new Error('Online customer accounts are being secured. Please contact the shop for assistance.');if(!window.crypto?.subtle)throw new Error('Secure password storage is unavailable in this browser.');const rows=this.all(),phone=String(data.phone||'').replace(/\D/g,'').slice(-10),email=String(data.email||'').trim().toLowerCase();if(!/^[6-9]\d{9}$/.test(phone))throw new Error('Enter a valid 10-digit Indian mobile number.');if(rows.some(x=>x.phone===phone))throw new Error('This mobile number is already linked to an account. Please login or contact admin.');if(!email||!Validate.email(email))throw new Error('A valid email address is required.');if(rows.some(x=>String(x.email||'').trim().toLowerCase()===email))throw new Error('This email address is already linked to another account. Please login or use a different email.');if(String(data.password).length<10||!/[A-Z]/.test(data.password)||!/[a-z]/.test(data.password)||!/[0-9]/.test(data.password)||!/[!@#$%^&*(),.?":{}|<>_\-]/.test(data.password))throw new Error('Use at least 10 characters with uppercase, lowercase, a number and a symbol.');const salt=uid('SALT');const passwordHash=await this.digest(data.password,salt);const user={id:uid('CUS'),name:data.name,phone,email,salt,passwordHash,createdAt:Date.now(),active:true};rows.push(user);localStorage.setItem(this.KEY,JSON.stringify(rows));sessionStorage.setItem(this.SESSION,user.id);return user;},
-  async login(phone,password){if(window.TAJ_PRODUCTION_MODE)throw new Error('Online customer login is not enabled on this deployment yet. Please contact the shop.');const digits=String(phone).replace(/\D/g,'');const user=this.all().find(x=>x.phone===digits&&x.active!==false);if(!user)throw new Error('Account not found or disabled. Please register or contact the shop.');const hash=await this.digest(password,user.salt);if(hash!==user.passwordHash)throw new Error('Incorrect password. Please try again.');sessionStorage.setItem(this.SESSION,user.id);return user;},
-  logout(){sessionStorage.removeItem(this.SESSION);},
-  require(form){const user=this.current();if(user)return true;try{sessionStorage.setItem('taj.afterLogin',location.hash||'#/home');sessionStorage.setItem('taj.pendingForm',form.id||'');sessionStorage.setItem('taj.pendingValues',JSON.stringify(Object.fromEntries(new FormData(form).entries())));}catch(e){}location.hash='#/login';return false;}
+  CACHE_KEY: 'taj.supabase.customer.cache.v1',
+  all(){ return []; },
+  current(){
+    try { return JSON.parse(localStorage.getItem(this.CACHE_KEY) || 'null'); }
+    catch(e){ return null; }
+  },
+  setCurrent(user){
+    try {
+      if(user) localStorage.setItem(this.CACHE_KEY, JSON.stringify(user));
+      else localStorage.removeItem(this.CACHE_KEY);
+    } catch(e) {}
+  },
+  async register(data){
+    if(!window.TAJ_AUTH) throw new Error('Account service is not initialized. Refresh the page and try again.');
+    const phone=String(data.phone||'').replace(/\D/g,'').slice(-10);
+    const email=String(data.email||'').trim().toLowerCase();
+    const name=String(data.name||'').trim();
+    if(!/^[6-9]\d{9}$/.test(phone)) throw new Error('Enter a valid 10-digit Indian mobile number.');
+    if(!name) throw new Error('Enter your full name.');
+    if(!email || !Validate.email(email)) throw new Error('Enter a valid email address.');
+    if(String(data.password).length<10 || !/[A-Z]/.test(data.password) || !/[a-z]/.test(data.password) || !/[0-9]/.test(data.password) || !/[!@#$%^&*(),.?":{}|<>_\-]/.test(data.password))
+      throw new Error('Use at least 10 characters with uppercase, lowercase, a number and a symbol.');
+    const result=await window.TAJ_AUTH.register(name,email,data.password,phone);
+    if(result.session && result.user){
+      const user={id:result.user.id,name,phone,email,createdAt:Date.now(),active:true};
+      this.setCurrent(user);
+      return {user,requiresEmailConfirmation:false};
+    }
+    return {user:result.user,requiresEmailConfirmation:true};
+  },
+  async login(email,password){
+    if(!window.TAJ_AUTH) throw new Error('Account service is not initialized. Refresh the page and try again.');
+    const result=await window.TAJ_AUTH.login(String(email||'').trim().toLowerCase(),password);
+    const u=result.user;
+    const user={id:u.id,name:u.user_metadata?.display_name||u.user_metadata?.name||'',phone:u.user_metadata?.phone||'',email:u.email||String(email).trim().toLowerCase(),createdAt:Date.now(),active:true};
+    this.setCurrent(user);
+    return user;
+  },
+  async logout(){
+    if(window.TAJ_AUTH) await window.TAJ_AUTH.logout();
+    this.setCurrent(null);
+  },
+  require(form){
+    const user=this.current();
+    if(user)return true;
+    try{
+      sessionStorage.setItem('taj.afterLogin',location.hash||'#/home');
+      sessionStorage.setItem('taj.pendingForm',form.id||'');
+      sessionStorage.setItem('taj.pendingValues',JSON.stringify(Object.fromEntries(new FormData(form).entries())));
+    }catch(e){}
+    location.hash='#/login';
+    return false;
+  }
 };
+// Keep the local UI cache in sync with the real Supabase session.
+if(window.TAJ_DB?.auth?.onAuthStateChange){
+  window.TAJ_DB.auth.onAuthStateChange((_event,session)=>{
+    if(!session){window.TajAccounts.setCurrent(null);return;}
+    const u=session.user||{};
+    window.TajAccounts.setCurrent({
+      id:u.id,
+      name:u.user_metadata?.display_name||u.user_metadata?.name||'',
+      phone:u.user_metadata?.phone||'',
+      email:u.email||'',
+      createdAt:Date.now(),
+      active:true
+    });
+  });
+}
+
 function uid(prefix){return (prefix||'TAJ')+'-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,8).toUpperCase();}
 
 

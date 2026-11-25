@@ -1217,17 +1217,58 @@ Views.contact = function () {
    ===================================================================== */
 Views.register = function () {
   const html = `<section class="section wrap taj-auth-page"><div class="taj-auth-card"><div class="eyebrow">TAJ COMMUNICATION · CUSTOMER ACCOUNT</div><h1 class="h1 mt-8">Create your account</h1><p class="lead mt-8">Create an account with your name, 10-digit mobile number, email address and password.</p><div class="taj-auth-benefits"><span>✓ Save your requests</span><span>✓ View order history</span><span>✓ Request eligible changes</span></div><form id="taj-register-form" class="stack mt-20"><label>Full name<input name="name" autocomplete="name" required maxlength="80" placeholder="Your full name"></label><label>Mobile number <span class="taj-phone-input"><span>+91</span><input name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" required minlength="10" maxlength="10" pattern="[6-9][0-9]{9}" placeholder="10-digit mobile number"></span></label><label>Email address<input name="email" type="email" autocomplete="email" required placeholder="you@example.com"></label><label>Create password<input name="password" type="password" autocomplete="new-password" required minlength="10" placeholder="At least 10 characters"></label><label>Confirm password<input name="confirm" type="password" autocomplete="new-password" required minlength="10" placeholder="Enter password again"></label><label class="taj-check"><input name="terms" type="checkbox" required> <span>I agree to the website terms and privacy notice.</span></label><button class="btn btn-block" type="submit">Create account</button></form><div id="taj-register-notice" class="taj-auth-notice" role="status"></div><p class="small mt-16">Already have an account? <a href="#/login">Login</a>. <a href="#/home">Browse website</a> · <a href="#/guide">How to use</a>.</p><p class="small">Use at least 10 characters with uppercase, lowercase, a number and a symbol. Your password is never shown to admin.</p></div></section>`;
-  return { title: "Create account — TAJ COMMUNICATION", html, mount(root) { const f=root.querySelector('#taj-register-form'); if(f){const phoneInput=f.querySelector('[name=phone]'),emailInput=f.querySelector('[name=email]');const checkUnique=()=>{const users=TajAccounts.all(),phone=String(phoneInput?.value||'').replace(/\D/g,''),email=String(emailInput?.value||'').trim().toLowerCase();if(phone.length===10&&users.some(u=>u.phone===phone))phoneInput.setCustomValidity('This mobile number is already linked to an active account. Please login or contact the shop.');else phoneInput.setCustomValidity('');if(email&&users.some(u=>String(u.email||'').trim().toLowerCase()===email))emailInput.setCustomValidity('This email address is already linked to an active account. Please login or use another email.');else emailInput.setCustomValidity('');};phoneInput?.addEventListener('input',checkUnique);emailInput?.addEventListener('input',checkUnique);} f?.addEventListener('submit',async e=>{e.preventDefault();const fd=new FormData(f),notice=root.querySelector('#taj-register-notice');const name=String(fd.get('name')||'').trim(),phone=String(fd.get('phone')||'').replace(/\D/g,''),email=String(fd.get('email')||'').trim().toLowerCase(),pw=String(fd.get('password')||''),confirmPw=String(fd.get('confirm')||'');if(pw!==confirmPw){notice.textContent='Passwords do not match.';notice.classList.add('is-visible');return;}if(!/^[6-9]\d{9}$/.test(phone)){notice.textContent='Enter a valid 10-digit Indian mobile number.';notice.classList.add('is-visible');return;}if(!email||!Validate.email(email)){notice.textContent='Enter a valid email address.';notice.classList.add('is-visible');return;}try{await TajAccounts.register({name,phone,email,password:pw});toast('Account created successfully');location.hash='#/account';}catch(err){notice.textContent=err.message||'Could not create account.';notice.classList.add('is-visible');}}); } };
+  return { title: "Create account — TAJ COMMUNICATION", html, mount(root) {
+    const f=root.querySelector('#taj-register-form');
+    f?.addEventListener('submit',async e=>{
+      e.preventDefault();
+      const fd=new FormData(f),notice=root.querySelector('#taj-register-notice');
+      const name=String(fd.get('name')||'').trim();
+      const phone=String(fd.get('phone')||'').replace(/\D/g,'');
+      const email=String(fd.get('email')||'').trim().toLowerCase();
+      const pw=String(fd.get('password')||'');
+      const confirmPw=String(fd.get('confirm')||'');
+      notice.textContent='';
+      if(pw!==confirmPw){notice.textContent='Passwords do not match.';notice.classList.add('is-visible');return;}
+      if(!/^[6-9]\d{9}$/.test(phone)){notice.textContent='Enter a valid 10-digit Indian mobile number.';notice.classList.add('is-visible');return;}
+      if(!email||!Validate.email(email)){notice.textContent='Enter a valid email address.';notice.classList.add('is-visible');return;}
+      notice.textContent='Creating your account…';notice.classList.add('is-visible');
+      try{
+        const result=await TajAccounts.register({name,phone,email,password:pw});
+        if(result.requiresEmailConfirmation){
+          notice.textContent='Account created. Check your email for the Supabase confirmation link, then return here and log in with your email and password.';
+          f.reset();
+          return;
+        }
+        toast('Account created successfully');
+        location.hash='#/account';
+      }catch(err){notice.textContent=err.message||'Could not create account.';}
+    });
+  }};
 };
+
 Views.guide = function () {
   const html=`<section class="section wrap taj-auth-page"><div class="taj-auth-card" style="width:min(100%,760px)"><div class="eyebrow">TAJ COMMUNICATION · QUICK START</div><h1 class="h1 mt-8">How to use the website</h1><p class="lead mt-8">A short guide for first-time visitors. You can skip this guide and continue browsing at any time.</p><div class="taj-guide-steps"><article><strong>1. Browse services</strong><p>Explore phones, recharge and SIM services from the navigation.</p></article><article><strong>2. Create an account</strong><p>Use your name, unique 10-digit Indian mobile number, unique email address and a strong password.</p></article><article><strong>3. Place an order</strong><p>Sign in before submitting an order. Review the details before confirming.</p></article><article><strong>4. Track your requests</strong><p>Open My Account to see your own order history and status updates.</p></article><article><strong>5. Need help?</strong><p>Use Contact to reach the shop. Never share your password with anyone, including support staff.</p></article></div><div class="row" style="flex-wrap:wrap;margin-top:18px"><a class="btn" href="#/register">Create account</a><a class="btn btn-ghost" href="#/home">Skip guide and browse</a></div></div></section>`;
   return {title:'How to use TAJ COMMUNICATION',html,mount(){}};
 };
 
 Views.login = function () {
-  const html = `<section class="section wrap taj-auth-page"><div class="taj-auth-card"><div class="eyebrow">TAJ COMMUNICATION · CUSTOMER ACCOUNT</div><h1 class="h1 mt-8">Welcome back</h1><p class="lead mt-8">Login to continue with your order and manage your requests.</p><form id="taj-login-form" class="stack mt-20"><label>Mobile number <span class="taj-phone-input"><span>+91</span><input name="phone" type="tel" inputmode="numeric" autocomplete="username" required minlength="10" maxlength="10" pattern="[6-9][0-9]{9}" placeholder="10-digit mobile number"></span></label><label>Password<input name="password" type="password" autocomplete="current-password" required placeholder="Your password"></label><button class="btn btn-block" type="submit">Login</button></form><div id="taj-login-notice" class="taj-auth-notice" role="status"></div><p class="small mt-16">New to TAJ? <a href="#/register">Create an account</a>. <a href="#/home">Browse website</a> · <a href="#/guide">How to use</a>.</p><p class="small">Enter the same 10-digit mobile number used when registering.</p></div></section>`;
-  return { title: "Customer login — TAJ COMMUNICATION", html, mount(root) { root.querySelector('#taj-login-form')?.addEventListener('submit',async e=>{e.preventDefault();const fd=new FormData(e.currentTarget),n=root.querySelector('#taj-login-notice');try{await TajAccounts.login(String(fd.get('phone')||''),String(fd.get('password')||''));toast('Login successful');const back=sessionStorage.getItem('taj.afterLogin')||'#/account';sessionStorage.removeItem('taj.afterLogin');location.hash=back.replace(/^#/, '');}catch(err){n.textContent=err.message||'Login failed.';n.classList.add('is-visible');}}); } };
+  const html = `<section class="section wrap taj-auth-page"><div class="taj-auth-card"><div class="eyebrow">TAJ COMMUNICATION · CUSTOMER ACCOUNT</div><h1 class="h1 mt-8">Welcome back</h1><p class="lead mt-8">Login with the email address used when you created your account.</p><form id="taj-login-form" class="stack mt-20"><label>Email address<input name="email" type="email" autocomplete="username" required placeholder="you@example.com"></label><label>Password<input name="password" type="password" autocomplete="current-password" required placeholder="Your password"></label><button class="btn btn-block" type="submit">Login</button></form><div id="taj-login-notice" class="taj-auth-notice" role="status"></div><p class="small mt-16">New to TAJ? <a href="#/register">Create an account</a>. <a href="#/home">Browse website</a> · <a href="#/guide">How to use</a>.</p></div></section>`;
+  return { title: "Customer login — TAJ COMMUNICATION", html, mount(root) {
+    root.querySelector('#taj-login-form')?.addEventListener('submit',async e=>{
+      e.preventDefault();
+      const fd=new FormData(e.currentTarget),n=root.querySelector('#taj-login-notice');
+      n.textContent='Signing in…';n.classList.add('is-visible');
+      try{
+        await TajAccounts.login(String(fd.get('email')||''),String(fd.get('password')||''));
+        toast('Login successful');
+        const back=sessionStorage.getItem('taj.afterLogin')||'#/account';
+        sessionStorage.removeItem('taj.afterLogin');
+        location.hash=back.replace(/^#/,'');
+      }catch(err){n.textContent=err.message||'Login failed.';}
+    });
+  }};
 };
+
 Views.account = function () {
   const user=TajAccounts.current();
   if(!user)return {title:'My account — TAJ COMMUNICATION',html:`<section class="section wrap taj-auth-page"><div class="taj-auth-card"><h1 class="h1">Login required</h1><p>Please login if you already have an account, or create a new account to view your orders.</p><a class="btn btn-block mt-16" href="#/login">Login</a><a class="btn btn-ghost btn-block mt-8" href="#/register">Create account</a></div></section>`,mount(){}};
