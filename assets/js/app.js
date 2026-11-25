@@ -25,6 +25,8 @@ window.TajAccounts = {
     } catch(e) {}
   },
   async register(data){
+    const activeSession=window.TAJ_AUTH?await window.TAJ_AUTH.session():null;
+    if(activeSession){this.setCurrent({id:activeSession.user.id,name:activeSession.user.user_metadata?.display_name||activeSession.user.user_metadata?.name||"",phone:activeSession.user.user_metadata?.phone||"",email:activeSession.user.email||""});throw new Error("You are already signed in. Log out before creating another account.");}
     if(!window.TAJ_AUTH) throw new Error('Account service is not initialized. Refresh the page and try again.');
     const phone=String(data.phone||'').replace(/\D/g,'').slice(-10);
     const email=String(data.email||'').trim().toLowerCase();
@@ -237,9 +239,9 @@ window.App = (function () {
       </div>
       <a href="#/home" class="${name === "home" ? "active" : ""}">Home</a>
       ${NAV.map((n) => `<a href="${n.path}" class="${name === n.key ? "active" : ""}">${n.label}</a>`).join("")}
-      <a href="#/login" class="${name === "login" ? "active" : ""}">Customer login</a>
-      <a href="#/register" class="${name === "register" ? "active" : ""}">Create account</a>
-      <a href="#/account" class="${name === "account" ? "active" : ""}">My account</a>
+      ${TajAccounts.current()
+        ? `<a href="#/account" class="${name === "account" ? "active" : ""}">My account</a><button type="button" class="btn btn-ghost btn-block" id="taj-drawer-logout">Logout</button>`
+        : `<a href="#/login" class="${name === "login" ? "active" : ""}">Customer login</a><a href="#/register" class="${name === "register" ? "active" : ""}">Create account</a>`}
       <a href="#/admin" class="${name === "admin" ? "active" : ""}">Admin panel</a>
       <div class="drawer-foot">
         <a class="btn btn-block" href="tel:+917780812646">${icon("phoneCall")} ${window.esc(s.phones[0] || "Call shop")}</a>
@@ -277,12 +279,18 @@ window.App = (function () {
         document.body.classList.remove("no-scroll");
       })
     );
-    $$("#drawer a").forEach((a) =>
+    $("#drawer a").forEach((a) =>
       a.addEventListener("click", () => {
         $("#drawer").classList.remove("open");
         document.body.classList.remove("no-scroll");
       })
     );
+    const drawerLogout=$("#taj-drawer-logout");
+    if(drawerLogout) drawerLogout.addEventListener("click",async()=>{
+      drawerLogout.disabled=true;drawerLogout.textContent="Logging out…";
+      try{await TajAccounts.logout();toast("Logged out successfully.");$("#drawer").classList.remove("open");document.body.classList.remove("no-scroll");location.hash="#/home";}
+      catch(error){toast(error.message||"Logout failed.","err");drawerLogout.disabled=false;drawerLogout.textContent="Logout";}
+    });
     const lang = $("#language-select");
     if (lang) {
       lang.value = localStorage.getItem("taj-language") || "en";

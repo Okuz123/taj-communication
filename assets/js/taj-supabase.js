@@ -127,6 +127,7 @@
       update(value){method="PATCH";body=value;return builder;},
       eq(column,value){params.append(column,"eq."+value);return builder;},
       is(column,value){params.append(column,"is."+value);return builder;},
+      not(column,operator,value){params.append(column,"not."+operator+"."+value);return builder;},
       order(column,opts={}){params.append("order",column+"."+(opts.ascending===false?"desc":"asc"));return builder;},
       limit(value){params.set("limit",String(value));return builder;},
       maybeSingle(){single=true;return execute();},
@@ -207,7 +208,7 @@
     },
     async mine(){
       const s=await window.TAJ_AUTH.session();if(!s)throw new Error("Please sign in.");
-      const r=await db.from("shop_orders").select("id, public_reference, tracking_code, order_type, status, item_summary, amount, created_at").eq("customer_user_id",s.user.id).is("archived_at","null").order("created_at",{ascending:false});
+      const r=await db.from("shop_orders").select("id, public_reference, tracking_code, order_type, status, item_summary, amount, created_at").eq("customer_user_id",s.user.id).not("archived_at","is","null").order("created_at",{ascending:false});
       if(r.error)throw r.error;return r.data||[];
     }
   };
