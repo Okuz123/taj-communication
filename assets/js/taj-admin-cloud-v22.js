@@ -12,14 +12,23 @@ Admin.loadCloudCustomerProfiles=async function(panel){
    const result=await window.TAJ_DB.from("customer_profiles").select("user_id,display_name,email,phone,city,state,device_label,browser_label,created_at,is_blocked,blocked_reason").order("created_at",{ascending:false}).limit(500);
    if(result.error)throw result.error;
    host._v22Rows=Array.isArray(result.data)?result.data:[];
+   const archived=await window.TAJ_DB.from("shop_orders").select("id,previous_customer_user_id,public_reference,created_at").is("archived_at","not.null").limit(500);
+   if(archived.error)throw archived.error;
+   const groups={};(archived.data||[]).forEach(o=>{if(!o.previous_customer_user_id)return;groups[o.previous_customer_user_id]=(groups[o.previous_customer_user_id]||0)+1;});
+   const archiveHost=host.querySelector("#v22-archive-rows");
+   if(archiveHost){const keys=Object.keys(groups);archiveHost.innerHTML=keys.length?keys.map(id=>'<div class="row mt-12" style="gap:8px;flex-wrap:wrap"><span class="small">'+esc(id)+' · '+groups[id]+' archived order(s)</span><select class="input" data-v22-archive-target="'+esc(id)+'"><option value="">Choose destination customer…</option>'+host._v22Rows.filter(x=>!x.is_blocked).map(x=>'<option value="'+esc(x.user_id)+'">'+esc(x.display_name||x.email||x.user_id)+'</option>').join("")+'</select><button class="btn btn-sm" type="button" data-v22-archive-transfer="'+esc(id)+'">Transfer archived orders</button></div>').join(""):'<p class="small mt-8">No archived customer orders.</p>';}
+
    if(!host._v22Rows.length){host.innerHTML='<p class="small">No cloud customers found.</p>';return;}
    host.innerHTML='<p class="small mb-12">'+host._v22Rows.length+' cloud customer accounts.</p><div class="tbl-wrap"><div class="tbl-scroll"><table><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>City / State</th><th>Status</th><th>Action</th></tr></thead><tbody>'+
     host._v22Rows.map(u=>'<tr><td><strong>'+esc(u.display_name||"Customer")+'</strong></td><td>'+esc(u.email||"—")+'</td><td>'+esc(u.phone||"—")+'</td><td>'+esc([u.city,u.state].filter(Boolean).join(", ")||"Not provided")+'</td><td>'+(u.is_blocked?"Blocked":"Active")+'</td><td><button type="button" class="btn btn-sm" data-v22-view="'+esc(u.user_id)+'">View profile &amp; orders</button></td></tr>').join("")+
-    '</tbody></table></div></div><div id="v22-customer-detail" class="mt-16"></div>';
+    '</tbody></table></div></div><div id="v22-archive" class="card mt-16"><h3 class="h3">Deleted customer order archive</h3><p class="small mt-8">Orders retained after account deletion can be assigned to an active customer.</p><div id="v22-archive-rows">Loading archived orders…</div></div><div id="v22-customer-detail" class="mt-16"></div>';
    if(!host.dataset.v22Bound){
     host.dataset.v22Bound="1";
     host.addEventListener("click",async function(ev){
      const view=ev.target.closest("[data-v22-view]"), edit=ev.target.closest("[data-v22-edit]"), act=ev.target.closest("[data-v22-action]");
+     const archiveTransfer=ev.target.closest("[data-v22-archive-transfer]");
+     if(archiveTransfer){const from=archiveTransfer.dataset.v22ArchiveTransfer,target=host.querySelector('[data-v22-archive-target="'+from+'"]')?.value||"";if(!target){toast("Choose a destination customer.","err");return;}if(!confirm("Transfer all archived orders to the selected customer?"))return;const moved=await window.TAJ_DB.rpc("taj_admin_transfer_customer_orders",{p_from_user_id:from,p_to_user_id:target});if(moved.error)throw moved.error;toast(String(moved.data)+" archived order(s) transferred.");await load();return;}
+
      try{
       if(view){await showCustomer(view.dataset.v22View);return;}
       if(edit){showEditor(edit.dataset.v22Edit);return;}
