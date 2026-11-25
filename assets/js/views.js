@@ -874,7 +874,8 @@ Views.apply = function (id) {
         $("#emi-tenure", root).textContent = months + " months";
         $("#emi-provider", root).textContent = provider || "To be confirmed";
         $("#emi-total", root).textContent = "The shop will discuss available finance terms with you before you decide.";
-        const askText = ["Hello TAJ COMMUNICATION, I have a question about a phone finance plan.", "Phone: " + phone.model, "Variant: " + phone.variant, "Listed price: " + money(phone.price), "Requested tenure: " + months + " months", "Preferred finance provider: " + (provider || "Please recommend"), "Please explain available down payment and monthly EMI options.", "I have not submitted an application yet."].join("\n");
+        const askText = ["Hello TAJ COMMUNICATION, I have a question about a phone finance plan.", "Phone: " + phone.model, "Variant: " + phone.variant, "Listed price: " + money(phone.price), "Requested tenure: " + months + " months", "Preferred finance provider: " + (provider || "Please recommend"), "Please explain available down payment and monthly EMI options.", "I have not submitted an application yet."].join("
+");
         askLink.href = Shop.adminWhatsAppLink(askText);
         return { phone, months, provider };
       };
@@ -1184,7 +1185,8 @@ Views.receipt = function (id) {
           o.emi ? "EMI: " + window.money(o.emi.monthly) + " x " + o.emi.months + " months, down " + window.money(o.emi.down) : "",
           "", "Thank you for choosing " + s.name + "."
         ].filter(Boolean);
-        const blob = new Blob([lines.join("\n")], { type: "text/plain" });
+        const blob = new Blob([lines.join("
+")], { type: "text/plain" });
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
         a.download = "receipt-" + o.id + ".txt";
@@ -1320,11 +1322,13 @@ Views.account = function () {
         const session=await window.TAJ_AUTH.session();
         if(!session){TajAccounts.setCurrent(null);toast("Please sign in again.","err");location.hash="#/login";return;}
         const cloud=await window.TAJ_ORDERS.mine();
-        const cloudMessages={};\n        for(const order of cloud){const mr=await window.TAJ_DB.from("order_messages").select("id,sender_role,message,created_at").eq("order_id",order.id).order("created_at",{ascending:true}).limit(100);if(!mr.error)cloudMessages[order.id]=mr.data||[];}
+        const cloudMessages={};
+        for(const order of cloud){const mr=await window.TAJ_DB.from("order_messages").select("id,sender_role,message,created_at").eq("order_id",order.id).order("created_at",{ascending:true}).limit(100);if(!mr.error)cloudMessages[order.id]=mr.data||[];}
         const local=Store.all().filter(o=>o.accountId===user.id);
         count.textContent="Online orders ("+cloud.length+") · This-device requests ("+local.length+")";
         const cloudHtml=cloud.length?cloud.map(o=>'<article class="taj-customer-order"><div class="row-between" style="gap:10px;align-items:flex-start;flex-wrap:wrap"><div><strong>'+esc(o.item_summary||o.order_type||"Shop request")+'</strong><div class="small">Reference: '+esc(o.public_reference||o.id)+'</div><div class="small mono">Tracking: '+esc(o.tracking_code||"Not assigned yet")+'</div></div><span class="badge '+esc(o.status||"pending")+'">'+esc(o.status||"pending")+'</span></div><div class="small mt-8">Placed: '+(o.created_at?fmtDate(o.created_at):"—")+' · Amount: '+(o.amount==null?"To be confirmed":money(o.amount))+'</div><a class="btn btn-sm btn-ghost mt-8" href="#/track">Track an order</a></article>').join(""):'<div class="empty">No online orders are linked to this account yet.</div>';
         const localHtml=local.length?'<h3 class="h3 mt-16">Older requests saved on this device ('+local.length+')</h3><p class="small mt-8">These records are available only in this browser and are not shared with the shop database.</p>'+local.map(o=>{const messages=Array.isArray(o.messages)?o.messages:[];return '<article class="taj-customer-order"><div class="row-between" style="gap:10px;flex-wrap:wrap"><div><strong>'+esc((o.items?.[0]||{}).label||o.type||"Request")+'</strong><div class="small">Local reference: '+esc(o.id)+'</div></div><span class="badge '+esc(o.status||"pending")+'">'+esc(o.status||"pending")+'</span></div><div class="small mt-8">Placed: '+fmtDate(o.createdAt)+' · Amount: '+money(o.amount||0)+'</div><div class="taj-customer-thread mt-12"><strong>Messages saved on this device</strong>'+(messages.length?messages.map(m=>'<div class="taj-thread-message '+(m.sender==="admin"?"from-admin":"from-customer")+'"><div class="small"><strong>'+(m.sender==="admin"?"Shop admin":"You")+'</strong> · '+fmtDate(m.createdAt)+'</div><div>'+esc(m.body)+'</div></div>').join(""):'<p class="small mt-8">No local messages.</p>')+'</div><form class="taj-customer-message-form mt-12" data-local-order="'+esc(o.id)+'"><label class="field"><span>Local note / message</span><textarea class="input" name="message" rows="2" maxlength="2000" required></textarea></label><button class="btn btn-sm" type="submit">Save note on this device</button></form></article>';}).join(""):'';
+        const cloudThreads=cloud.map(o=>{const msgs=cloudMessages[o.id]||[];return '<article class="taj-customer-order mt-12"><strong>Messages for '+esc(o.public_reference||o.id)+'</strong><div class="taj-customer-thread mt-8">'+(msgs.map(m=>'<div class="taj-thread-message '+(m.sender_role==="admin"?"from-admin":"from-customer")+'"><div class="small"><strong>'+(m.sender_role==="admin"?"TAJ COMMUNICATION":"You")+'</strong> · '+fmtDate(m.created_at)+'</div><div>'+esc(m.message)+'</div></div>').join("")||'<p class="small">No messages yet.</p>')+'</div><form class="taj-customer-message-form mt-12" data-cloud-order="'+esc(o.id)+'"><label class="field"><span>Reply to TAJ about this order</span><textarea class="input" name="message" rows="2" maxlength="2000" required></textarea></label><button class="btn btn-sm" type="submit">Send private message</button></form></article>'}).join("");
         host.innerHTML='<section><h3 class="h3">Online order history</h3><div class="taj-customer-orders mt-12">'+cloudHtml+'</div>'+cloudThreads+'</section>'+localHtml;
       }catch(error){host.innerHTML='<div class="taj-auth-notice is-visible" role="alert">Could not load your online orders: '+esc(error.message||"Unknown error")+'. Your older local requests may still be available after refreshing.</div>';}
     };
