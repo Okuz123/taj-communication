@@ -382,10 +382,31 @@ window.App = (function () {
     if(window.__tajOrderGuardInstalled)return;window.__tajOrderGuardInstalled=true;
     document.addEventListener('submit',function(e){const form=e.target;if(!form?.matches('#rc-form,#sim-form,#co-form,#emi-form'))return;if(!TajAccounts.current()){e.preventDefault();e.stopImmediatePropagation();toast('Please login or create an account before placing an order.','err');TajAccounts.require(form);}},true);
   }
-  function init() {
+  async function init() {
     Shop.load();
     installOrderLoginGuard();
     window.TajDesign?.apply();
+    // Resolve the real Supabase session before drawing account links.
+    // This prevents a stale local cache from showing Login/Register to a
+    // signed-in customer or My Account after the session has expired.
+    try {
+      const session = window.TAJ_AUTH ? await window.TAJ_AUTH.session() : null;
+      if (session && session.user) {
+        const u = session.user;
+        TajAccounts.setCurrent({
+          id: u.id,
+          name: u.user_metadata?.display_name || u.user_metadata?.name || "",
+          phone: u.user_metadata?.phone || "",
+          email: u.email || "",
+          active: true
+        });
+      } else {
+        TajAccounts.setCurrent(null);
+      }
+    } catch (error) {
+      console.warn("TAJ session could not be refreshed before render:", error);
+      TajAccounts.setCurrent(null);
+    }
     render();
     // Show the enabled announcement on every full page load/refresh.
     // The setting is local to this browser until a shared backend is connected.
@@ -408,7 +429,11 @@ window.App = (function () {
   window.__TAJ_APP_BOOTED = true;
   const start = () => {
     try {
-      App.init();
+      Promise.resolve(App.init()).catch(error => {
+        console.error("TAJ app initialisation failed:", error);
+        const view = document.getElementById("view");
+        if (view) view.innerHTML = '<section class="section wrap"><div class="card"><h2 class="h2">TAJ COMMUNICATION is loading</h2><p class="lead mt-8">We could not refresh your account session. Please reload the page and try again.</p></div></section>';
+      });
     } catch (error) {
       console.error("TAJ app startup failed:", error);
       const view = document.getElementById("view");
