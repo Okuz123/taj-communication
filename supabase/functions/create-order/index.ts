@@ -196,7 +196,7 @@ Deno.serve(async (req) => {
       amount,
       order_details: details,
     })
-    .select("id, public_reference, order_type, status, created_at")
+    .select("id, public_reference, tracking_code, order_type, status, created_at")
     .single();
 
   if (error || !data) {
