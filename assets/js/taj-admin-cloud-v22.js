@@ -17,8 +17,10 @@ Admin.loadCloudCustomerProfiles=async function(panel){
   const target=host.querySelector("#v23-archive-rows");if(!target)return;
   if(error){target.innerHTML='<p class="small" role="alert">Could not load retained orders: '+esc(error)+'</p>';return;}
   const groups={};(rows||[]).forEach(o=>{if(o.previous_customer_user_id)groups[o.previous_customer_user_id]=(groups[o.previous_customer_user_id]||0)+1;});
-  const ids=Object.keys(groups),active=(host._v23Rows||[]).filter(x=>!x.is_blocked);
-  target.innerHTML=ids.length?ids.map(id=>'<div class="taj-archive-row"><div><strong>Deleted account reference</strong><div class="small">'+esc(id)+' · '+groups[id]+' retained order(s)</div></div><div class="taj-archive-actions"><select class="input" data-v23-archive-target="'+esc(id)+'"><option value="">Choose destination customer…</option>'+active.map(x=>'<option value="'+esc(x.user_id)+'">'+esc(x.display_name||x.email||x.user_id)+'</option>').join("")+'</select><button class="btn btn-sm" type="button" data-v23-archive-transfer="'+esc(id)+'">Transfer retained orders</button></div></div>').join(""):'<p class="small">No deleted-account orders are awaiting reassignment.</p>';
+  const ids=Object.keys(groups),active=(host._v23Rows||[]).filter(x=>!x.is_blocked),legacy=(rows||[]).filter(o=>!o.previous_customer_user_id);
+  const grouped=ids.map(id=>'<div class="taj-archive-row"><div><strong>Deleted account reference</strong><div class="small">'+esc(id)+' · '+groups[id]+' retained order(s)</div></div><div class="taj-archive-actions"><select class="input" data-v23-archive-target="'+esc(id)+'"><option value="">Choose destination customer…</option>'+active.map(x=>'<option value="'+esc(x.user_id)+'">'+esc(x.display_name||x.email||x.user_id)+'</option>').join("")+'</select><button class="btn btn-sm" type="button" data-v23-archive-transfer="'+esc(id)+'">Transfer retained orders</button></div></div>').join("");
+  const oldOrders=legacy.map(o=>'<div class="taj-archive-row"><div><strong>'+esc(o.public_reference||o.id)+'</strong><div class="small">'+esc(o.item_summary||"Older unassigned order")+' · '+(o.amount==null?"Amount not recorded":"₹"+Number(o.amount).toLocaleString("en-IN"))+'</div><div class="small">Original deleted account ID was not retained</div></div><div class="taj-archive-actions"><select class="input" data-v23-unassigned-target="'+esc(o.id)+'"><option value="">Choose destination customer…</option>'+active.map(x=>'<option value="'+esc(x.user_id)+'">'+esc(x.display_name||x.email||x.user_id)+'</option>').join("")+'</select><button class="btn btn-sm" type="button" data-v23-unassigned-transfer="'+esc(o.id)+'">Assign this order</button></div></div>').join("");
+  target.innerHTML=(grouped||"")+(oldOrders?'<h4 class="h3 mt-16">Older unassigned orders ('+legacy.length+')</h4><p class="small mt-8">These orders were archived before the system preserved the deleted customer ID. Assign each one individually after checking its details.</p>'+oldOrders:"")||'<p class="small">No deleted-account orders are awaiting reassignment.</p>';
  };
  async function load(){
   host.innerHTML='<p class="small">Loading registered customer accounts…</p>';
@@ -31,7 +33,7 @@ Admin.loadCloudCustomerProfiles=async function(panel){
    host.innerHTML='<div id="v23-customer-rows"><p class="small">Preparing customer list…</p></div><div class="card mt-16"><h3 class="h3">Deleted customer order archive</h3><p class="small mt-8">Orders retained after an account is deleted can be assigned to one active customer chosen by the admin.</p><div id="v23-archive-rows"><p class="small">Loading retained orders…</p></div></div><div id="v23-customer-detail" class="mt-16"></div>';
    renderRows();
    try{
-    const archived=await window.TAJ_DB.from("shop_orders").select("id,previous_customer_user_id,public_reference,created_at").not("archived_at","is","null").limit(500);
+    const archived=await window.TAJ_DB.from("shop_orders").select("id,previous_customer_user_id,public_reference,item_summary,amount,created_at").not("archived_at","is","null").limit(500);
     if(archived.error)throw archived.error;
     renderArchive(archived.data||[],null);
    }catch(e){renderArchive([],e.message||"Archive query failed");}
@@ -46,6 +48,14 @@ Admin.loadCloudCustomerProfiles=async function(panel){
        if(!confirm("Transfer all retained orders to the selected customer?"))return;
        const r=await window.TAJ_DB.rpc("taj_admin_transfer_customer_orders",{p_from_user_id:from,p_to_user_id:target});if(r.error)throw r.error;
        toast(String(r.data)+" retained order(s) transferred.");await load();return;
+      }
+      const legacy=ev.target.closest("[data-v23-unassigned-transfer]");
+      if(legacy){
+       const orderId=legacy.dataset.v23UnassignedTransfer,target=host.querySelector('[data-v23-unassigned-target="'+CSS.escape(orderId)+'"]')?.value||"";
+       if(!target){toast("Choose a destination customer.","err");return;}
+       if(!confirm("Assign only this older unassigned order to the selected customer?"))return;
+       const r=await window.TAJ_DB.rpc("taj_admin_transfer_unassigned_order",{p_order_id:orderId,p_to_user_id:target});if(r.error)throw r.error;
+       toast("Legacy order assigned to the selected customer.");await load();return;
       }
       if(view){await showCustomer(view.dataset.v23View);return;}
       if(edit){showEditor(edit.dataset.v23Edit);return;}
