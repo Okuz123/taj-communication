@@ -61,3 +61,9 @@ This is still a static browser application. Orders, products and the Recycle Bin
 - Added explicit authenticated SELECT/INSERT/UPDATE grants for customer_profiles while retaining owner/admin RLS policies.
 - Added repeatable Supabase migration and deployment/test instructions.
 - Corrected phone digit sanitization in customer login profile upsert.
+
+## V21 — Cloud customer management
+- Added voluntary city/state and device/browser category capture at registration (no GPS, IP, or fingerprint).
+- Added admin customer detail view with cloud order history.
+- Added guarded admin RPC actions for customer block/unblock, order reassignment, and account deletion with order archival.
+- Added blocked-account checks to customer login and server-side order creation.

@@ -1233,7 +1233,7 @@ Views.register = function () {
       if(!email||!Validate.email(email)){notice.textContent='Enter a valid email address.';notice.classList.add('is-visible');return;}
       notice.textContent='Creating your account…';notice.classList.add('is-visible');
       try{
-        const result=await TajAccounts.register({name,phone,email,password:pw});
+        const result=await TajAccounts.register({name,phone,email,password:pw,city:String(fd.get("city")||"").trim(),state:String(fd.get("state")||"").trim()});
         if(result.requiresEmailConfirmation){
           notice.textContent='Account created. Check your email for the Supabase confirmation link, then return here and log in with your email and password.';
           f.reset();

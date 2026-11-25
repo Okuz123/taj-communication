@@ -544,36 +544,80 @@ Admin.loadCloudCustomerProfiles = async function(panel) {
   const refresh = panel.querySelector("#taj-cloud-accounts-refresh");
   const load = async () => {
     host.innerHTML = '<p class="small">Loading registered customer accounts…</p>';
-    if (!window.TAJ_DB || !window.TAJ_AUTH) {
-      host.innerHTML = '<p class="small">Supabase is not initialized. Check the project URL and publishable key.</p>';
-      return;
-    }
+    if (!window.TAJ_DB || !window.TAJ_AUTH) { host.innerHTML = '<p class="small" role="alert">Supabase is not initialized.</p>'; return; }
     try {
       const session = await window.TAJ_AUTH.session();
       if (!session) throw new Error("Admin session expired. Sign in again.");
       const result = await window.TAJ_DB.from("customer_profiles")
-        .select("user_id,display_name,email,phone,created_at")
-        .order("created_at", { ascending: false })
-        .limit(500);
+        .select("user_id,display_name,email,phone,city,state,device_label,browser_label,created_at,is_blocked,blocked_at,blocked_reason")
+        .order("created_at", { ascending: false }).limit(500);
       if (result.error) throw result.error;
       const rows = Array.isArray(result.data) ? result.data : [];
-      if (!rows.length) {
-        host.innerHTML = '<p class="small">No Supabase customer profiles found yet. New registrations will appear here after the database signup-profile trigger is installed.</p>';
-        return;
+      if (!rows.length) { host.innerHTML = '<p class="small">No Supabase customer profiles found.</p>'; return; }
+      const opts = rows.map(u=>`<option value="${esc(u.user_id)}">${esc(u.display_name||u.email||u.user_id)}</option>`).join("");
+      host.innerHTML = `<p class="small mb-12">${rows.length} cloud customer account(s). Select View details to inspect orders and account controls.</p>
+        <div class="tbl-wrap"><div class="tbl-scroll"><table><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>City / State</th><th>Device</th><th>Registered</th><th>Status</th><th>Details</th></tr></thead><tbody>
+        ${rows.map(u=>`<tr><td><strong>${esc(u.display_name||"Customer")}</strong></td><td>${esc(u.email||"—")}</td><td>${esc(u.phone||"—")}</td><td>${esc([u.city,u.state].filter(Boolean).join(", ")||"Not provided")}</td><td>${esc([u.device_label,u.browser_label].filter(Boolean).join(" · ")||"Not recorded")}</td><td>${u.created_at?fmtDate(u.created_at):"—"}</td><td>${u.is_blocked?'<strong style="color:#b42318">Blocked</strong>':'Active'}</td><td><button type="button" class="btn btn-sm" data-cloud-customer-details="${esc(u.user_id)}">View details</button></td></tr>`).join("")}
+        </tbody></table></div></div><div id="taj-cloud-customer-detail" class="mt-16" aria-live="polite"></div>`;
+      host._tajCloudRows = rows;
+      if (!host.dataset.actionsBound) {
+        host.dataset.actionsBound = "1";
+        host.addEventListener("click", async event => {
+          const detailBtn=event.target.closest("[data-cloud-customer-details]");
+          const actionBtn=event.target.closest("[data-cloud-customer-action]");
+          if (detailBtn) {
+            const u=(host._tajCloudRows||[]).find(x=>x.user_id===detailBtn.dataset.cloudCustomerDetails); if(!u)return;
+            const detail=host.querySelector("#taj-cloud-customer-detail");
+            detail.innerHTML='<p class="small">Loading customer orders…</p>';
+            try {
+              const orders=await window.TAJ_DB.from("shop_orders").select("id,public_reference,tracking_code,order_type,status,item_summary,amount,created_at,admin_notes,archived_at").eq("customer_user_id",u.user_id).order("created_at",{ascending:false}).limit(200);
+              if(orders.error)throw orders.error;
+              const list=orders.data||[];
+              detail.innerHTML=`<div class="card"><div class="row-between"><div><h3 class="h3">${esc(u.display_name||"Customer")}</h3><p class="small mt-8">${esc(u.email||"—")} · ${esc(u.phone||"—")}</p></div><strong>${u.is_blocked?"Blocked":"Active"}</strong></div>
+                <div class="tbl-wrap mt-12"><table><tbody>
+                <tr><th>Customer ID</th><td>${esc(u.user_id)}</td></tr><tr><th>Registered</th><td>${u.created_at?fmtDate(u.created_at):"—"}</td></tr>
+                <tr><th>City</th><td>${esc(u.city||"Not provided")}</td></tr><tr><th>State</th><td>${esc(u.state||"Not provided")}</td></tr>
+                <tr><th>Device</th><td>${esc(u.device_label||"Not recorded")}</td></tr><tr><th>Browser</th><td>${esc(u.browser_label||"Not recorded")}</td></tr>
+                <tr><th>Blocked</th><td>${u.is_blocked?"Yes · "+esc(u.blocked_reason||"No reason supplied"):"No"}</td></tr></tbody></table></div>
+                <h4 class="h3 mt-16">Cloud order history (${list.length})</h4>
+                <div class="tbl-wrap mt-12"><div class="tbl-scroll"><table><thead><tr><th>Reference</th><th>Type</th><th>Details</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead><tbody>${list.map(o=>`<tr><td>${esc(o.public_reference||o.tracking_code||o.id)}</td><td>${esc(o.order_type||"—")}</td><td>${esc(o.item_summary||"—")}</td><td>${o.amount==null?"—":"₹"+Number(o.amount).toLocaleString("en-IN")}</td><td>${esc(o.status||"—")}</td><td>${o.created_at?fmtDate(o.created_at):"—"}</td></tr>`).join("")||'<tr><td colspan="6">No cloud orders are linked to this account.</td></tr>'}</tbody></table></div></div>
+                <div class="row mt-16" style="flex-wrap:wrap;gap:8px"><button class="btn btn-sm ${u.is_blocked?'':'btn-danger'}" type="button" data-cloud-customer-action="${u.is_blocked?'unblock':'block'}" data-user-id="${esc(u.user_id)}">${u.is_blocked?'Unblock account':'Block account'}</button>
+                <select class="input" id="taj-cloud-transfer-target"><option value="">Transfer orders to customer…</option>${(host._tajCloudRows||[]).filter(x=>x.user_id!==u.user_id&&!x.is_blocked).map(x=>`<option value="${esc(x.user_id)}">${esc(x.display_name||x.email||x.user_id)}</option>`).join("")}</select>
+                <button class="btn btn-sm" type="button" data-cloud-customer-action="transfer" data-user-id="${esc(u.user_id)}" ${list.length?'':'disabled'}>Transfer orders</button>
+                <button class="btn btn-sm btn-danger" type="button" data-cloud-customer-action="delete" data-user-id="${esc(u.user_id)}">Delete account</button></div>
+                <p class="small mt-12">Device and city/state details are collected only from future registrations. Older accounts may show “Not recorded”. Orders created outside the shared cloud order system will not appear here.</p></div>`;
+            } catch(error) { detail.innerHTML=`<p class="small" role="alert">Could not load customer details: ${esc(error.message||"Unknown error")}</p>`; }
+            return;
+          }
+          if (!actionBtn) return;
+          const userId=actionBtn.dataset.userId,action=actionBtn.dataset.cloudCustomerAction;
+          try {
+            if(action==="block"||action==="unblock"){
+              const reason=action==="block"?(prompt("Reason for blocking this account (optional):")||""):"";
+              if(action==="block"&&!confirm("Block this customer from using their account?"))return;
+              if(action==="unblock"&&!confirm("Unblock this customer account?"))return;
+              const r=await window.TAJ_DB.rpc("taj_admin_set_customer_blocked",{p_user_id:userId,p_blocked:action==="block",p_reason:reason});if(r.error)throw r.error;
+              toast(action==="block"?"Customer account blocked.":"Customer account unblocked.");
+            } else if(action==="transfer"){
+              const target=host.querySelector("#taj-cloud-transfer-target")?.value||"";if(!target){toast("Choose a destination customer first.","err");return;}
+              if(!confirm("Transfer all cloud orders from this customer to the selected customer? This cannot be automatically undone."))return;
+              const r=await window.TAJ_DB.rpc("taj_admin_transfer_customer_orders",{p_from_user_id:userId,p_to_user_id:target});if(r.error)throw r.error;
+              toast(`${Number(r.data)||0} cloud order(s) transferred.`);
+            } else if(action==="delete"){
+              if(!confirm("Permanently delete this customer login? Their cloud orders will be retained as unassigned archived records. This cannot be undone."))return;
+              const r=await window.TAJ_DB.rpc("taj_admin_delete_customer",{p_user_id:userId});if(r.error)throw r.error;
+              toast("Customer account deleted. Orders retained in the archive.");
+            }
+            await load();
+          } catch(error) { toast(error.message||"Customer action failed.","err"); }
+        });
       }
-      host.innerHTML = `<p class="small mb-12">${rows.length} cloud customer account(s)</p>
-        <div class="tbl-wrap"><div class="tbl-scroll"><table><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Registered</th></tr></thead><tbody>
-        ${rows.map(u => `<tr><td><strong>${esc(u.display_name || "Customer")}</strong></td><td>${esc(u.email || "—")}</td><td>${esc(u.phone || "—")}</td><td>${u.created_at ? fmtDate(u.created_at) : "—"}</td></tr>`).join("")}
-        </tbody></table></div></div>`;
     } catch (error) {
       console.error("TAJ admin cloud customer list failed:", error);
-      host.innerHTML = `<p class="small" role="alert">Could not load cloud customer accounts: ${esc(error && error.message || "Unknown error")}. Check that this signed-in admin is listed in admin_users and that the admin read policy is installed.</p>`;
+      host.innerHTML = `<p class="small" role="alert">Could not load cloud customer accounts: ${esc(error && error.message || "Unknown error")}. Check admin role and V21 migration.</p>`;
     }
   };
-  if (refresh && !refresh.dataset.bound) {
-    refresh.dataset.bound = "1";
-    refresh.addEventListener("click", load);
-  }
+  if (refresh && !refresh.dataset.bound) { refresh.dataset.bound = "1"; refresh.addEventListener("click", load); }
   await load();
 };
 

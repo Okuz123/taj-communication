@@ -133,6 +133,19 @@ Deno.serve(async (req) => {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
+  const { data: customerProfile, error: profileError } = await adminClient
+    .from("customer_profiles")
+    .select("is_blocked")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (profileError) {
+    return reply({ error: "Could not verify customer account status." }, 503, origin);
+  }
+  if (customerProfile?.is_blocked) {
+    return reply({ error: "This customer account is blocked. Please contact TAJ COMMUNICATION." }, 403, origin);
+  }
+
   const cutoff = new Date(Date.now() - 10 * 60 * 1000).toISOString();
 
   const { error: attemptError } = await adminClient

@@ -34,7 +34,7 @@ window.TajAccounts = {
     if(!email || !Validate.email(email)) throw new Error('Enter a valid email address.');
     if(String(data.password).length<10 || !/[A-Z]/.test(data.password) || !/[a-z]/.test(data.password) || !/[0-9]/.test(data.password) || !/[!@#$%^&*(),.?":{}|<>_\-]/.test(data.password))
       throw new Error('Use at least 10 characters with uppercase, lowercase, a number and a symbol.');
-    const result=await window.TAJ_AUTH.register(name,email,data.password,phone);
+    const result=await window.TAJ_AUTH.register(name,email,data.password,phone,{city:String(data.city||""),state:String(data.state||"")});
     if(result.session && result.user){
       const user={id:result.user.id,name,phone,email,createdAt:Date.now(),active:true};
       this.setCurrent(user);
@@ -70,6 +70,13 @@ window.TajAccounts = {
 if(window.TAJ_DB?.auth?.onAuthStateChange){
   window.TAJ_DB.auth.onAuthStateChange((_event,session)=>{
     if(!session){window.TajAccounts.setCurrent(null);return;}
+    // A cloud-blocked customer is signed out on restored sessions too.
+    Promise.resolve().then(async()=>{
+      try {
+        const check=await window.TAJ_DB.from("customer_profiles").select("is_blocked").eq("user_id",session.user.id).maybeSingle();
+        if(check.data && check.data.is_blocked){ await window.TAJ_AUTH.logout(); window.TajAccounts.setCurrent(null); toast("This customer account is blocked. Please contact TAJ COMMUNICATION.","err"); }
+      } catch(e) { console.warn("TAJ account status check unavailable:",e); }
+    });
     const u=session.user||{};
     window.TajAccounts.setCurrent({
       id:u.id,

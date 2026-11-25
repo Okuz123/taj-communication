@@ -164,10 +164,14 @@
   }
   window.TAJ_DB=db;
   window.TAJ_AUTH={
-    async register(name,email,password,phone) {
-      const {data}=await auth.signUp({email:String(email).trim().toLowerCase(),password,options:{data:{display_name:String(name).trim(),phone:String(phone||"").replace(/\D/g,"").slice(-10)}}});
+    async register(name,email,password,phone,locationInfo={}) {
+      const ua=String(navigator.userAgent||"");
+      const device=/tablet|ipad/i.test(ua)?"Tablet":/mobi|android|iphone/i.test(ua)?"Mobile":"Desktop";
+      const browser=/edg\//i.test(ua)?"Edge":/firefox\//i.test(ua)?"Firefox":/chrome\//i.test(ua)?"Chrome":/safari\//i.test(ua)?"Safari":"Other";
+      const metadata={display_name:String(name).trim(),phone:String(phone||"").replace(/\D/g,"").slice(-10),city:String(locationInfo.city||"").trim().slice(0,80),state:String(locationInfo.state||"").trim().slice(0,80),device_label:device,browser_label:browser};
+      const {data}=await auth.signUp({email:String(email).trim().toLowerCase(),password,options:{data:metadata}});
       if(data.user && data.session) {
-        const result=await db.from("customer_profiles").upsert({user_id:data.user.id,display_name:String(name).trim(),email:String(email).trim().toLowerCase(),phone:String(phone||"").replace(/\D/g,"").slice(-10)},{onConflict:"user_id"});
+        const result=await db.from("customer_profiles").upsert({user_id:data.user.id,display_name:String(name).trim(),email:String(email).trim().toLowerCase(),phone:String(phone||"").replace(/\D/g,"").slice(-10),city:metadata.city||null,state:metadata.state||null,device_label:device,browser_label:browser},{onConflict:"user_id"});
         if(result.error) throw result.error;
       }
       return data;
@@ -183,6 +187,9 @@
           phone:String(meta.phone||"").replace(/\D/g,"").slice(-10)
         },{onConflict:"user_id"});
         if(profile.error) throw profile.error;
+        const status=await db.from("customer_profiles").select("is_blocked").eq("user_id",data.user.id).maybeSingle();
+        if(status.error) throw status.error;
+        if(status.data && status.data.is_blocked){ await auth.signOut(); throw new Error("This customer account is currently blocked. Please contact TAJ COMMUNICATION."); }
       }
       return data;
     },
