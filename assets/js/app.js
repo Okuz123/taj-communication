@@ -116,6 +116,7 @@ window.App = (function () {
     register: () => Views.register(),
     "reset-password": () => Views.resetPassword(),
     guide: () => Views.guide(),
+    privacy: () => Views.privacy(),
     account: () => Views.account(),
     admin: () => Admin.view()
   };
@@ -219,7 +220,7 @@ window.App = (function () {
       </div>
       <div class="footer-note">
         <span>© ${new Date().getFullYear()} ${window.esc(s.name)}. GSTIN ${window.esc(s.gstin)} · Licence ${window.esc(s.licence)}</span>
-        <span>Made for the shop counter · <a href="#/admin" style="color:#8d98a4">Shop control panel</a></span>
+        <span><a href="#/privacy" style="color:#8d98a4">Privacy &amp; data use</a> · Made for the shop counter · <a href="#/admin" style="color:#8d98a4">Shop control panel</a></span>
       </div>
     </div>`;
   }
@@ -252,6 +253,12 @@ window.App = (function () {
 
   function chrome() {
     $("#header").innerHTML = header();
+    const sharedBroadcast = window.TajBroadcast?.bar?.();
+    if (sharedBroadcast) {
+      const broadcastHost = document.createElement("div");
+      broadcastHost.innerHTML = sharedBroadcast;
+      if (broadcastHost.firstElementChild) $("#header").appendChild(broadcastHost.firstElementChild);
+    }
     $("#footer").innerHTML = footer();
     $("#drawer").innerHTML = drawer();
     const mobile = document.createElement("nav");
@@ -407,14 +414,14 @@ window.App = (function () {
       console.warn("TAJ session could not be refreshed before render:", error);
       TajAccounts.setCurrent(null);
     }
-    render();
-    // Show the enabled announcement on every full page load/refresh.
-    // The setting is local to this browser until a shared backend is connected.
-    if (parse().name !== "admin") {
-      let promo = {};
-      try { promo = JSON.parse(localStorage.getItem("taj.promo.popup") || "{}"); } catch (e) {}
-      if (promo.enabled) setTimeout(() => window.TajPopup?.show(false), 650);
+    // Load shared website settings before the first public render.
+    try {
+      await window.TAJ_CLOUD_V27?.loadPublicSettings();
+    } catch (error) {
+      console.warn("Shared site settings unavailable:", error);
     }
+    render();
+    // Shared popup settings are displayed by the V27 cloud settings module.
     window.addEventListener("hashchange", render);
   }
 
