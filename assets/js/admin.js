@@ -42,7 +42,7 @@ Admin.view = function () {
       </div>
       <div class="row" style="gap:8px">
         <button class="btn btn-sm btn-ghost" id="ad-export">${icon("fileText")} Export PDF + WhatsApp</button>
-        <button class="btn btn-sm btn-ghost" id="ad-lock">${icon("lock")} Lock</button>
+        <button class="btn btn-sm btn-ghost" id="ad-lock">${icon("logOut")} Sign out</button>
       </div>
     </div>
 

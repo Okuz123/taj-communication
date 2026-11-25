@@ -1,4 +1,4 @@
-/* TAJ COMMUNICATION V16 — dependency-free Supabase REST/Auth client.
+/* TAJ COMMUNICATION V18 — dependency-free Supabase REST/Auth client.
    Uses Supabase's documented HTTP endpoints; no third-party SDK CDN is required. */
 (function () {
   "use strict";
@@ -75,12 +75,42 @@
       return { data:{session}, error:null };
     },
     async signOut() {
-      const current = await refreshIfNeeded();
-      if (current && current.access_token) {
-        await request("/auth/v1/logout", {method:"POST",headers:authHeaders(current.access_token)});
+      let remoteError = null;
+      try {
+        const current = await refreshIfNeeded();
+        if (current && current.access_token) {
+          await request("/auth/v1/logout", {method:"POST",headers:authHeaders(current.access_token)});
+        }
+      } catch (error) {
+        remoteError = error;
+      } finally {
+        // Always clear this browser's session, even if the network is unavailable.
+        saveSession(null,"SIGNED_OUT");
       }
-      saveSession(null,"SIGNED_OUT");
+      if (remoteError) console.warn("TAJ: remote sign-out could not be confirmed; local session was cleared.", remoteError);
       return {error:null};
+    },
+    async resetPasswordForEmail(email, options={}) {
+      const redirectTo = String(options.redirectTo || (location.origin + location.pathname));
+      const data = await request("/auth/v1/recover?redirect_to=" + encodeURIComponent(redirectTo), {
+        method:"POST", headers:authHeaders(),
+        body:JSON.stringify({email:String(email||"").trim().toLowerCase()})
+      });
+      return {data,error:null};
+    },
+    async updatePassword(password, accessToken) {
+      const token = accessToken || (await refreshIfNeeded())?.access_token;
+      if (!token) throw new Error("Your password-reset link is missing or expired. Request a new reset email.");
+      const data = await request("/auth/v1/user", {
+        method:"PUT", headers:authHeaders(token), body:JSON.stringify({password:String(password||"")})
+      });
+      return {data,error:null};
+    },
+    recoveryToken() {
+      try {
+        const params = new URLSearchParams(String(location.hash||"").replace(/^#/,""));
+        return params.get("type")==="recovery" ? params.get("access_token") : null;
+      } catch (_) { return null; }
     },
     onAuthStateChange(callback) {
       listeners.add(callback);
@@ -142,8 +172,23 @@
       }
       return data;
     },
-    async login(email,password){const {data}=await auth.signInWithPassword({email:String(email).trim().toLowerCase(),password});return data;},
+    async login(email,password){
+      const {data}=await auth.signInWithPassword({email:String(email).trim().toLowerCase(),password});
+      if(data.user && data.session){
+        const meta=data.user.user_metadata||{};
+        const profile=await db.from("customer_profiles").upsert({
+          user_id:data.user.id,
+          display_name:String(meta.display_name||meta.name||"").trim(),
+          email:String(data.user.email||email).trim().toLowerCase(),
+          phone:String(meta.phone||"").replace(/\\D/g,"").slice(-10)
+        },{onConflict:"user_id"});
+        if(profile.error) throw profile.error;
+      }
+      return data;
+    },
     async logout(){const result=await auth.signOut();if(result.error)throw result.error;},
+    async resetPassword(email){return auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});},
+    async completePasswordReset(password){const token=auth.recoveryToken();if(!token)throw new Error("Reset link is missing or expired. Request a new password-reset email.");const result=await auth.updatePassword(password,token);try{history.replaceState(null,"",location.pathname+location.search+"#/login");}catch(_){}return result.data;},
     async session(){const result=await auth.getSession();return result.data.session;},
     async profile(){const s=await this.session();if(!s)return null;const r=await db.from("customer_profiles").select("*").eq("user_id",s.user.id).maybeSingle();if(r.error)throw r.error;return r.data;}
   };
@@ -159,5 +204,5 @@
       if(r.error)throw r.error;return r.data||[];
     }
   };
-  console.info("TAJ V16: Supabase REST/Auth client initialized.");
+  console.info("TAJ V18: Supabase REST/Auth client initialized.");
 })();

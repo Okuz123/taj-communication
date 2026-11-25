@@ -105,6 +105,7 @@ window.App = (function () {
     track: () => Views.track(),
     login: () => Views.login(),
     register: () => Views.register(),
+    "reset-password": () => Views.resetPassword(),
     guide: () => Views.guide(),
     account: () => Views.account(),
     admin: () => Admin.view()
@@ -122,7 +123,9 @@ window.App = (function () {
   let current = null;
 
   function parse() {
-    const raw = (location.hash || "").replace(/^#\/?/, "");
+    const hashText = String(location.hash || "");
+    if (/type=recovery(?:&|$)/.test(hashText)) return { name: "reset-password", param: null };
+    const raw = hashText.replace(/^#\/?/, "");
     const parts = raw.split("/").filter(Boolean);
     return { name: parts[0] || "home", param: parts[1] ? decodeURIComponent(parts[1]) : null };
   }

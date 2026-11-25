@@ -1,0 +1,40 @@
+TAJ COMMUNICATION V18 — ACCOUNT & ADMIN AUTH UPDATE
+===================================================
+
+Included:
+- Customer forgot-password email request.
+- Password-reset form for Supabase recovery links.
+- Recovery-token handling for the Supabase implicit-flow hash callback.
+- Customer logout waits for local sign-out completion and clears the browser session.
+- Customer login upserts the customer's own profile after email confirmation.
+- Admin login has a forgot-password email action.
+- Admin dashboard button is labelled Sign out.
+- Supabase REST/Auth client remains dependency-free; no CDN SDK is required on index.html.
+
+IMPORTANT SETUP — REQUIRED FOR PASSWORD RECOVERY
+1. In Supabase Dashboard, open Authentication > URL Configuration.
+2. Set Site URL to the production website origin.
+3. Add the exact production website origin/path used by index.html to Redirect URLs.
+4. In Authentication > Email, configure working SMTP/email delivery and the password recovery email template.
+5. Confirm the recovery email link redirects to the website and includes the recovery token in the URL fragment.
+6. Keep email confirmation enabled unless there is a deliberate, reviewed reason to change it.
+
+ADMIN LOGIN REQUIREMENTS
+- The owner must be a Supabase Auth user.
+- The same Auth user's UUID must exist in public.admin_users with role='owner' (or another permitted admin role).
+- The taj_is_admin() database function and its execute grant must exist.
+- Admin sign-in is denied if the role check fails. Do not bypass it or re-enable the local PIN.
+- If login reports an invalid credentials error, use the Supabase password reset flow and confirm that the owner email is correct.
+- If login succeeds but reports no authorised role, verify the Auth user's UUID and admin_users row in Supabase.
+
+DATABASE
+- Do NOT rerun the V17 migration just because this V18 frontend update is installed.
+- This update does not add a new SQL migration.
+- It expects the existing V17 customer_profiles phone column and insert/select/update policies.
+- It expects the production account security migration's taj_is_admin() function.
+
+LIMITATIONS / VERIFICATION
+- JavaScript syntax validation passed with Node.js 22 (node --check for all assets/js/*.js).
+- Supabase credentials, email delivery, redirect allow-list, owner role row, and live Cloudflare deployment cannot be verified from this offline project ZIP.
+- The admin UI currently contains several browser-local management modules. This authentication update does not convert every legacy local data feature into shared cloud storage.
+- Never store passwords, OTPs, access tokens, or refresh tokens in admin logs.

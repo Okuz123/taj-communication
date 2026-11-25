@@ -1252,7 +1252,7 @@ Views.guide = function () {
 };
 
 Views.login = function () {
-  const html = `<section class="section wrap taj-auth-page"><div class="taj-auth-card"><div class="eyebrow">TAJ COMMUNICATION · CUSTOMER ACCOUNT</div><h1 class="h1 mt-8">Welcome back</h1><p class="lead mt-8">Login with the email address used when you created your account.</p><form id="taj-login-form" class="stack mt-20"><label>Email address<input name="email" type="email" autocomplete="username" required placeholder="you@example.com"></label><label>Password<input name="password" type="password" autocomplete="current-password" required placeholder="Your password"></label><button class="btn btn-block" type="submit">Login</button></form><div id="taj-login-notice" class="taj-auth-notice" role="status"></div><p class="small mt-16">New to TAJ? <a href="#/register">Create an account</a>. <a href="#/home">Browse website</a> · <a href="#/guide">How to use</a>.</p></div></section>`;
+  const html = `<section class="section wrap taj-auth-page"><div class="taj-auth-card"><div class="eyebrow">TAJ COMMUNICATION · CUSTOMER ACCOUNT</div><h1 class="h1 mt-8">Welcome back</h1><p class="lead mt-8">Login with the email address used when you created your account.</p><form id="taj-login-form" class="stack mt-20"><label>Email address<input name="email" type="email" autocomplete="username" required placeholder="you@example.com"></label><label>Password<input name="password" type="password" autocomplete="current-password" required placeholder="Your password"></label><button class="btn btn-block" type="submit">Login</button></form><p class="small mt-12"><a href="#" id="taj-customer-forgot">Forgot your password?</a></p><div id="taj-login-notice" class="taj-auth-notice" role="status"></div><p class="small mt-16">New to TAJ? <a href="#/register">Create an account</a>. <a href="#/home">Browse website</a> · <a href="#/guide">How to use</a>.</p></div></section>`;
   return { title: "Customer login — TAJ COMMUNICATION", html, mount(root) {
     root.querySelector('#taj-login-form')?.addEventListener('submit',async e=>{
       e.preventDefault();
@@ -1265,6 +1265,31 @@ Views.login = function () {
         sessionStorage.removeItem('taj.afterLogin');
         location.hash=back.replace(/^#/,'');
       }catch(err){n.textContent=err.message||'Login failed.';}
+    });
+    root.querySelector('#taj-customer-forgot')?.addEventListener('click', async e => {
+      e.preventDefault();
+      const email = String(root.querySelector('#taj-login-form [name="email"]')?.value || '').trim();
+      const notice = root.querySelector('#taj-login-notice');
+      if (!email) { notice.textContent = 'Enter your email address first, then choose Forgot your password.'; notice.classList.add('is-visible'); return; }
+      notice.textContent = 'Requesting a password-reset email…'; notice.classList.add('is-visible');
+      try { await window.TAJ_AUTH.resetPassword(email); notice.textContent = 'If an account exists for that email, Supabase will send a password-reset link. Check your inbox and spam folder.'; }
+      catch (err) { notice.textContent = err.message || 'Could not request password reset.'; }
+    });
+  }};
+};
+
+Views.resetPassword = function () {
+  const html = `<section class="section wrap taj-auth-page"><div class="taj-auth-card"><div class="eyebrow">TAJ COMMUNICATION · ACCOUNT SECURITY</div><h1 class="h1 mt-8">Reset password</h1><p class="lead mt-8">Open this page from the password-reset email sent by TAJ COMMUNICATION.</p><form id="taj-reset-password-form" class="stack mt-20"><label>New password<input name="password" type="password" autocomplete="new-password" minlength="10" required placeholder="At least 10 characters"></label><label>Confirm new password<input name="confirm" type="password" autocomplete="new-password" minlength="10" required placeholder="Enter it again"></label><button class="btn btn-block" type="submit">Save new password</button></form><div id="taj-reset-notice" class="taj-auth-notice" role="status"></div><p class="small mt-16"><a href="#/login">Return to login</a></p></div></section>`;
+  return { title:'Reset password — TAJ COMMUNICATION', html, mount(root) {
+    const form=root.querySelector('#taj-reset-password-form');
+    form?.addEventListener('submit',async e=>{
+      e.preventDefault();
+      const fd=new FormData(form), password=String(fd.get('password')||''), confirm=String(fd.get('confirm')||''), notice=root.querySelector('#taj-reset-notice');
+      if(password!==confirm){notice.textContent='Passwords do not match.';notice.classList.add('is-visible');return;}
+      if(password.length<10 || !/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/[0-9]/.test(password) || !/[!@#$%^&*(),.?":{}|<>_\\-]/.test(password)){notice.textContent='Use at least 10 characters with uppercase, lowercase, a number and a symbol.';notice.classList.add('is-visible');return;}
+      notice.textContent='Saving your new password…';notice.classList.add('is-visible');
+      try{await window.TAJ_AUTH.completePasswordReset(password);notice.textContent='Password updated. You can now sign in with your new password.';form.reset();}
+      catch(err){notice.textContent=err.message||'Password could not be updated. Request a new reset email.';}
     });
   }};
 };
@@ -1279,5 +1304,5 @@ Views.account = function () {
   <div class="taj-customer-thread mt-12"><strong>Messages from TAJ COMMUNICATION</strong>${messages.length?messages.map(m=>`<div class="taj-thread-message ${m.sender==='admin'?'from-admin':'from-customer'}"><div class="small"><strong>${m.sender==='admin'?'Shop admin':'You'}</strong> · ${fmtDate(m.createdAt)}</div><div>${esc(m.body)}</div></div>`).join(''):'<p class="small mt-8">No messages yet. Send a question or update request below.</p>'}</div>
   <form class="taj-customer-message-form mt-12" data-customer-order="${esc(o.id)}"><label class="field"><span>Message the shop about this order</span><textarea class="input" name="message" rows="2" maxlength="2000" required placeholder="Write your message..."></textarea></label><button class="btn btn-sm" type="submit">Send message</button></form></article>`;}).join('');
   const html=`<section class="section wrap taj-auth-page"><div class="taj-auth-card taj-account-wide"><div class="eyebrow">CUSTOMER CENTRE</div><h1 class="h1 mt-8">Hello, ${esc(user.name)}</h1><p class="lead mt-8">${esc(user.phone)} · ${esc(user.email||'')}</p><div class="row-between mt-16"><strong>My orders &amp; support (${orders.length})</strong><button class="btn btn-sm btn-ghost" id="taj-logout">Logout</button></div><section class="taj-customer-updates mt-16"><h3 class="h3">Shop updates (${notices.length})</h3><p class="small mt-8">Important notices and service updates from TAJ COMMUNICATION.</p><div class="taj-notice-list mt-12">${noticeCards||'<p class="small">No new shop updates.</p>'}</div></section><div class="taj-customer-orders mt-12">${orderCards||'<div class="empty">No orders yet. Place a request and you can message the shop from its order card.</div>'}</div><a class="btn btn-block mt-16" href="#/phones">Browse phones</a><a class="btn btn-ghost btn-block mt-8" href="#/recharge">Mobile recharge</a><p class="small mt-16">Never send passwords, OTPs or identity documents in messages. The shop will never ask for your password.</p></div></section>`;
-  return {title:'My account — TAJ COMMUNICATION',html,mount(root){root.querySelector('#taj-logout')?.addEventListener('click',()=>{TajAccounts.logout();toast('Logged out');location.hash='#/home';});root.querySelectorAll('[data-customer-order]').forEach(form=>form.addEventListener('submit',e=>{e.preventDefault();const id=form.dataset.customerOrder,order=Store.get(id),message=String(new FormData(form).get('message')||'').trim();if(!order||order.accountId!==user.id){toast('Order not found in your account.','err');return;}if(!message||message.length>2000){toast('Enter a message up to 2,000 characters.','err');return;}Store.addMessage(id,'customer',message);toast('Message sent to the shop.');App.render();}));}};
+  return {title:'My account — TAJ COMMUNICATION',html,mount(root){root.querySelector('#taj-logout')?.addEventListener('click',async()=>{const b=root.querySelector('#taj-logout');b.disabled=true;b.textContent='Logging out…';try{await TajAccounts.logout();toast('Logged out');location.hash='#/home';}catch(err){toast(err.message||'Logout failed.','err');b.disabled=false;b.textContent='Logout';}});root.querySelectorAll('[data-customer-order]').forEach(form=>form.addEventListener('submit',e=>{e.preventDefault();const id=form.dataset.customerOrder,order=Store.get(id),message=String(new FormData(form).get('message')||'').trim();if(!order||order.accountId!==user.id){toast('Order not found in your account.','err');return;}if(!message||message.length>2000){toast('Enter a message up to 2,000 characters.','err');return;}Store.addMessage(id,'customer',message);toast('Message sent to the shop.');App.render();}));}};
 };

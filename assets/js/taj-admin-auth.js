@@ -46,12 +46,32 @@
           <label class="field-label mt-12" for="taj-admin-password">Password</label>
           <input class="input" id="taj-admin-password" name="password" type="password" autocomplete="current-password" required>
           <p id="taj-admin-error" class="small mt-12" role="alert" style="color:#b42318"></p>
+          <p class="small mt-8"><a href="#/reset-password" id="taj-admin-forgot">Forgot admin password?</a></p>
           <button class="btn btn-primary mt-16" id="taj-admin-submit" type="submit" style="width:100%">Sign in securely</button>
         </form>
         <p class="small mt-16" style="text-align:center"><a href="#/home">Return to storefront</a></p>
       </div></section>`
     };
   };
+
+  document.addEventListener("click", async function (event) {
+    const link = event.target && event.target.closest ? event.target.closest("#taj-admin-forgot") : null;
+    if (!link) return;
+    event.preventDefault();
+    const form = document.getElementById("taj-admin-login");
+    const email = String(form?.querySelector('[name="email"]')?.value || "").trim();
+    const errorBox = form?.querySelector("#taj-admin-error");
+    if (!email) { if (errorBox) errorBox.textContent = "Enter the owner email address first."; return; }
+    link.textContent = "Requesting reset email…";
+    try {
+      await window.TAJ_AUTH.resetPassword(email);
+      if (errorBox) errorBox.textContent = "If this owner account exists, Supabase will send a reset link. Check inbox and spam.";
+    } catch (error) {
+      if (errorBox) errorBox.textContent = error?.message || "Could not request password reset.";
+    } finally {
+      link.textContent = "Forgot admin password?";
+    }
+  });
 
   document.addEventListener("submit", async function (event) {
     const form = event.target;
