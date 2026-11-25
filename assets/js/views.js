@@ -1297,12 +1297,37 @@ Views.resetPassword = function () {
 Views.account = function () {
   const user=TajAccounts.current();
   if(!user)return {title:'My account — TAJ COMMUNICATION',html:`<section class="section wrap taj-auth-page"><div class="taj-auth-card"><h1 class="h1">Login required</h1><p>Please login if you already have an account, or create a new account to view your orders.</p><a class="btn btn-block mt-16" href="#/login">Login</a><a class="btn btn-ghost btn-block mt-8" href="#/register">Create account</a></div></section>`,mount(){}};
-  const orders=Store.all().filter(o=>o.accountId===user.id);
-  const notices=window.TajNotifications?TajNotifications.all():[];
-  const noticeCards=notices.map(n=>`<article class="taj-notice-card"><strong>${esc(n.title)}</strong><p class="mt-8">${esc(n.message)}</p><div class="small mt-8">${fmtDate(n.createdAt)}</div></article>`).join('');
-  const orderCards=orders.map(o=>{const messages=Array.isArray(o.messages)?o.messages:[];return `<article class="taj-customer-order"><div class="row-between" style="gap:10px;align-items:flex-start"><div><strong>${esc((o.items?.[0]||{}).label||o.type||'Request')}</strong><div class="small">Order ${esc(o.id)}</div><div class="small mono">Tracking: ${esc(o.trackingNumber||'Awaiting assignment')}</div></div><span class="badge ${esc(o.status||'pending')}">${esc(o.status||'pending')}</span></div><div class="small mt-8">Placed: ${fmtDate(o.createdAt)} · Amount: ${money(o.amount||0)}</div><a class="btn btn-sm btn-ghost mt-8" href="#/order/${encodeURIComponent(o.id)}">View order details</a>
-  <div class="taj-customer-thread mt-12"><strong>Messages from TAJ COMMUNICATION</strong>${messages.length?messages.map(m=>`<div class="taj-thread-message ${m.sender==='admin'?'from-admin':'from-customer'}"><div class="small"><strong>${m.sender==='admin'?'Shop admin':'You'}</strong> · ${fmtDate(m.createdAt)}</div><div>${esc(m.body)}</div></div>`).join(''):'<p class="small mt-8">No messages yet. Send a question or update request below.</p>'}</div>
-  <form class="taj-customer-message-form mt-12" data-customer-order="${esc(o.id)}"><label class="field"><span>Message the shop about this order</span><textarea class="input" name="message" rows="2" maxlength="2000" required placeholder="Write your message..."></textarea></label><button class="btn btn-sm" type="submit">Send message</button></form></article>`;}).join('');
-  const html=`<section class="section wrap taj-auth-page"><div class="taj-auth-card taj-account-wide"><div class="eyebrow">CUSTOMER CENTRE</div><h1 class="h1 mt-8">Hello, ${esc(user.name)}</h1><p class="lead mt-8">${esc(user.phone)} · ${esc(user.email||'')}</p><div class="row-between mt-16"><strong>My orders &amp; support (${orders.length})</strong><button class="btn btn-sm btn-ghost" id="taj-logout">Logout</button></div><section class="taj-customer-updates mt-16"><h3 class="h3">Shop updates (${notices.length})</h3><p class="small mt-8">Important notices and service updates from TAJ COMMUNICATION.</p><div class="taj-notice-list mt-12">${noticeCards||'<p class="small">No new shop updates.</p>'}</div></section><div class="taj-customer-orders mt-12">${orderCards||'<div class="empty">No orders yet. Place a request and you can message the shop from its order card.</div>'}</div><a class="btn btn-block mt-16" href="#/phones">Browse phones</a><a class="btn btn-ghost btn-block mt-8" href="#/recharge">Mobile recharge</a><p class="small mt-16">Never send passwords, OTPs or identity documents in messages. The shop will never ask for your password.</p></div></section>`;
-  return {title:'My account — TAJ COMMUNICATION',html,mount(root){root.querySelector('#taj-logout')?.addEventListener('click',async()=>{const b=root.querySelector('#taj-logout');b.disabled=true;b.textContent='Logging out…';try{await TajAccounts.logout();toast('Logged out');location.hash='#/home';}catch(err){toast(err.message||'Logout failed.','err');b.disabled=false;b.textContent='Logout';}});root.querySelectorAll('[data-customer-order]').forEach(form=>form.addEventListener('submit',e=>{e.preventDefault();const id=form.dataset.customerOrder,order=Store.get(id),message=String(new FormData(form).get('message')||'').trim();if(!order||order.accountId!==user.id){toast('Order not found in your account.','err');return;}if(!message||message.length>2000){toast('Enter a message up to 2,000 characters.','err');return;}Store.addMessage(id,'customer',message);toast('Message sent to the shop.');App.render();}));}};
+  const escName=esc(user.name||"Customer");
+  const html=`<section class="section wrap taj-auth-page"><div class="taj-auth-card taj-account-wide">
+    <div class="row-between" style="gap:12px;flex-wrap:wrap;align-items:center"><div><div class="eyebrow">CUSTOMER CENTRE</div><h1 class="h1 mt-8">Hello, ${escName}</h1><p class="lead mt-8">${esc(user.phone||"")} · ${esc(user.email||"")}</p></div><button class="btn btn-ghost" id="taj-logout" type="button">Logout</button></div>
+    <div class="row-between mt-16" style="gap:10px;flex-wrap:wrap"><strong id="taj-cloud-order-count">Your orders</strong><button class="btn btn-sm btn-ghost" id="taj-account-refresh" type="button">Refresh orders</button></div>
+    <div id="taj-account-orders" class="taj-customer-orders mt-12" aria-live="polite"><p class="small">Loading your orders securely…</p></div>
+    <div class="row mt-16" style="gap:8px;flex-wrap:wrap"><a class="btn btn-sm" href="#/phones">Browse phones</a><a class="btn btn-sm btn-ghost" href="#/recharge">Mobile recharge</a><a class="btn btn-sm btn-ghost" href="#/sim">New SIM</a></div>
+    <p class="small mt-16">Your order history is loaded from your signed-in TAJ account. Never share passwords or OTPs with anyone.</p>
+  </div></section>`;
+  return {title:'My account — TAJ COMMUNICATION',html,mount(root){
+    const host=root.querySelector("#taj-account-orders"),count=root.querySelector("#taj-cloud-order-count");
+    const logout=root.querySelector("#taj-logout"),refresh=root.querySelector("#taj-account-refresh");
+    const load=async()=>{
+      host.innerHTML='<p class="small">Loading your orders securely…</p>';
+      try{
+        const session=await window.TAJ_AUTH.session();
+        if(!session){TajAccounts.setCurrent(null);toast("Please sign in again.","err");location.hash="#/login";return;}
+        const orders=await window.TAJ_ORDERS.mine();
+        count.textContent="My orders ("+orders.length+")";
+        host.innerHTML=orders.length?orders.map(o=>`<article class="taj-customer-order">
+          <div class="row-between" style="gap:10px;align-items:flex-start;flex-wrap:wrap"><div><strong>${esc(o.item_summary||o.order_type||"Shop request")}</strong><div class="small">Reference: ${esc(o.public_reference||o.id)}</div><div class="small mono">Tracking: ${esc(o.tracking_code||"Not assigned yet")}</div></div><span class="badge ${esc(o.status||"pending")}">${esc(o.status||"pending")}</span></div>
+          <div class="small mt-8">Placed: ${o.created_at?fmtDate(o.created_at):"—"} · Amount: ${o.amount==null?"To be confirmed":money(o.amount)}</div>
+          <a class="btn btn-sm btn-ghost mt-8" href="#/track">Track an order</a>
+        </article>`).join(""):'<div class="empty">No cloud orders are linked to this account yet. When you place an order while signed in, it will appear here.</div>';
+      }catch(error){host.innerHTML='<div class="taj-auth-notice is-visible" role="alert">Could not load your cloud orders: '+esc(error.message||"Unknown error")+'. Please refresh or sign in again.</div>';}
+    };
+    logout?.addEventListener("click",async()=>{
+      logout.disabled=true;logout.textContent="Logging out…";
+      try{await TajAccounts.logout();toast("Logged out successfully.");location.hash="#/home";}
+      catch(error){toast(error.message||"Logout failed.","err");logout.disabled=false;logout.textContent="Logout";}
+    });
+    refresh?.addEventListener("click",load);
+    load();
+  }};
 };
