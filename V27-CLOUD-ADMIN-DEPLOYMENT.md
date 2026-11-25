@@ -23,7 +23,7 @@
 
 ## Important workflow facts
 
-- The WhatsApp message is opened with the order details; the customer must manually press Send. The website cannot silently send WhatsApp.
+- Payment status/method can be recorded manually after counter verification; this does not charge a card, process a gateway transaction or issue a refund. The WhatsApp message is opened with the order details; the customer must manually press Send. The website cannot silently send WhatsApp.
 - EMI remains an enquiry for the shop to review. It is not lender approval or an automated repayment system.
 - Recharge/SIM requests are not completed by the website. Provider confirmation is still required.
 - Dashboard totals are order counts and completed request values, not verified payment settlements or cash revenue.
