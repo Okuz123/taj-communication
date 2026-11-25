@@ -573,7 +573,7 @@ Views.recharge = function () {
         const order={id:uid(),type:"recharge",status:"pending",createdAt:Date.now(),updatedAt:Date.now(),customer:{name:"Recharge customer",phone:v.rcNumber,email:"",address:"",city:"",state:v.rcCircle,pincode:""},items:[{label:op.name+" "+v.rcType+" recharge — ₹"+amount,sub:"Mobile "+v.rcNumber+(v.rcOther&&v.rcOther!=="No"?" · Custom / other plan":""),qty:1,price:amount}],amount,emi:null,meta:{operator:op.name,number:v.rcNumber,payment:v.payment,mode:v.rcType,note:(v.rcOther||"")+" "+(v.rcNote||""),marketingOptIn:!!v.marketingOptIn}};
         try {
           Store.add(order);
-          Promise.resolve(window.TAJ_LAST_ORDER_PROMISE).then(()=>showRechargeConfirmation(order)).catch(error=>toast("Your recharge request could not be saved online: "+(error.message||"Please try again."),"err"));
+          Promise.resolve(window.TAJ_LAST_ORDER_PROMISE).then(()=>showRechargeConfirmation(order)).catch(error=>{toast("Cloud save failed; continuing to WhatsApp. This request may not appear in the shared admin list. "+(error.message||""),"err");showRechargeConfirmation(order)});
         } catch (error) {
           console.error("Recharge submit failed:", error);
           toast("Could not save or display the recharge request. Please check browser storage and try again.", "err");
