@@ -145,6 +145,19 @@ end; $$;
 revoke all on function public.taj_admin_update_order(uuid,text,text,text) from public,anon;
 grant execute on function public.taj_admin_update_order(uuid,text,text,text) to authenticated;
 
+-- Purge visitor IP/user-agent logs after their declared 30-day retention window.
+create or replace function public.taj_admin_purge_expired_visitor_events()
+returns integer language plpgsql security definer set search_path=public,pg_temp as $
+declare removed_count integer;
+begin
+ if not coalesce(public.taj_is_admin(),false) then raise exception 'Not authorised'; end if;
+ delete from public.visitor_events where expires_at is not null and expires_at < now();
+ get diagnostics removed_count = row_count;
+ return removed_count;
+end; $;
+revoke all on function public.taj_admin_purge_expired_visitor_events() from public,anon;
+grant execute on function public.taj_admin_purge_expired_visitor_events() to authenticated;
+
 -- Customer notification read/mark-read policy remains per-account.
 grant select,update on public.customer_notifications to authenticated;
 grant select,insert on public.order_messages to authenticated;
