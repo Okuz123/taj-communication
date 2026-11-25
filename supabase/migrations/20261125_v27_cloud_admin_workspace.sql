@@ -181,6 +181,27 @@ end; $function$;
 revoke all on function public.taj_admin_update_customer_order(uuid,text,numeric,text,text,text) from public,anon;
 grant execute on function public.taj_admin_update_customer_order(uuid,text,numeric,text,text,text) to authenticated;
 
+-- Record counter/payment state manually. This never calls a gateway or performs a refund.
+create or replace function public.taj_admin_record_order_payment(
+ p_order_id uuid,p_payment_status text,p_payment_method text default null
+)
+returns public.shop_orders language plpgsql security definer set search_path=public,auth,pg_temp as $function$
+declare updated_row public.shop_orders;
+begin
+ if not coalesce(public.taj_is_admin(),false) then raise exception 'Not authorised'; end if;
+ if p_payment_status not in ('not_applicable','unpaid','pending','paid_at_counter','failed','refunded') then raise exception 'Invalid payment status'; end if;
+ if coalesce(p_payment_method,'') not in ('','cash','upi_at_counter','bank_transfer','other','not_applicable') then raise exception 'Invalid payment method'; end if;
+ update public.shop_orders set payment_status=p_payment_status,payment_method=nullif(p_payment_method,''),updated_at=now()
+ where id=p_order_id and deleted_at is null and archived_at is null returning * into updated_row;
+ if not found then raise exception 'Active order not found'; end if;
+ insert into public.admin_audit_logs(actor_user_id,action,target_type,target_id,details)
+ values(auth.uid(),'order_payment_recorded','order',p_order_id::text,
+  jsonb_build_object('payment_status',p_payment_status,'payment_method',p_payment_method,'note','Manual record only; no gateway transaction performed'));
+ return updated_row;
+end; $function$;
+revoke all on function public.taj_admin_record_order_payment(uuid,text,text) from public,anon;
+grant execute on function public.taj_admin_record_order_payment(uuid,text,text) to authenticated;
+
 -- Purge visitor IP/user-agent logs after their declared 30-day retention window.
 create or replace function public.taj_admin_purge_expired_visitor_events()
 returns integer language plpgsql security definer set search_path=public,pg_temp as $function$
