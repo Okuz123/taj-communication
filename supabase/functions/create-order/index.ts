@@ -115,6 +115,8 @@ Deno.serve(async (req) => {
     input.amount === undefined || input.amount === null || input.amount === ""
       ? 0
       : Number(input.amount);
+  const details = input.details && typeof input.details === "object" && !Array.isArray(input.details) ? input.details : {};
+  if (JSON.stringify(details).length > 5000) return reply({ error: "Order details are too large." }, 413, origin);
 
   if (
     !allowedTypes.has(orderType) ||
@@ -192,6 +194,7 @@ Deno.serve(async (req) => {
       customer_phone: customerPhone,
       item_summary: summary,
       amount,
+      order_details: details,
     })
     .select("id, public_reference, order_type, status, created_at")
     .single();
