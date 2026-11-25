@@ -152,3 +152,63 @@ body:has(.v27-admin-shell){
 .v27-input:focus{border-color:#c8102e;box-shadow:0 0 0 3px rgba(200,16,46,.10)}
 @media(max-width:900px){.v27-sidebar{box-shadow:16px 0 50px rgba(37,15,25,.16)}}
 @media(prefers-reduced-motion:reduce){.v27-admin-shell *{transition:none!important}}
+
+/* V31 — classic V18 owner workspace structure, refreshed TAJ premium styling. */
+body:has(.taj-admin-v18){
+ background:
+  radial-gradient(ellipse at 5% 0%,rgba(200,16,46,.08),transparent 36%),
+  radial-gradient(ellipse at 95% 10%,rgba(218,165,32,.08),transparent 30%),
+  #f7f8fc;
+}
+body:has(.taj-admin-v18) #header,
+body:has(.taj-admin-v18) #footer,
+body:has(.taj-admin-v18) #drawer,
+body:has(.taj-admin-v18) .mobile-service-nav{display:none!important}
+body:has(.taj-admin-v18) #view{margin:0!important;padding:0!important;min-height:100vh}
+.taj-admin-v18{max-width:1720px!important;padding-top:22px!important;padding-bottom:60px!important}
+.taj-admin-v18 .admin-bar{
+ background:rgba(255,255,255,.96);
+ border:1px solid #eadce0;
+ border-radius:18px;
+ box-shadow:0 12px 32px rgba(62,20,32,.07);
+ padding:18px 20px;
+}
+.taj-admin-v18 .admin-bar h3{color:#8f1029;letter-spacing:-.025em}
+.taj-admin-v18 .taj-admin-subtitle{color:#687386!important}
+.taj-admin-v18 .taj-admin-head-actions{display:flex;flex-direction:row;gap:8px!important;align-items:center}
+.taj-admin-v18 .taj-admin-head-actions .btn{border-radius:11px}
+.taj-admin-v18 .stat-grid{gap:12px}
+.taj-admin-v18 .stat{background:linear-gradient(155deg,#fff,#fffafb);border:1px solid #eee1e5;box-shadow:0 5px 18px rgba(62,20,32,.045)}
+.taj-admin-v18 .stat .v{color:#92122d}
+.taj-admin-v18 .tabbar{
+ display:flex;gap:7px;padding:9px;margin:0 0 17px;
+ background:rgba(255,255,255,.92);border:1px solid #eadce0;
+ border-radius:16px;box-shadow:0 8px 24px rgba(62,20,32,.045);
+}
+.taj-admin-v18 .tabbar button{
+ display:inline-flex;align-items:center;gap:7px;min-height:42px;
+ padding:0 13px;border:1px solid transparent;border-radius:10px;
+ background:transparent;color:#4b5565;font-weight:650;
+}
+.taj-admin-v18 .tabbar button:hover{background:#fff1f3;color:#a10f2d}
+.taj-admin-v18 .tabbar button.active{
+ color:#98102b;background:linear-gradient(135deg,#fff0f2,#fff8f4);
+ border-color:#efcbd2;box-shadow:0 3px 10px rgba(200,16,46,.08);
+}
+.taj-admin-v18 .taj-admin-tab-icon{font-size:15px;line-height:1}
+.taj-admin-panel{min-width:0;min-height:220px}
+.taj-admin-alert-strip{margin:0 0 10px;color:#8f1029;font-weight:650}
+.taj-admin-v18 .v27-page-head h2{color:#202b3b;letter-spacing:-.025em}
+.taj-admin-v18 .v27-panel,.taj-admin-v18 .v27-metric,.taj-admin-v18 .v27-order-card,.taj-admin-v18 .v27-customer-card,.taj-admin-v18 .v27-product-card{
+ border-color:#eee0e4;box-shadow:0 8px 24px rgba(62,20,32,.045);border-radius:16px;
+}
+.taj-admin-v18 .v27-btn.primary{background:linear-gradient(135deg,#c8102e,#8f1029);box-shadow:0 5px 14px rgba(200,16,46,.16)}
+.taj-admin-v18 .v27-input:focus{border-color:#c8102e;box-shadow:0 0 0 3px rgba(200,16,46,.10)}
+@media(max-width:900px){
+ .taj-admin-v18{padding:10px 12px 36px!important}
+ .taj-admin-v18 .admin-bar{position:relative;top:auto;align-items:flex-start;padding:13px;gap:10px}
+ .taj-admin-v18 .taj-admin-head-actions{flex-wrap:wrap}
+ .taj-admin-v18 .tabbar{position:sticky;top:0;z-index:35;overflow-x:auto;white-space:nowrap;scrollbar-width:thin}
+ .taj-admin-v18 .tabbar button{flex:0 0 auto}
+}
+@media(prefers-reduced-motion:reduce){.taj-admin-v18 *{transition:none!important}}
