@@ -149,7 +149,7 @@ grant execute on function public.taj_admin_update_order(uuid,text,text,text) to 
 grant select,update on public.customer_notifications to authenticated;
 grant select,insert on public.order_messages to authenticated;
 grant select on public.order_status_history to authenticated;
-grant select,insert,update,delete on public.products to authenticated;
+grant select on public.products to anon,authenticated;\ngrant insert,update on public.products to authenticated;
 grant select on public.visitor_events to authenticated;
 
 commit;
