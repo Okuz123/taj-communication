@@ -88,7 +88,7 @@ Admin.view = function () {
         if (tab === "orders") panel.innerHTML = Admin.ordersTab();
         if (tab === "inbox") panel.innerHTML = Admin.inboxTab();
         if (tab === "customers") panel.innerHTML = Admin.customersTab();
-        if (tab === "accounts") panel.innerHTML = Admin.accountsTab();
+        if (tab === "accounts") { panel.innerHTML = Admin.accountsTab(); Admin.loadCloudCustomerProfiles(panel); }
         if (tab === "data-export") panel.innerHTML = Admin.dataExportTab();
         if (tab === "broadcast") panel.innerHTML = Admin.broadcastTab();
         if (tab === "notifications") panel.innerHTML = Admin.notificationsTab();
@@ -537,13 +537,54 @@ Admin.marketingTab = function () {
   return `<div class="card"><h3 class="h3">WhatsApp offers — permission-based</h3><p class="small mt-8">Only contacts who explicitly ticked the optional offers checkbox are listed. Choose each customer link to open WhatsApp with a draft. Review it and press Send yourself; no automatic or bulk messages are sent.</p><div class="stat-grid mt-16"><div class="stat"><div class="k">Consented contacts</div><div class="v">${rows.length}</div><div class="n">From orders saved on this device</div></div></div><div class="tbl-wrap mt-16"><div class="tbl-scroll"><table><thead><tr><th>Customer</th><th>Phone</th><th>Permission recorded</th><th>Action</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.phone)}</td><td>${fmtDate(r.date)}</td><td><a class="btn btn-sm btn-wa" target="_blank" rel="noopener noreferrer" href="${esc(r.url)}">Open WhatsApp draft</a></td></tr>`).join("") || `<tr><td colspan="4">No opted-in contacts recorded yet.</td></tr>`}</tbody></table></div></div><p class="small mt-12">Respect opt-outs and applicable messaging rules. This list is local-only until a shared customer database is connected.</p></div>`;
 };
 
+/* ---------------------------- Supabase customer accounts ---------------------------- */
+Admin.loadCloudCustomerProfiles = async function(panel) {
+  const host = panel && panel.querySelector("#taj-cloud-accounts");
+  if (!host) return;
+  const refresh = panel.querySelector("#taj-cloud-accounts-refresh");
+  const load = async () => {
+    host.innerHTML = '<p class="small">Loading registered customer accounts…</p>';
+    if (!window.TAJ_DB || !window.TAJ_AUTH) {
+      host.innerHTML = '<p class="small">Supabase is not initialized. Check the project URL and publishable key.</p>';
+      return;
+    }
+    try {
+      const session = await window.TAJ_AUTH.session();
+      if (!session) throw new Error("Admin session expired. Sign in again.");
+      const result = await window.TAJ_DB.from("customer_profiles")
+        .select("user_id,display_name,email,phone,created_at")
+        .order("created_at", { ascending: false })
+        .limit(500);
+      if (result.error) throw result.error;
+      const rows = Array.isArray(result.data) ? result.data : [];
+      if (!rows.length) {
+        host.innerHTML = '<p class="small">No Supabase customer profiles found yet. New registrations will appear here after the database signup-profile trigger is installed.</p>';
+        return;
+      }
+      host.innerHTML = `<p class="small mb-12">${rows.length} cloud customer account(s)</p>
+        <div class="tbl-wrap"><div class="tbl-scroll"><table><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Registered</th></tr></thead><tbody>
+        ${rows.map(u => `<tr><td><strong>${esc(u.display_name || "Customer")}</strong></td><td>${esc(u.email || "—")}</td><td>${esc(u.phone || "—")}</td><td>${u.created_at ? fmtDate(u.created_at) : "—"}</td></tr>`).join("")}
+        </tbody></table></div></div>`;
+    } catch (error) {
+      console.error("TAJ admin cloud customer list failed:", error);
+      host.innerHTML = `<p class="small" role="alert">Could not load cloud customer accounts: ${esc(error && error.message || "Unknown error")}. Check that this signed-in admin is listed in admin_users and that the admin read policy is installed.</p>`;
+    }
+  };
+  if (refresh && !refresh.dataset.bound) {
+    refresh.dataset.bound = "1";
+    refresh.addEventListener("click", load);
+  }
+  await load();
+};
+
 /* ---------------------------- local customer accounts ---------------------------- */
 Admin.accountsTab=function(){
   const rows=window.TajAccounts?TajAccounts.all():[],orders=Store.all();let archived=[];try{archived=JSON.parse(localStorage.getItem('taj.deleted.accounts.v1')||'[]')}catch(e){}
   const orphaned=orders.filter(o=>!o.accountId&&o.previousAccountId);
-  return `<div class="card"><div class="row-between"><div><h3 class="h3">Registered accounts (${rows.length})</h3><p class="small mt-8">Select accounts to export a designed PDF. Passwords and password hashes are never displayed.</p></div><button class="btn btn-sm" id="accounts-export-selected">Export selected PDF</button></div>
+  return `<div class="card"><div class="row-between"><div><h3 class="h3">Supabase registered customers</h3><p class="small mt-8">Live customer accounts from the shared Supabase database. Passwords and authentication tokens are never displayed.</p></div><button class="btn btn-sm" id="taj-cloud-accounts-refresh" type="button">Refresh cloud accounts</button></div><div id="taj-cloud-accounts" class="mt-16" aria-live="polite"><p class="small">Loading registered customer accounts…</p></div></div>
+  <div class="card mt-16"><div class="row-between"><div><h3 class="h3">This-device legacy accounts (${rows.length})</h3><p class="small mt-8">These are browser-local legacy records only. They are separate from Supabase customer registrations.</p></div><button class="btn btn-sm" id="accounts-export-selected">Export selected PDF</button></div>
   <div class="banner mt-12"><strong>TAJ Account Transfer Archive</strong><br>This is an admin-only holding area, not a customer login. It has no login ID, phone number, email address or password. Deleted account details and unassigned orders are held here until the admin selects a destination account.</div>
-  <div class="tbl-wrap mt-16"><div class="tbl-scroll"><table><thead><tr><th><input type="checkbox" id="accounts-select-all" aria-label="Select all accounts"></th><th>Name / login ID</th><th>Phone</th><th>Email</th><th>Created</th><th>Orders</th><th>Actions</th></tr></thead><tbody>${rows.map(u=>{const linked=orders.filter(o=>o.accountId===u.id);return `<tr><td><input type="checkbox" class="account-pdf-select" value="${esc(u.id)}"></td><td><strong>${esc(u.name)}</strong><div class="small">${esc(u.id)}</div></td><td>+91 ${esc(u.phone)}</td><td>${esc(u.email||'—')}</td><td>${fmtDate(u.createdAt)}</td><td>${linked.length}</td><td><div class="row-actions"><button class="btn btn-sm" data-account-toggle="${esc(u.id)}">${u.active===false?'Unblock':'Block'}</button><select class="input" aria-label="Choose deleted account to transfer in" data-account-transfer-source="${esc(u.id)}"><option value="">Transfer in…</option>${archived.map(a=>{const n=orders.filter(o=>!o.accountId&&o.previousAccountId===a.id).length;return n?`<option value="${esc(a.id)}">${esc(a.name)} (${n} orders)</option>`:''}).join('')}</select><button class="btn btn-sm" data-account-transfer-in="${esc(u.id)}" ${archived.length?'':'disabled'}>Transfer in</button><button class="btn btn-sm btn-ghost" data-account-delete="${esc(u.id)}">Delete account</button></div></td></tr>`}).join('')||'<tr><td colspan="7">No registered accounts on this browser yet.</td></tr>'}</tbody></table></div></div>
+  <div class="tbl-wrap mt-16"><div class="tbl-scroll"><table><thead><tr><th><input type="checkbox" id="accounts-select-all" aria-label="Select all accounts"></th><th>Name / login ID</th><th>Phone</th><th>Email</th><th>Created</th><th>Orders</th><th>Actions</th></tr></thead><tbody>${rows.map(u=>{const linked=orders.filter(o=>o.accountId===u.id);return `<tr><td><input type="checkbox" class="account-pdf-select" value="${esc(u.id)}"></td><td><strong>${esc(u.name)}</strong><div class="small">${esc(u.id)}</div></td><td>+91 ${esc(u.phone)}</td><td>${esc(u.email||'—')}</td><td>${fmtDate(u.createdAt)}</td><td>${linked.length}</td><td><div class="row-actions"><button class="btn btn-sm" data-account-toggle="${esc(u.id)}">${u.active===false?'Unblock':'Block'}</button><select class="input" aria-label="Choose deleted account to transfer in" data-account-transfer-source="${esc(u.id)}"><option value="">Transfer in…</option>${archived.map(a=>{const n=orders.filter(o=>!o.accountId&&o.previousAccountId===a.id).length;return n?`<option value="${esc(a.id)}">${esc(a.name)} (${n} orders)</option>`:''}).join('')}</select><button class="btn btn-sm" data-account-transfer-in="${esc(u.id)}" ${archived.length?'':'disabled'}>Transfer in</button><button class="btn btn-sm btn-ghost" data-account-delete="${esc(u.id)}">Delete account</button></div></td></tr>`}).join('')||'<tr><td colspan="7">No legacy accounts stored on this browser.</td></tr>'}</tbody></table></div></div>
   <p class="small mt-12">Transfer in assigns retained orders to exactly the account selected by admin. The destination customer does not need to log in for the admin operation. The destination account must already exist. Orders are never copied to all accounts.</p></div>
   <div class="card mt-16"><div class="row-between"><div><h3 class="h3">Deleted account archive (${archived.length})</h3><p class="small mt-8">Deleted account identities remain here so the customer can register again. Re-registration is allowed because uniqueness is checked against active accounts only.</p></div><button class="btn btn-sm btn-danger" id="taj-clear-account-archive" ${archived.length?'':'disabled'}>Clear deleted archive</button></div>${archived.length?archived.map(a=>{const pending=orders.filter(o=>!o.accountId&&o.previousAccountId===a.id);return `<div class="taj-archive-row"><div><strong>${esc(a.name)}</strong><div class="small">+91 ${esc(a.phone)} · ${esc(a.email||'No email')} · ${pending.length} retained order(s)</div><div class="small">Deleted: ${fmtDate(a.deletedAt)}</div></div><div class="taj-archive-actions"><select class="input" data-archive-target="${esc(a.id)}"><option value="">Select destination account</option>${rows.map(t=>`<option value="${esc(t.id)}">${esc(t.name)} · +91 ${esc(t.phone)}</option>`).join('')}</select><button class="btn btn-sm" data-archive-transfer="${esc(a.id)}" ${pending.length?'':'disabled'}>Transfer retained orders</button></div></div>`}).join(''):'<p class="small mt-12">No deleted accounts awaiting order reassignment.</p>'}<div class="small mt-12">Clear deleted archive permanently removes the archive identities and any still-unassigned orders only after a PDF backup and a second confirmation. It does not delete orders already transferred to an active account.</div></div>
   <div class="card mt-16"><h3 class="h3">Unassigned retained orders (${orphaned.length})</h3><p class="small mt-8">These orders remain held in the admin-only transfer archive until an admin chooses a destination account.</p></div>`;
