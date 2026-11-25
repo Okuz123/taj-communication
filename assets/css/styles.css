@@ -1476,7 +1476,7 @@ td,th{padding:12px 14px;border-bottom:1px solid var(--line)}
 
 
 /* V23: compact, scroll-safe mobile header and account-aware drawer */
-body.no-scroll{overflow:hidden!important;touch-action:none}
+body.no-scroll{overflow:hidden!important}
 .drawer{z-index:200;overscroll-behavior:contain}
 .drawer-panel{
   width:min(390px,92vw);
