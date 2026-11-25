@@ -150,7 +150,7 @@ create or replace function public.taj_admin_update_customer_order(
  p_order_id uuid,p_item_summary text,p_amount numeric,p_status text,
  p_tracking_code text default null,p_admin_notes text default null
 )
-returns public.shop_orders language plpgsql security definer set search_path=public,auth,pg_temp as $
+returns public.shop_orders language plpgsql security definer set search_path=public,auth,pg_temp as $function$
 declare old_row public.shop_orders; new_row public.shop_orders;
 begin
  if not coalesce(public.taj_is_admin(),false) then raise exception 'Not authorised'; end if;
@@ -176,20 +176,20 @@ begin
  values(auth.uid(),'customer_order_updated','order',p_order_id::text,
   jsonb_build_object('old_status',old_row.status,'new_status',new_row.status,'amount',p_amount));
  return new_row;
-end; $;
+end; $function$;
 revoke all on function public.taj_admin_update_customer_order(uuid,text,numeric,text,text,text) from public,anon;
 grant execute on function public.taj_admin_update_customer_order(uuid,text,numeric,text,text,text) to authenticated;
 
 -- Purge visitor IP/user-agent logs after their declared 30-day retention window.
 create or replace function public.taj_admin_purge_expired_visitor_events()
-returns integer language plpgsql security definer set search_path=public,pg_temp as $
+returns integer language plpgsql security definer set search_path=public,pg_temp as $function$
 declare removed_count integer;
 begin
  if not coalesce(public.taj_is_admin(),false) then raise exception 'Not authorised'; end if;
  delete from public.visitor_events where expires_at is not null and expires_at < now();
  get diagnostics removed_count = row_count;
  return removed_count;
-end; $;
+end; $function$;
 revoke all on function public.taj_admin_purge_expired_visitor_events() from public,anon;
 grant execute on function public.taj_admin_purge_expired_visitor_events() to authenticated;
 
