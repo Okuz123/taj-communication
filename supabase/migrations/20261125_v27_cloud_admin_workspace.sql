@@ -1,12 +1,18 @@
 -- TAJ COMMUNICATION V27 — cloud admin workspace foundation
 -- Apply after V25. Keeps WhatsApp as the customer handoff; this does not process payments or operator transactions.
 begin;
+-- Public design tokens/logo URL are safe to publish and must be readable on visitor devices.
+drop policy if exists "public read published site settings" on public.site_settings;
+create policy "public read published site settings" on public.site_settings
+ for select to anon,authenticated using (setting_key in ('popup','broadcast','shop_public','design'));
+
 
 alter table public.shop_orders
   add column if not exists deleted_at timestamptz,
   add column if not exists deleted_by uuid references auth.users(id),
   add column if not exists payment_status text not null default 'not_applicable',
-  add column if not exists payment_method text,\n  add column if not exists order_details jsonb not null default '{}'::jsonb;
+  add column if not exists payment_method text,
+  add column if not exists order_details jsonb not null default '{}'::jsonb;
 create index if not exists shop_orders_admin_active_idx on public.shop_orders(created_at desc) where deleted_at is null;
 
 -- Admin alerts are generated on the server when a new cloud order is created.
