@@ -408,13 +408,14 @@ window.App = (function () {
       console.warn("TAJ session could not be refreshed before render:", error);
       TajAccounts.setCurrent(null);
     }
-    // Load shared website settings before the first public render.\n    try { await window.TAJ_CLOUD_V27?.loadPublicSettings(); } catch (error) { console.warn("Shared site settings unavailable:", error); }\n    render();\n    // Show the enabled announcement on every full page load/refresh.
-    // The setting is local to this browser until a shared backend is connected.
-    if (parse().name !== "admin") {
-      let promo = {};
-      try { promo = JSON.parse(localStorage.getItem("taj.promo.popup") || "{}"); } catch (e) {}
-      if (promo.enabled) setTimeout(() => window.TajPopup?.show(false), 650);
+    // Load shared website settings before the first public render.
+    try {
+      await window.TAJ_CLOUD_V27?.loadPublicSettings();
+    } catch (error) {
+      console.warn("Shared site settings unavailable:", error);
     }
+    render();
+    // Shared popup settings are displayed by the V27 cloud settings module.
     window.addEventListener("hashchange", render);
   }
 
