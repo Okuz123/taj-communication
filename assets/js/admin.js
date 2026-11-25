@@ -106,7 +106,7 @@ Admin.view = function () {
         Admin.bind(panel, renderTab);
       };
       $$("#ad-tabs button", root).forEach((b) => b.addEventListener("click", () => renderTab(b.dataset.tab)));
-      $("#ad-lock", root).addEventListener("click", () => { Admin.lock(); location.hash = "#/admin"; location.reload(); });
+      $("#ad-lock", root).addEventListener("click", async () => { await Admin.lock(); location.hash = "#/admin"; location.reload(); });
       $("#ad-export", root).addEventListener("click", Admin.exportPDFAndWhatsApp);
       renderTab("orders");
     }
