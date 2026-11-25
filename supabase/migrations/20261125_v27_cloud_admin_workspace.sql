@@ -13,6 +13,7 @@ alter table public.shop_orders
   add column if not exists payment_status text not null default 'not_applicable',
   add column if not exists payment_method text,
   add column if not exists order_details jsonb not null default '{}'::jsonb;
+alter table public.products add column if not exists category text not null default 'phone';
 create index if not exists shop_orders_admin_active_idx on public.shop_orders(created_at desc) where deleted_at is null;
 
 -- Admin alerts are generated on the server when a new cloud order is created.
