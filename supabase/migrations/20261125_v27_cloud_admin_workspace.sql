@@ -100,7 +100,7 @@ grant execute on function public.taj_admin_send_order_message(uuid,text) to auth
 
 -- Customer replies also create a shared alert for the shop admin.
 create or replace function public.taj_admin_customer_message_alert()
-returns trigger language plpgsql security definer set search_path=public,pg_temp as $
+returns trigger language plpgsql security definer set search_path=public,pg_temp as $function$
 declare o public.shop_orders;
 begin
  if new.sender_role='customer' then
@@ -110,7 +110,7 @@ begin
     coalesce(o.customer_name,'Customer')||' · '||coalesce(o.public_reference,new.order_id::text)||' sent a message');
  end if;
  return new;
-end; $;
+end; $function$;
 revoke all on function public.taj_admin_customer_message_alert() from public,anon,authenticated;
 drop trigger if exists taj_admin_customer_message_alert_trigger on public.order_messages;
 create trigger taj_admin_customer_message_alert_trigger after insert on public.order_messages
