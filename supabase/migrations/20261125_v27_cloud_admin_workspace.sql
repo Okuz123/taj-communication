@@ -145,6 +145,41 @@ end; $$;
 revoke all on function public.taj_admin_update_order(uuid,text,text,text) from public,anon;
 grant execute on function public.taj_admin_update_order(uuid,text,text,text) to authenticated;
 
+-- Full cloud order edit RPC: item, amount, status, tracking and private admin note.
+create or replace function public.taj_admin_update_customer_order(
+ p_order_id uuid,p_item_summary text,p_amount numeric,p_status text,
+ p_tracking_code text default null,p_admin_notes text default null
+)
+returns public.shop_orders language plpgsql security definer set search_path=public,auth,pg_temp as $
+declare old_row public.shop_orders; new_row public.shop_orders;
+begin
+ if not coalesce(public.taj_is_admin(),false) then raise exception 'Not authorised'; end if;
+ if length(trim(coalesce(p_item_summary,''))) not between 1 and 2000 then raise exception 'Order description must be 1 to 2000 characters'; end if;
+ if p_amount is null or p_amount < 0 or p_amount > 999999999 then raise exception 'Enter a valid non-negative amount'; end if;
+ if p_status not in ('pending','processing','approved','ready','success','completed','failed','cancelled','shipped','delivered') then raise exception 'Invalid order status'; end if;
+ select * into old_row from public.shop_orders where id=p_order_id and deleted_at is null and archived_at is null for update;
+ if not found then raise exception 'Active order not found'; end if;
+ update public.shop_orders set item_summary=trim(p_item_summary),amount=p_amount,status=p_status,
+  tracking_code=coalesce(nullif(trim(p_tracking_code),''),tracking_code),
+  admin_notes=left(trim(coalesce(p_admin_notes,'')),2000),updated_at=now()
+ where id=p_order_id returning * into new_row;
+ if old_row.status is distinct from new_row.status then
+  insert into public.order_status_history(order_id,old_status,new_status,changed_by,note)
+  values(p_order_id,old_row.status,new_row.status,auth.uid(),'Updated by TAJ admin');
+  if new_row.customer_user_id is not null then
+   insert into public.customer_notifications(customer_user_id,title,message,notification_type,created_by)
+   values(new_row.customer_user_id,'Order updated: '||coalesce(new_row.public_reference,p_order_id::text),
+    'Your order status is now: '||p_status,'order_update',auth.uid());
+  end if;
+ end if;
+ insert into public.admin_audit_logs(actor_user_id,action,target_type,target_id,details)
+ values(auth.uid(),'customer_order_updated','order',p_order_id::text,
+  jsonb_build_object('old_status',old_row.status,'new_status',new_row.status,'amount',p_amount));
+ return new_row;
+end; $;
+revoke all on function public.taj_admin_update_customer_order(uuid,text,numeric,text,text,text) from public,anon;
+grant execute on function public.taj_admin_update_customer_order(uuid,text,numeric,text,text,text) to authenticated;
+
 -- Purge visitor IP/user-agent logs after their declared 30-day retention window.
 create or replace function public.taj_admin_purge_expired_visitor_events()
 returns integer language plpgsql security definer set search_path=public,pg_temp as $
