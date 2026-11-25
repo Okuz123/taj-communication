@@ -116,6 +116,7 @@ window.App = (function () {
     register: () => Views.register(),
     "reset-password": () => Views.resetPassword(),
     guide: () => Views.guide(),
+    privacy: () => Views.privacy(),
     account: () => Views.account(),
     admin: () => Admin.view()
   };
@@ -219,7 +220,7 @@ window.App = (function () {
       </div>
       <div class="footer-note">
         <span>© ${new Date().getFullYear()} ${window.esc(s.name)}. GSTIN ${window.esc(s.gstin)} · Licence ${window.esc(s.licence)}</span>
-        <span>Made for the shop counter · <a href="#/admin" style="color:#8d98a4">Shop control panel</a></span>
+        <span><a href="#/privacy" style="color:#8d98a4">Privacy &amp; data use</a> · Made for the shop counter · <a href="#/admin" style="color:#8d98a4">Shop control panel</a></span>
       </div>
     </div>`;
   }
