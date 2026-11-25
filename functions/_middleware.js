@@ -17,6 +17,24 @@ async function boundedFetch(url, options = {}, timeoutMs = 2200) {
   try { return await fetch(url, { ...options, signal: controller.signal }); }
   finally { clearTimeout(timer); }
 }
+function maskedIpForAnalytics(value) {
+  const ip = String(value || "");
+  if (ip.includes(".")) {
+    const parts = ip.split(".");
+    return parts.length === 4 ? `${parts[0]}.${parts[1]}.0.0` : null;
+  }
+  if (ip.includes(":")) {
+    const parts = ip.split(":").filter(Boolean);
+    return parts.length ? parts.slice(0, 3).join(":") + "::" : null;
+  }
+  return null;
+}
+function browserCategory(value) {
+  const ua = String(value || "");
+  const os = /Android/i.test(ua) ? "Android" : /iPhone|iPad/i.test(ua) ? "iOS" : /Windows/i.test(ua) ? "Windows" : /Mac OS/i.test(ua) ? "macOS" : /Linux/i.test(ua) ? "Linux" : "Unknown OS";
+  const browser = /Edg\//i.test(ua) ? "Edge" : /Firefox/i.test(ua) ? "Firefox" : /Chrome/i.test(ua) ? "Chrome" : /Safari/i.test(ua) ? "Safari" : "Other browser";
+  return `${os} · ${browser}`;
+}
 function withSecurityHeaders(response) {
   const headers = new Headers(response.headers);
   for (const [key, value] of Object.entries(SECURITY_HEADERS)) headers.set(key, value);
@@ -64,8 +82,8 @@ export async function onRequest(context) {
         body: JSON.stringify({
           event_type: "page_view",
           page_path: new URL(request.url).pathname.slice(0, 300),
-          ip_address: ip,
-          user_agent: (request.headers.get("user-agent") || "").slice(0, 300),
+          ip_address: maskedIpForAnalytics(ip),
+          user_agent: browserCategory(request.headers.get("user-agent") || ""),
           expires_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString()
         })
       });
