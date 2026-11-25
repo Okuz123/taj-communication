@@ -1,6 +1,27 @@
 -- TAJ COMMUNICATION V27 — cloud admin workspace foundation
 -- Apply after V25. Keeps WhatsApp as the customer handoff; this does not process payments or operator transactions.
 begin;
+-- Fail early with a useful message instead of leaving a partially applied V27 schema.
+do $preflight$
+declare
+  missing text[] := array[]::text[];
+begin
+  if to_regclass('public.site_settings') is null then missing := array_append(missing, 'site_settings (apply V25 first)'); end if;
+  if to_regclass('public.customer_notifications') is null then missing := array_append(missing, 'customer_notifications (apply V25 first)'); end if;
+  if to_regclass('public.shop_orders') is null then missing := array_append(missing, 'shop_orders'); end if;
+  if to_regclass('public.products') is null then missing := array_append(missing, 'products'); end if;
+  if to_regclass('public.customer_profiles') is null then missing := array_append(missing, 'customer_profiles'); end if;
+  if to_regclass('public.order_messages') is null then missing := array_append(missing, 'order_messages'); end if;
+  if to_regclass('public.admin_audit_logs') is null then missing := array_append(missing, 'admin_audit_logs'); end if;
+  if to_regclass('public.visitor_events') is null then missing := array_append(missing, 'visitor_events'); end if;
+  if to_regclass('public.order_status_history') is null then missing := array_append(missing, 'order_status_history'); end if;
+  if to_regprocedure('public.taj_is_admin()') is null then missing := array_append(missing, 'taj_is_admin()'); end if;
+  if cardinality(missing) > 0 then
+    raise exception 'V27 prerequisites are missing: %. Apply the earlier TAJ migrations in order, then retry V27.', array_to_string(missing, ', ');
+  end if;
+end;
+$preflight$;
+
 -- Public design tokens/logo URL are safe to publish and must be readable on visitor devices.
 drop policy if exists "public read published site settings" on public.site_settings;
 create policy "public read published site settings" on public.site_settings
