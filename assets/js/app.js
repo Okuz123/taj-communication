@@ -379,4 +379,26 @@ window.App = (function () {
   return { render, init };
 })();
 
-document.addEventListener("DOMContentLoaded", () => App.init());
+// The app scripts are loaded dynamically by index.html. DOMContentLoaded may
+// already have fired by the time this file is evaluated, so initialise
+// immediately when the document is no longer loading.
+(function bootTAJApp() {
+  if (window.__TAJ_APP_BOOTED) return;
+  window.__TAJ_APP_BOOTED = true;
+  const start = () => {
+    try {
+      App.init();
+    } catch (error) {
+      console.error("TAJ app startup failed:", error);
+      const view = document.getElementById("view");
+      if (view) {
+        view.innerHTML = '<section class="section wrap"><div class="card"><h2 class="h2">TAJ COMMUNICATION is loading</h2><p class="lead mt-8">The page could not finish starting. Please refresh once. If the problem continues, contact the shop.</p></div></section>';
+      }
+    }
+  };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", start, { once: true });
+  } else {
+    start();
+  }
+})();
