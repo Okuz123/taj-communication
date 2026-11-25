@@ -18,6 +18,8 @@ create table if not exists public.customer_profiles (
   updated_at timestamptz not null default now()
 );
 alter table public.customer_profiles enable row level security;
+grant usage on schema public to authenticated;
+grant select, insert, update on table public.customer_profiles to authenticated;
 drop policy if exists "customer reads own profile" on public.customer_profiles;
 create policy "customer reads own profile" on public.customer_profiles for select to authenticated using (user_id = auth.uid());
 drop policy if exists "customer updates own profile" on public.customer_profiles;

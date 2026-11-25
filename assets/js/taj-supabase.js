@@ -180,7 +180,7 @@
           user_id:data.user.id,
           display_name:String(meta.display_name||meta.name||"").trim(),
           email:String(data.user.email||email).trim().toLowerCase(),
-          phone:String(meta.phone||"").replace(/\\D/g,"").slice(-10)
+          phone:String(meta.phone||"").replace(/\D/g,"").slice(-10)
         },{onConflict:"user_id"});
         if(profile.error) throw profile.error;
       }

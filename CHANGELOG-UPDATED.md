@@ -55,3 +55,9 @@ This is still a static browser application. Orders, products and the Recycle Bin
 - Added safe `**bold text**` formatting in announcement messages.
 - Improved responsive layout, contrast, focus visibility, Escape-to-close, focus return, keyboard tab handling, and reduced-motion support.
 - Popup settings are still browser-local. A hosted backend must be configured before the same popup can be published to all visitors across different devices/browsers.
+
+
+## V19 — Customer profile permissions fix
+- Added explicit authenticated SELECT/INSERT/UPDATE grants for customer_profiles while retaining owner/admin RLS policies.
+- Added repeatable Supabase migration and deployment/test instructions.
+- Corrected phone digit sanitization in customer login profile upsert.
