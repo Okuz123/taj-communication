@@ -85,8 +85,8 @@ function render(){
   t==="orders"?ordersHtml():
   t==="customers"?customersHtml():
   t==="inbox"?inboxHtml():
-  t==="products"?productsHtml():
-  t==="popup"?popupHtml():
+  (t==="products"||t==="catalogue")?productsHtml():
+  (t==="popup"||t==="promotion")?popupHtml():
   t==="design"?designHtml():
   t==="broadcast"?broadcastHtml():
   t==="notifications"?notificationsHtml():
