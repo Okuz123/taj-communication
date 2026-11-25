@@ -91,3 +91,41 @@ textarea.v27-input{resize:vertical;min-height:88px}
 .v27-order-extra{margin:12px 0;padding:11px;background:#f8faff;border:1px solid #e8edf6;border-radius:10px}
 .v27-order-extra small{font-size:10px;font-weight:800;color:#64748b}.v27-order-extra pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto;font-size:10px;color:#475569;margin:8px 0 0}
 @media(max-width:620px){.v27-archive-row{grid-template-columns:1fr}.v27-archive-row .v27-btn{width:100%}}
+
+/* V28 shell isolation: keep public-site chrome from covering admin controls. */
+body:has(.v27-admin-shell) #header,
+body:has(.v27-admin-shell) #footer,
+body:has(.v27-admin-shell) #drawer,
+body:has(.v27-admin-shell) .mobile-service-nav{
+  display:none!important;
+}
+body:has(.v27-admin-shell) #view{
+  margin:0!important;
+  padding:0!important;
+  min-height:100vh;
+}
+body:has(.v27-admin-shell){
+  overflow-x:hidden;
+}
+.v27-admin-shell{
+  position:relative;
+  isolation:isolate;
+  width:100%;
+}
+.v27-topbar{
+  z-index:85;
+}
+.v27-sidebar{
+  z-index:90;
+}
+@media(max-width:900px){
+  .v27-sidebar{
+    z-index:100;
+  }
+  .v27-topbar{
+    z-index:95;
+  }
+  .v27-mobile-nav{
+    z-index:105;
+  }
+}
