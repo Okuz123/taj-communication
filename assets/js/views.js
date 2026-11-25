@@ -1343,3 +1343,17 @@ Views.account = function () {
     load();
   }};
 };
+
+
+/* V27 privacy notice: explains the data this website actually uses. */
+Views.privacy = function () {
+  const html = `<section class="section wrap"><div class="card" style="max-width:860px;margin:0 auto"><div class="eyebrow">TAJ COMMUNICATION · PRIVACY</div><h1 class="h2 mt-8">Privacy and data use</h1><p class="lead mt-8">This notice explains the information used to operate customer accounts, service requests and website security.</p>
+  <h3 class="h3 mt-24">Information you provide</h3><p class="mt-8">When you register or request a service, TAJ may store your name, email address, mobile number, city/state, selected product or service, order details and messages related to that request.</p>
+  <h3 class="h3 mt-24">Device and website security information</h3><p class="mt-8">The website records basic browser/device categories during registration. Cloudflare server logs may record an IP address, browser user-agent and requested page for website security and visit statistics. Visitor IP and browser logs are assigned a 30-day expiry and expired records are purged when the authorised admin opens visitor analytics. These logs are not used to claim an exact phone model, SIM operator or precise physical location.</p>
+  <h3 class="h3 mt-24">Orders and WhatsApp</h3><p class="mt-8">Service requests are saved to the website database when online order saving is available. You are then asked to open WhatsApp and press Send to contact the shop. The website cannot send a WhatsApp message silently or verify that you sent it. EMI submissions are enquiries for shop review, not automatic finance approval.</p>
+  <h3 class="h3 mt-24">Payments and sensitive documents</h3><p class="mt-8">This website does not currently provide online card payment or automated operator recharge/activation. Do not enter card details, passwords or OTPs into messages. Any future EMI/KYC document collection must be handled through a secure, clearly identified process.</p>
+  <h3 class="h3 mt-24">Optional marketing</h3><p class="mt-8">Promotional WhatsApp updates are optional and require your consent. A service message about an order is separate from marketing.</p>
+  <h3 class="h3 mt-24">Access and requests</h3><p class="mt-8">Only authorised shop administrators should access customer account and order information. To ask about your information or request a correction, contact the shop using the contact details on this website. Some order records may be retained in a restricted archive when an account is deleted so the shop can resolve an existing request.</p>
+  <p class="small mt-24">Last updated: 25 November 2026. This notice should be reviewed by the business owner for local legal requirements before publication.</p><a class="btn btn-ghost mt-16" href="#/home">Back to website</a></div></section>`;
+  return {title:"Privacy and data use — TAJ COMMUNICATION",html,mount(){}};
+};
