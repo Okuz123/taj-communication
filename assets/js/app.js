@@ -279,6 +279,9 @@ window.App = (function () {
         document.body.classList.remove("no-scroll");
       })
     );
+    // querySelectorAll is required here: the drawer contains several links.
+    // Using the single-element $ helper caused a TypeError during every render,
+    // leaving the storefront on its generic startup-error screen.
     $("#drawer a").forEach((a) =>
       a.addEventListener("click", () => {
         $("#drawer").classList.remove("open");
