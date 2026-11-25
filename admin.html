@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TAJ COMMUNICATION — Owner Admin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/js/supabase-config.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101827;color:#f4f6fb;font:15px Arial,sans-serif}
+main{max-width:1050px;margin:35px auto;padding:18px}
+.panel{background:#1c293c;border:1px solid #35445c;border-radius:12px;padding:20px;margin:15px 0}
+input,button{padding:12px;border-radius:7px;border:1px solid #60718a;margin:5px 0;font-size:15px}
+input{width:100%;background:#101827;color:white}
+button{background:#e6ad43;color:#171717;font-weight:bold;cursor:pointer}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#101827;padding:12px;border-radius:8px}
+.hidden{display:none}
+small{color:#b9c5d8}
+</style>
+</head>
+<body>
+<main>
+<h1>TAJ COMMUNICATION</h1>
+<p>Secure owner administration</p>
+
+<section class="panel" id="login">
+<h2>Owner Login</h2>
+<input id="email" type="email" autocomplete="username" placeholder="Owner email">
+<input id="password" type="password" autocomplete="current-password" placeholder="Password">
+<button id="loginBtn">Sign in</button>
+<p id="loginMessage" role="status"></p>
+</section>
+
+<section class="hidden" id="dashboard">
+<div class="panel">
+<h2>Owner dashboard</h2>
+<p id="ownerStatus">Checking owner permissions…</p>
+<button id="refreshBtn">Refresh data</button>
+<button id="logoutBtn">Sign out</button>
+</div>
+<div class="panel">
+<h2>Orders</h2>
+<div id="orders">Not loaded</div>
+</div>
+<div class="panel">
+<h2>Products</h2>
+<div id="products">Not loaded</div>
+</div>
+</section>
+</main>
+<script>
+(async function(){
+ const message=document.getElementById("loginMessage");
+ const loginPanel=document.getElementById("login");
+ const dashboard=document.getElementById("dashboard");
+ const say=(s)=>message.textContent=s;
+
+ if(!window.supabase || !window.TAJ_SUPABASE_URL ||
+    !window.TAJ_SUPABASE_PUBLISHABLE_KEY){
+   say("Supabase configuration or SDK is missing. Check assets/js/supabase-config.js.");
+   return;
+ }
+
+ const db=window.supabase.createClient(
+   window.TAJ_SUPABASE_URL,
+   window.TAJ_SUPABASE_PUBLISHABLE_KEY
+ );
+
+ async function checkOwner(){
+   const {data:{session},error:sessionError}=await db.auth.getSession();
+   if(sessionError) throw sessionError;
+   if(!session) return false;
+
+   const {data,isError,error}=await db.rpc("taj_is_owner");
+   if(error) throw error;
+   if(data!==true) throw new Error("This account does not have owner permission.");
+
+   loginPanel.classList.add("hidden");
+   dashboard.classList.remove("hidden");
+   document.getElementById("ownerStatus").textContent=
+     "Owner verified: "+session.user.email;
+   await loadData();
+   return true;
+ }
+
+ async function loadTable(table,target){
+   const el=document.getElementById(target);
+   el.textContent="Loading…";
+   const {data,error}=await db.from(table).select("*").limit(100);
+   if(error){
+     el.textContent="Could not load "+table+": "+error.message;
+     return;
+   }
+   const pre=document.createElement("pre");
+   pre.textContent=JSON.stringify(data,null,2);
+   el.replaceChildren(pre);
+ }
+
+ async function loadData(){
+   await Promise.all([
+     loadTable("shop_orders","orders"),
+     loadTable("products","products")
+   ]);
+ }
+
+ document.getElementById("loginBtn").onclick=async()=>{
+   say("Signing in…");
+   const email=document.getElementById("email").value.trim();
+   const password=document.getElementById("password").value;
+   const {error}=await db.auth.signInWithPassword({email,password});
+   if(error){say(error.message);return;}
+   try{await checkOwner();}catch(e){say(e.message);}
+ };
+
+ document.getElementById("refreshBtn").onclick=async()=>{
+   await loadData();
+ };
+ document.getElementById("logoutBtn").onclick=async()=>{
+   await db.auth.signOut();
+   dashboard.classList.add("hidden");
+   loginPanel.classList.remove("hidden");
+   say("Signed out.");
+ };
+ try{await checkOwner();}catch(e){say(e.message);}
+})();
+</script>
+</body>
+</html>
