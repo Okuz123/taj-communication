@@ -407,8 +407,7 @@ window.App = (function () {
       console.warn("TAJ session could not be refreshed before render:", error);
       TajAccounts.setCurrent(null);
     }
-    render();
-    // Show the enabled announcement on every full page load/refresh.
+    // Load shared website settings before the first public render.\n    try { await window.TAJ_CLOUD_V27?.loadPublicSettings(); } catch (error) { console.warn("Shared site settings unavailable:", error); }\n    render();\n    // Show the enabled announcement on every full page load/refresh.
     // The setting is local to this browser until a shared backend is connected.
     if (parse().name !== "admin") {
       let promo = {};
