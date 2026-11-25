@@ -37,16 +37,38 @@ function googleTranslateElementInit(){
 }
 </script>
 <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit" async></script>
-<script src="assets/vendor/supabase-v2.js"></script>
-<script src="assets/js/config.js"></script>
-<script src="assets/js/supabase-config.js"></script>
-<script src="assets/js/taj-supabase.js"></script>
-<script src="assets/js/data.js"></script>
-<script src="assets/js/core.js"></script>
-<script src="assets/js/views.js"></script>
-<script src="assets/js/analytics.js"></script>
-<script src="assets/js/admin.js"></script>
-<script src="assets/js/taj-admin-auth.js"></script>
-<script src="assets/js/app.js"></script>
-</body>
+<script type="module">
+(async function () {
+  const sources = [
+    "https://esm.sh/@supabase/supabase-js@2",
+    "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm",
+    "https://unpkg.com/@supabase/supabase-js@2?module"
+  ];
+  let sdk = null, lastError = null;
+  for (const source of sources) {
+    try {
+      const mod = await import(source);
+      if (mod && typeof mod.createClient === "function") { sdk = mod; break; }
+    } catch (error) { lastError = error; }
+  }
+  if (sdk) window.supabase = sdk;
+  else {
+    console.error("TAJ Supabase SDK could not load.", lastError);
+    window.TAJ_BOOT_ERROR = "Supabase SDK could not load. Check network access to the SDK CDN.";
+  }
+  const scripts = [
+    "assets/js/config.js", "assets/js/supabase-config.js", "assets/js/taj-supabase.js",
+    "assets/js/data.js", "assets/js/core.js", "assets/js/views.js", "assets/js/analytics.js",
+    "assets/js/admin.js", "assets/js/taj-admin-auth.js", "assets/js/app.js"
+  ];
+  for (const src of scripts) {
+    await new Promise((resolve) => {
+      const el = document.createElement("script");
+      el.src = src; el.onload = resolve;
+      el.onerror = () => { console.error("TAJ script failed:", src); resolve(); };
+      document.body.appendChild(el);
+    });
+  }
+})();
+</script></body>
 </html>

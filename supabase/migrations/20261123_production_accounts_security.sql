@@ -38,6 +38,7 @@ create table if not exists public.customer_profiles (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+alter table public.customer_profiles add column if not exists phone text;
 alter table public.customer_profiles enable row level security;
 drop policy if exists "customer reads own profile" on public.customer_profiles;
 create policy "customer reads own profile" on public.customer_profiles

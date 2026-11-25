@@ -36,7 +36,8 @@
           .upsert({
             user_id: data.user.id,
             display_name: String(name).trim(),
-            email: String(email).trim().toLowerCase()
+            email: String(email).trim().toLowerCase(),
+            phone: String(phone || "").replace(/\\D/g, "").slice(-10)
           }, { onConflict: "user_id" });
 
         if (profileError) throw profileError;

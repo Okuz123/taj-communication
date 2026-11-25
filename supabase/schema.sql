@@ -8,6 +8,21 @@ create table if not exists public.admin_users (
   created_at timestamptz not null default now()
 );
 
+
+create table if not exists public.customer_profiles (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  display_name text,
+  email text,
+  phone text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+alter table public.customer_profiles enable row level security;
+drop policy if exists "customer reads own profile" on public.customer_profiles;
+create policy "customer reads own profile" on public.customer_profiles for select to authenticated using (user_id = auth.uid());
+drop policy if exists "customer updates own profile" on public.customer_profiles;
+create policy "customer updates own profile" on public.customer_profiles for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+
 create table if not exists public.products (
   id uuid primary key default gen_random_uuid(),
   brand text not null,
