@@ -91,3 +91,8 @@ textarea.v27-input{resize:vertical;min-height:88px}
 .v27-order-extra{margin:12px 0;padding:11px;background:#f8faff;border:1px solid #e8edf6;border-radius:10px}
 .v27-order-extra small{font-size:10px;font-weight:800;color:#64748b}.v27-order-extra pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto;font-size:10px;color:#475569;margin:8px 0 0}
 @media(max-width:620px){.v27-archive-row{grid-template-columns:1fr}.v27-archive-row .v27-btn{width:100%}}
+
+/* V28: mobile sidebar scrim sits below the drawer and closes it on outside tap. */
+.v27-sidebar-scrim{display:none;position:fixed;inset:0;z-index:75;border:0;border-radius:0;background:rgba(8,15,35,.48);backdrop-filter:blur(2px);cursor:pointer}
+.v27-admin-shell.menu-open .v27-sidebar-scrim{display:block}
+@media(min-width:901px){.v27-sidebar-scrim{display:none!important}}
