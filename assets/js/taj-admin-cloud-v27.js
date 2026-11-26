@@ -84,7 +84,6 @@ function render(){
  const t=state.tab,legacy=legacyTabHtml(t);
  root.innerHTML=legacy!==null?legacy:
   t==="overview"?overviewHtml():
-  t==="overview"?overviewHtml():
   t==="orders"?ordersHtml():
   t==="customers"?customersHtml():
   t==="accounts"?cloudAccountsHtml():
