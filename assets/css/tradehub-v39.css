@@ -83,7 +83,7 @@ body:has(.taj-admin-v18) #view{max-width:none!important;padding:0!important}
 .taj-admin-v18 .taj-admin-tabs{transition:transform .24s ease,width .24s ease}
 @media(min-width:761px){
  .taj-admin-v18 .admin-bar{margin-top:-24px!important}
- .th-menu-toggle{display:none}
+ .th-menu-toggle{display:inline-grid}
  .taj-admin-v18.th-sidebar-collapsed{padding-left:28px!important}
  .taj-admin-v18.th-sidebar-collapsed .taj-admin-tabs{transform:translateX(-105%)}
  .taj-admin-v18.th-sidebar-collapsed .admin-bar{margin-left:-28px!important;padding-left:28px!important}
