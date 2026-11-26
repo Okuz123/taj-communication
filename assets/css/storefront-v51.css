@@ -2,7 +2,7 @@
    Loaded after the existing storefront styles so these rules resolve the cascade conflicts. */
 body:not(:has(.taj-admin-v18)){overflow-x:hidden}
 body:not(:has(.taj-admin-v18)) #header{position:relative;z-index:80;overflow:visible}
-body:not(:has(.taj-admin-v18)) .header-in{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:clamp(10px,1.5vw,22px)!important;width:min(100% - 40px,1320px)!important;max-width:1320px!important;min-height:78px!important;margin-inline:auto!important}
+body:not(:has(.taj-admin-v18)) .header-in{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:clamp(10px,1.5vw,22px)!important;width:min(calc(100% - 40px),1320px)!important;max-width:1320px!important;min-height:78px!important;margin-inline:auto!important}
 body:not(:has(.taj-admin-v18)) .header-in>.logo{display:flex;align-items:center;flex:0 0 auto;min-width:max-content}
 body:not(:has(.taj-admin-v18)) .header-in>.nav{display:flex;align-items:center;justify-content:center;flex:1 1 auto;min-width:0;gap:2px;white-space:nowrap}
 body:not(:has(.taj-admin-v18)) .header-in>.nav a{font-size:clamp(11px,.9vw,13px)!important;padding:9px clamp(5px,.7vw,11px)!important;white-space:nowrap}
