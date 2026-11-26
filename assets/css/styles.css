@@ -1554,3 +1554,7 @@ body.no-scroll{overflow:hidden!important}
 .taj-broadcast-track{overflow:visible;white-space:normal;min-width:0}
 .taj-broadcast-track span{display:block;min-width:0;white-space:normal;animation:none!important;transform:none!important;overflow-wrap:anywhere}
 @media(max-width:520px){.taj-live-broadcast{font-size:12px;padding:9px 12px}.taj-live-broadcast a{padding:4px 9px;font-size:11px}}
+
+/* V36 — keep the secure admin login screen free of customer navigation overlays. */
+body:has(#taj-admin-login) #header,body:has(#taj-admin-login) #footer,body:has(#taj-admin-login) #drawer,body:has(#taj-admin-login) .mobile-service-nav,body:has(#taj-admin-login) #taj-customer-tools{display:none!important}
+body:has(#taj-admin-login) #view{min-height:100vh;padding-bottom:24px}
