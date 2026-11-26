@@ -963,7 +963,7 @@ Views.apply = function (id) {
    ===================================================================== */
 Views.track = function () {
   const s = Shop.info();
-  const orders = Store.all();
+  const orders = Store.all().filter(o => !o.cloudOrderId);
 
   const html = `
   <section class="section wrap">
@@ -1064,7 +1064,7 @@ Views.track = function () {
           results.innerHTML = "";
           return;
         }
-        const local = Store.all();
+        const local = Store.all().filter(o => !o.cloudOrderId);
         if (id) {
           const o = local.find(x => String(x.id).toUpperCase() === id || String(x.trackingNumber || "").toUpperCase() === id || String(x.localReference || "").toUpperCase() === id);
           found = o ? [o] : [];
