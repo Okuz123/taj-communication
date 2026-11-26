@@ -1507,3 +1507,44 @@ body.no-scroll{overflow:hidden!important}
   .header-in{padding-inline:8px}
   .menu-btn{width:40px;height:40px;flex-basis:40px}
 }
+
+
+/* V35 — customer dashboard, alerts and quick-contact redesign. */
+.taj-alert-toggle{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 11px;border:1px solid #efd5db;border-radius:12px;background:#fff;color:#8f1029;font:700 12px/1 Outfit,system-ui,sans-serif;cursor:pointer}
+.taj-alert-toggle>span:first-child{font-size:18px;line-height:1}
+.taj-alert-count{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 4px;border-radius:99px;background:#c8102e;color:#fff;font-size:10px;display:grid;place-items:center;border:2px solid #fff}
+.taj-alert-count[hidden]{display:none}
+#taj-customer-tools{position:relative;z-index:210}
+.taj-alert-panel{position:fixed;z-index:211;top:calc(var(--header-h,72px) + 14px);right:clamp(12px,3vw,34px);width:min(390px,calc(100vw - 24px));max-height:min(70vh,620px);overflow:auto;background:#fff;border:1px solid #eddde1;border-radius:18px;box-shadow:0 22px 70px rgba(45,13,24,.22);padding:15px}
+.taj-alert-panel[hidden]{display:none}
+.taj-alert-panel-head,.taj-alert-panel-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:12px;border-bottom:1px solid #f1e5e8}
+.taj-alert-panel-head strong{font-size:17px;color:#6f1024}.taj-alert-panel-head p{margin:4px 0 0;color:#7b8492;font-size:12px}
+.taj-alert-close{width:34px;height:34px;border:1px solid #eadde0;border-radius:10px;background:#fff;color:#741326;font-size:22px;cursor:pointer}
+.taj-alert-items{display:grid;gap:9px;padding:12px 0}
+.taj-alert-item{padding:12px;border:1px solid #f0e4e7;border-radius:12px;background:#fff}
+.taj-alert-item.is-unread{background:#fff8f9;border-color:#e9b8c2}
+.taj-alert-item strong{font-size:13px;color:#3c3440}.taj-alert-item p{margin:7px 0;color:#535c6b;font-size:13px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.taj-alert-date{color:#8b929e}.taj-alert-mark-read{margin-top:9px;border:0;background:transparent;color:#a20f2d;font-weight:750;font-size:12px;cursor:pointer;padding:4px 0}
+.taj-alert-panel-foot{border-top:1px solid #f1e5e8;border-bottom:0;padding:11px 0 0}.taj-alert-panel-foot a{color:#a20f2d;font-size:13px;font-weight:750}
+.taj-alert-empty{padding:14px;color:#77808e;text-align:center}
+.taj-contact-fab{position:fixed;z-index:205;right:18px;bottom:calc(82px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:9px;min-height:50px;padding:0 17px;border:1px solid rgba(255,255,255,.4);border-radius:999px;background:linear-gradient(135deg,#16834b,#0d6a3b);color:#fff!important;text-decoration:none!important;font-size:13px;font-weight:800;box-shadow:0 12px 28px rgba(9,87,49,.28);transition:transform .18s,box-shadow .18s}
+.taj-contact-fab:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(9,87,49,.32)}
+.taj-contact-fab-icon{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.16);font-size:19px}
+.taj-account-page{max-width:1120px}
+.taj-account-dashboard{display:grid;gap:18px}
+.taj-account-hero{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:clamp(22px,4vw,38px);border-radius:24px;background:radial-gradient(circle at 92% 10%,rgba(255,255,255,.18),transparent 28%),linear-gradient(125deg,#690d24,#bd1438 58%,#e42b50);color:#fff;box-shadow:0 18px 42px rgba(112,12,38,.18)}
+.taj-account-identity h1{margin:7px 0;font-size:clamp(28px,4vw,42px);letter-spacing:-.04em;color:#fff}.taj-account-identity p{margin:0;color:rgba(255,255,255,.82);font-size:14px;overflow-wrap:anywhere}
+.taj-account-eyebrow{font-size:10px;font-weight:850;letter-spacing:.16em;color:#b7193b;text-transform:uppercase}.taj-account-hero .taj-account-eyebrow{color:#ffd7df}
+.taj-account-secure{display:inline-flex;align-items:center;gap:7px;margin-top:14px;padding:7px 10px;border:1px solid rgba(255,255,255,.24);border-radius:99px;background:rgba(255,255,255,.1);font-size:11px;font-weight:700;color:#fff}
+.taj-account-secure span{color:#9ff0bf;font-size:9px}
+.taj-account-logout{min-height:42px;padding:0 17px;border:1px solid rgba(255,255,255,.55);border-radius:12px;background:#fff;color:#87112a;font-weight:800;cursor:pointer;flex:0 0 auto}
+.taj-account-shortcuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
+.taj-account-shortcuts>a{display:grid;gap:6px;min-height:112px;padding:16px;border:1px solid #efdee2;border-radius:16px;background:#fff;box-shadow:0 5px 18px rgba(63,20,32,.045);text-decoration:none;color:#263246;transition:transform .16s,border-color .16s,box-shadow .16s}
+.taj-account-shortcuts>a:hover{transform:translateY(-2px);border-color:#d98c9b;box-shadow:0 10px 25px rgba(63,20,32,.08)}
+.taj-account-shortcuts>a>span{font-size:20px;color:#bd1438}.taj-account-shortcuts strong{font-size:14px}.taj-account-shortcuts small{font-size:11px;color:#7b8492;line-height:1.4}
+.taj-account-panel{padding:clamp(16px,3vw,24px);border:1px solid #ecdee2;border-radius:19px;background:#fff;box-shadow:0 8px 26px rgba(63,20,32,.045);min-width:0}
+.taj-account-panel-head{display:flex;align-items:center;justify-content:space-between;gap:14px}.taj-account-panel-head h2{margin:5px 0;color:#302b35;font-size:clamp(18px,2.5vw,22px);letter-spacing:-.025em}.taj-account-panel-head p{margin:0;color:#78818f;font-size:12px}.taj-account-panel-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:#fff0f3;color:#b91436;font-size:22px;flex:0 0 auto}
+.taj-account-order-count{display:block;margin-top:14px;color:#a1112d;font-size:12px}
+.taj-account-privacy-note{margin:0;padding:13px 15px;border-radius:12px;background:#fff7f8;color:#687386;font-size:12px;line-height:1.6}
+@media(max-width:720px){.taj-account-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}.taj-account-hero{align-items:flex-start}.taj-account-hero .taj-account-logout{padding:0 12px}.taj-alert-label{display:none}.taj-alert-toggle{width:40px;padding:0}.taj-contact-fab{right:12px;bottom:calc(78px + env(safe-area-inset-bottom));min-height:46px;padding:0 14px}}
+@media(max-width:420px){.taj-account-hero{padding:20px 17px;border-radius:18px}.taj-account-identity h1{font-size:27px}.taj-account-identity p{font-size:12px;max-width:220px}.taj-account-logout{font-size:12px;min-height:38px}.taj-account-shortcuts>a{padding:13px;min-height:100px}}
