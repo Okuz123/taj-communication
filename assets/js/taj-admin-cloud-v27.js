@@ -12,7 +12,7 @@ const defaults={popup:{enabled:false,title:"TAJ COMMUNICATION announcement",body
 function toastSafe(message,type){if(window.toast)window.toast(message,type||"");else console.log(message)}
 async function getSettings(){const r=await db().from("site_settings").select("setting_key,setting_value");if(r.error)throw r.error;state.settings={};(r.data||[]).forEach(x=>state.settings[x.setting_key]=x.setting_value||{});for(const k of Object.keys(defaults))state.settings[k]={...defaults[k],...(state.settings[k]||{})};return state.settings}
 async function saveSetting(key,value){const session=await window.TAJ_AUTH.session();if(!session)throw Error("Admin session expired. Sign in again.");const r=await db().from("site_settings").upsert({setting_key:key,setting_value:value,updated_by:session.user.id,updated_at:new Date().toISOString()},{onConflict:"setting_key"});if(r.error)throw r.error;state.settings[key]=value;return value}
-async function loadPublicSettings(){try{await getSettings()}catch(e){console.warn("TAJ shared settings unavailable:",e.message)}try{await fetchProducts()}catch(e){console.warn("TAJ shared products unavailable:",e.message)}applyDesign();return state.settings}
+async function loadPublicSettings(){try{await getSettings()}catch(e){console.warn("TAJ shared settings unavailable:",e.message)}try{await fetchProducts()}catch(e){console.warn("TAJ shared products unavailable:",e.message)}window.TAJ_PUBLIC_PRODUCTS=(state.products||[]).filter(p=>p.published&&p.availability!=="hidden");applyDesign();return state.settings}
 function validColor(v,f){return /^#[0-9a-f]{6}$/i.test(String(v||""))?v:f}
 function applyDesign(){const d={...defaults.design,...(state.settings.design||{})},root=document.documentElement;root.style.setProperty("--primary",validColor(d.primary,"#c8102e"));root.style.setProperty("--primary-ink",validColor(d.dark,"#8f0d24"));root.style.setProperty("--line",validColor(d.border,"#e7a6b1"));root.style.setProperty("--line-soft",validColor(d.border,"#e7a6b1")+"55");root.style.setProperty("--surface",validColor(d.surface,"#fff"));root.style.setProperty("--r-lg",Math.max(10,Math.min(24,Number(d.radius)||16))+"px");root.style.setProperty("--r",Math.max(8,Math.min(22,Number(d.radius)||16))+"px");if(d.logoUrl){$$(".taj-logo-img").forEach(img=>img.src=d.logoUrl)}}
 function safeUrl(v){try{const u=new URL(v);return u.protocol==="https:"?u.href:""}catch(_){return ""}}
@@ -61,10 +61,12 @@ function visitorsHtml(){const rows=state.visitors,now=Date.now(),recent=rows.fil
 function recycleHtml(){const rows=state.orders.filter(o=>o.deleted_at);return pageHead("RECOVERY","Deleted cloud orders","Restore a deleted order. The recycle bin is shared across admin devices.",button("Refresh recycle bin","refresh-recycle","secondary"))+'<div class="v27-order-list">'+(rows.map(o=>'<article class="v27-order-card"><div class="v27-order-main"><b>'+esc(o.public_reference||o.id)+'</b><span>'+esc(o.customer_name||"Customer")+' · '+esc(o.item_summary||"")+'</span><span>Deleted '+date(o.deleted_at)+'</span><button class="v27-btn primary" data-act="restore-order" data-id="'+esc(o.id)+'">Restore order</button></div></article>').join("")||'<div class="v27-empty">No deleted cloud orders in the recycle bin.</div>')+'</div>'}
 function legacyHtml(){const rows=(window.Store?.all?.()||[]).filter(o=>!o.cloudOrderId);return pageHead("LOCAL ARCHIVE","Older device-only orders","These are historical records saved only in this browser. They are not cloud orders and are not visible on other devices.",button("Export legacy CSV","export-legacy","secondary"))+'<div class="v27-order-list">'+(rows.map(o=>'<article class="v27-order-card"><div class="v27-order-main"><b>'+esc(o.id)+'</b><span>'+esc(o.type||"request")+' · '+esc(o.customer?.name||"Customer")+'</span><span>'+esc(o.customer?.phone||"")+'</span><span>'+esc(o.status||"pending")+'</span></div></article>').join("")||'<div class="v27-empty">No local legacy orders found on this browser.</div>')+'</div>'}
 function reportsHtml(){const rows=state.orders;return pageHead("BUSINESS REPORTS","Cloud order reports","Exports are generated from cloud orders visible to this admin account; totals are order values, not verified cash receipts.",button("Download CSV","export-orders","primary"))+'<div class="v27-metrics"><article class="v27-metric blue"><span>All active requests</span><strong>'+rows.length+'</strong></article><article class="v27-metric green"><span>Completed request value</span><strong>'+money(rows.filter(o=>["completed","success","delivered"].includes(o.status)).reduce((a,o)=>a+Number(o.amount||0),0))+'</strong></article><article class="v27-metric amber"><span>Failed / cancelled</span><strong>'+rows.filter(o=>["failed","cancelled"].includes(o.status)).length+'</strong></article></div>'}
+function dataExportHtml(){return pageHead("CLOUD DATA EXPORT","Export shop records","Exports use shared Supabase records visible to this admin account, not browser-only orders.",button("Export cloud orders CSV","export-orders","secondary")+button("Export customer CSV","export-users","secondary")+button("Export product CSV","export-products","secondary"))+'<div class="v27-panel"><div class="v27-action-row"><button class="v27-btn primary" data-act="export-orders-pdf">Orders PDF</button><button class="v27-btn secondary" data-act="export-users-pdf">Customer PDF</button><button class="v27-btn secondary" data-act="export-backup">Full cloud backup JSON</button></div><p class="v27-help">The backup includes cloud orders, profiles, private order messages, products and shared settings. It excludes raw visitor IPs and browser logs. It does not restore or overwrite live data.</p></div>'}
+function cloudAccountsHtml(){return pageHead("CUSTOMER ACCOUNTS","Registered customer accounts","Shared Supabase customer profiles, account status and linked cloud order history.",'<button class="v27-btn secondary" id="taj-cloud-accounts-refresh" type="button">Refresh accounts</button>')+'<section class="v27-panel"><div id="taj-cloud-accounts"><div class="v27-loading">Loading registered customer accounts…</div></div></section>'}
 function backupHtml(){return pageHead("DATA SAFETY","Cloud backup","Download a JSON snapshot of cloud orders, customer profiles, private order messages, products and shared site settings.",button("Export backup JSON","export-backup","primary"))+'<section class="v27-panel"><h3>Included in this backup</h3><ul><li>All cloud orders, including archived and recycle-bin records</li><li>Customer profile details</li><li>Private order message history</li><li>Product catalogue and shared publishing settings</li></ul><p class="v27-help">Visitor IP addresses and raw browser logs are deliberately excluded. This creates a downloadable backup only; it does not restore or overwrite live data.</p></section>'}
 function placeholders(tab){const names={support:"Support tickets",payments:"Payments & refunds",coupons:"Coupons",settings:"Shop settings & staff roles",security:"Security & audit logs",cms:"Website content manager",emi:"EMI applications",sim:"SIM & recharge requests"};if(tab==="emi"||tab==="sim"){const type=tab==="emi"?"emi":"sim";return ordersHtml(type)}return pageHead("MODULE SETUP",names[tab]||"Module", "This module needs its own verified provider configuration and cloud workflow before actions can be safely enabled.",'<span class="v27-status pending">NOT CONNECTED</span>')+'<div class="v27-panel"><p>To avoid false confirmations, this screen does not offer pretend payment, refund, SMS, email, KYC or operator-activation buttons. WhatsApp enquiries and existing EMI applications continue to work.</p></div>'}
 function legacyTabHtml(t){
- const tabs={"accounts":()=>Admin.accountsTab(),"data-export":()=>Admin.dataExportTab(),"marketing":()=>Admin.marketingTab(),"shop":()=>Admin.shopTab(),"settings":()=>Admin.shopTab(),"privacy":()=>Admin.privacyTab(),"security":()=>Admin.siteSecurityTab(),"site-security":()=>Admin.siteSecurityTab()};
+ const tabs={"marketing":()=>Admin.marketingTab(),"shop":()=>Admin.shopTab(),"settings":()=>Admin.shopTab(),"privacy":()=>Admin.privacyTab(),"security":()=>Admin.siteSecurityTab(),"site-security":()=>Admin.siteSecurityTab()};
  return tabs[t]?tabs[t]():null;
 }
 function supportHtml(){
@@ -84,6 +86,8 @@ function render(){
   t==="overview"?overviewHtml():
   t==="orders"?ordersHtml():
   t==="customers"?customersHtml():
+  t==="accounts"?cloudAccountsHtml():
+  t==="data-export"?dataExportHtml():
   t==="inbox"?inboxHtml():
   (t==="products"||t==="catalogue")?productsHtml():
   (t==="popup"||t==="promotion")?popupHtml():
@@ -97,10 +101,11 @@ function render(){
   t==="legacy"?legacyHtml():
   (t==="emi"||t==="sim")?ordersHtml(t==="emi"?"emi":"sim"):
   pageHead("MODULE","Section unavailable","This section is not part of the original TAJ control panel.");
- if(legacy!==null){Admin.bind(root,(tab)=>{state.tab=tab;render()});if(t==="accounts")Admin.loadCloudCustomerProfiles(root)}
+ if(legacy!==null){Admin.bind(root,(tab)=>{state.tab=tab;render()});}
+ if(t==="accounts")Admin.loadCloudCustomerProfiles(root);
  $$("[data-tab-v27]").forEach(b=>b.classList.toggle("active",b.dataset.tabV27===t));
 }
-const nav=[["orders","Orders","▤"],["inbox","Customer inbox","✉"],["customers","Customers","♙"],["accounts","Accounts","♙"],["data-export","Data PDF","▤"],["broadcast","Live broadcast","◉"],["notifications","Customer updates","♧"],["design","Design studio","✧"],["promotion","Popup designer","▣"],["marketing","Offers & consent","✓"],["visitors","Visitors","◌"],["catalogue","Products","▣"],["recycle","Recycle Bin","↺"],["shop","Shop details","⚙"],["reports","Reports","▥"],["privacy","Users & privacy","◉"],["site-security","Site security","⛨"],["backup","Backup & reset","⬇"],["legacy","Legacy orders","◫"],["emi","EMI applications","◷"],["sim","SIM & recharge","◉"],["payments","Payments","₹"],["support","Support tickets","?"]];
+const nav=[["overview","Overview","⌂"],["orders","Orders","▤"],["inbox","Customer inbox","✉"],["customers","Customers","♙"],["accounts","Accounts","♙"],["data-export","Data PDF","▤"],["broadcast","Live broadcast","◉"],["notifications","Customer updates","♧"],["design","Design studio","✧"],["promotion","Popup designer","▣"],["marketing","Offers & consent","✓"],["visitors","Visitors","◌"],["catalogue","Products","▣"],["recycle","Recycle Bin","↺"],["shop","Shop details","⚙"],["reports","Reports","▥"],["privacy","Users & privacy","◉"],["site-security","Site security","⛨"],["backup","Backup & reset","⬇"],["legacy","Legacy orders","◫"],["emi","EMI applications","◷"],["sim","SIM & recharge","◉"],["payments","Payments","₹"],["support","Support tickets","?"]];
 Admin.view=function(){
  if(!Admin.unlocked())return Admin.lockScreen();
  return {
@@ -108,10 +113,10 @@ Admin.view=function(){
   html:'<section class="section wrap taj-admin-v18">'+
    '<div class="admin-bar"><div><h3>⚙ Shop control panel</h3><div class="small taj-admin-subtitle">Manage orders, customers, products, shop details and backups for TAJ COMMUNICATION</div></div><div class="row taj-admin-head-actions"><button class="btn btn-sm btn-ghost" id="v27-export">Export orders</button><button class="btn btn-sm btn-ghost" id="v27-refresh">Refresh</button><button class="btn btn-sm btn-ghost" id="v27-logout">Sign out</button></div></div>'+
    '<div class="stat-grid taj-admin-stats"><div class="stat"><div class="k">Cloud orders</div><div class="v" id="v31-stat-orders">—</div><div class="n">Shared customer requests</div></div><div class="stat"><div class="k">Pending requests</div><div class="v" id="v31-stat-pending">—</div><div class="n">Awaiting shop action</div></div><div class="stat"><div class="k">Customers</div><div class="v" id="v31-stat-customers">—</div><div class="n">Registered accounts</div></div><div class="stat"><div class="k">Phone / EMI</div><div class="v" id="v31-stat-phones">—</div><div class="n">Phone enquiries and finance</div></div><div class="stat"><div class="k">SIM / recharge</div><div class="v" id="v31-stat-services">—</div><div class="n">Service requests</div></div></div>'+
-   '<div class="tabbar taj-admin-tabs" id="v31-admin-tabs">'+nav.map(([id,label,ico])=>'<button type="button" data-tab-v27="'+id+'" class="'+(id==="orders"?"active":"")+'"><span class="taj-admin-tab-icon">'+ico+'</span>'+label+'</button>').join("")+'</div>'+
+   '<div class="tabbar taj-admin-tabs" id="v31-admin-tabs">'+nav.map(([id,label,ico])=>'<button type="button" data-tab-v27="'+id+'" class="'+(id==="overview"?"active":"")+'"><span class="taj-admin-tab-icon">'+ico+'</span>'+label+'</button>').join("")+'</div>'+
    '<div id="v27-alert-strip" class="taj-admin-alert-strip"></div><div id="ad-panel-v27" class="taj-admin-panel"><div class="v27-loading">Loading shared shop records…</div></div></section>',
   mount(root){
-   state.tab="orders";
+   state.tab="overview";
    const panel=$("#ad-panel-v27",root);
    const titleFor=id=>nav.find(x=>x[0]===id)?.[1]||"Orders";
    const updateStats=()=>{
@@ -154,5 +159,12 @@ root.addEventListener("input",e=>{if(e.target.id==="v27-order-search"||e.target.
    },25000);
   }
  };
+};
+window.TAJ_CLOUD_V27={
+ loadPublicSettings,
+ broadcastBar,
+ showPublicPopup:()=>popupShow(false),
+ getPublicSettings:()=>({...state.settings}),
+ getPublicProducts:()=>Array.isArray(window.TAJ_PUBLIC_PRODUCTS)?window.TAJ_PUBLIC_PRODUCTS.slice():[]
 };
 })();
