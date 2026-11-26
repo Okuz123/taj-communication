@@ -134,9 +134,8 @@ window.Shop = {
     merged.address = Object.assign({}, base.address || {}, o.address || {});
     merged.name = "TAJ COMMUNICATION";
     merged.logoText = "TAJ";
-    merged.phones = ["+91 77808 12646", "+91 97978 16686"];
+    merged.phones = ["+91 77808 12646"];
     merged.whatsapp = "917780812646";
-    merged.ownerWhatsApp = "919797816686";
     merged.supportWhatsApp = "917780812646";
     merged.email = "";
     merged.alternateEmail = "";
@@ -144,10 +143,8 @@ window.Shop = {
     merged.address = { line1: "Mirbazar", line2: "", city: "Mirbazar", state: "Jammu and Kashmir", pincode: "", country: "India", landmark: "" };
     merged.mapQuery = "Mirbazar, Jammu and Kashmir, India";
     merged.mapDirectionsUrl = "https://www.google.com/maps/search/?api=1&query=Mirbazar%2C%20Jammu%20and%20Kashmir%2C%20India";
-    merged.owner = { name: "TAJ COMMUNICATION", role: "Shop owner", phone: "+91 97978 16686" };
     merged.departments = [
-      { name: "Admin / Order desk", phone: "+91 77808 12646", note: "Orders and website enquiries" },
-      { name: "Shop owner", phone: "+91 97978 16686", note: "Shop owner and customer assistance" }
+      { name: "Customer order desk", phone: "+91 77808 12646", note: "Orders and website enquiries" }
     ];
     merged.highlights = base.highlights || [];
     return merged;
@@ -155,9 +152,7 @@ window.Shop = {
   adminWhatsAppLink(text) {
     return "https://wa.me/917780812646" + (text ? "?text=" + encodeURIComponent(text) : "");
   },
-  ownerWhatsAppLink(text) {
-    return "https://wa.me/919797816686" + (text ? "?text=" + encodeURIComponent(text) : "");
-  },
+  ownerWhatsAppLink(text) { return this.adminWhatsAppLink(text); },
   supportWhatsAppLink(text) { return this.adminWhatsAppLink(text); },
   whatsappLink(text) { return this.adminWhatsAppLink(text); },
   orderWhatsAppText(order) {
@@ -175,8 +170,8 @@ window.Shop = {
       order.type === "emi" ? "Phone model / listed price: " + (order.items || []).map((item) => item.label + " — ₹" + Number(item.price || 0).toLocaleString("en-IN")).join(", ") : "",
       (order.type === "phone" || order.type === "emi") && order.meta?.phoneId ? (()=>{const p=(window.Catalogue?Catalogue.all():window.PHONES).find(x=>x.id===order.meta.phoneId); if(!p)return ""; return ["Selected phone specs:","Brand / model: "+p.brand+" "+p.model,"Variant: "+(p.variant||"Not specified"),"RAM / storage: "+(p.ram||"Not specified")+" / "+(p.storage||"Not specified"),"Processor: "+(p.processor||"Not specified"),"Display: "+(p.screen||"Not specified"),"Rear camera: "+(p.rearCamera||p.camera||"Not specified"),"Front camera: "+(p.frontCamera||"Not specified"),"Battery: "+(p.battery||"Not specified"),"Charging: "+(p.charging||"Not specified"),"Network: "+(p.network||"Not specified"),p.imageUrl&&/^https?:/i.test(p.imageUrl)?"Product photo URL: "+p.imageUrl:"Product photo: product page / local catalogue image; attach manually if required.",p.sourceUrl?"Manufacturer specs: "+p.sourceUrl:""].filter(Boolean).join("\n");})() : "",
       order.type === "emi" && order.meta?.financeTenure ? "Requested tenure: " + order.meta.financeTenure + " months" : "",
-      order.type === "emi" ? "Down payment: To be discussed and confirmed by shop admin" : "",
-      order.type === "emi" ? "Monthly EMI: To be quoted and confirmed by shop admin" : "",
+      order.type === "emi" ? "Down payment: To be discussed and confirmed by shop team" : "",
+      order.type === "emi" ? "Monthly EMI: To be quoted and confirmed by shop team" : "",
       order.type === "emi" ? "Finance terms: " + (order.meta?.financeTerms || "Subject to provider eligibility and approval") : "",
       order.meta?.connectionType ? "Connection type: " + order.meta.connectionType : "",
       order.meta?.district ? "District: " + order.meta.district : "",
@@ -189,7 +184,7 @@ window.Shop = {
       "Item: " + (order.items || []).map((item) => item.label).join(", "),
       order.type === "emi" ? "Listed phone price: ₹" + Number(order.amount || 0).toLocaleString("en-IN") : "Amount / requested value: ₹" + Number(order.amount || 0).toLocaleString("en-IN"),
       order.meta?.payment ? "Payment preference: " + order.meta.payment : "",
-      Number(order.amount||0)>0 ? "Listed amount: ₹" + Number(order.amount).toLocaleString("en-IN") : "Price: To be confirmed by shop admin",
+      Number(order.amount||0)>0 ? "Listed amount: ₹" + Number(order.amount).toLocaleString("en-IN") : "Price: To be confirmed by the shop",
       "Payment status: Not verified",
       order.customer?.address ? "Address: " + [order.customer.address, order.customer.city, order.customer.state].filter(Boolean).join(", ") : "",
       order.customer?.pincode ? "PIN code: " + order.customer.pincode : "",
@@ -233,7 +228,7 @@ window.Shop = {
           <div><div style="color:#c8102e;font-weight:850;font-size:12px;letter-spacing:.12em">TAJ COMMUNICATION</div><h2 id="taj-confirm-title" style="margin:6px 0;font-size:22px;color:#8b1026">Review your request</h2></div>
           <button type="button" id="taj-confirm-close" aria-label="Close" style="border:1px solid #efc7cf;background:#fff5f6;color:#8b1026;border-radius:50%;width:40px;height:40px;font-size:24px;flex:0 0 auto">×</button>
         </div>
-        <p style="color:#57494c;font-size:14px;line-height:1.55;margin:8px 0 14px">Your request has been saved on this device. Check the summary, then contact TAJ COMMUNICATION on WhatsApp to submit it to the shop.</p>
+        <p style="color:#57494c;font-size:14px;line-height:1.55;margin:8px 0 14px">Your request has been saved to your TAJ account. Review the details, then send them to the shop on WhatsApp.</p>
         <div style="background:#fff8f9;border:1px solid #f0c5cd;border-left:4px solid #c8102e;border-radius:13px;padding:13px;margin-bottom:12px">
           <div style="font-size:11px;font-weight:800;color:#a20d29;letter-spacing:.08em;text-transform:uppercase">Request summary</div>
           <div style="font-weight:800;font-size:16px;margin-top:5px">${esc((order.items || [])[0]?.label || "Your request")}</div>
@@ -243,11 +238,11 @@ window.Shop = {
         <details id="taj-confirm-more" style="border:1px solid #ead6da;border-radius:13px;padding:11px 13px;margin:0 0 14px;background:#fff">
           <summary style="cursor:pointer;color:#99132a;font-weight:800">＋ More details and contact information</summary>
           <div style="margin-top:10px;display:grid;gap:8px">${detailsHtml}</div>
-          <div style="border-top:1px solid #f0dfe2;margin-top:12px;padding-top:10px;font-size:13px;line-height:1.65;color:#57494c"><strong style="color:#8b1026">TAJ COMMUNICATION · Admin desk</strong><br>WhatsApp: +91 77808 12646<br>Shop owner: +91 97978 16686<br>Location: Mirbazar, Jammu and Kashmir</div>
+          <div style="border-top:1px solid #f0dfe2;margin-top:12px;padding-top:10px;font-size:13px;line-height:1.65;color:#57494c"><strong style="color:#8b1026">TAJ COMMUNICATION · Customer order desk</strong><br>WhatsApp: +91 77808 12646<br>Location: Mirbazar, Jammu and Kashmir</div>
         </details>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">
           <button type="button" id="taj-confirm-edit" style="border:1px solid #c8102e;color:#8b1026;background:#fff;border-radius:40px;padding:13px 10px;font-weight:750">Go back / edit</button>
-          <button type="button" id="taj-confirm-contact" style="border:1px solid #c8102e;color:#8b1026;background:#fff;border-radius:40px;padding:13px 10px;font-weight:800">Contact admin</button>
+          <button type="button" id="taj-confirm-contact" style="border:1px solid #c8102e;color:#8b1026;background:#fff;border-radius:40px;padding:13px 10px;font-weight:800">Contact shop</button>
           <button type="button" id="taj-confirm-send" style="grid-column:1/-1;border:0;color:#fff;background:linear-gradient(110deg,#d7193f,#8b001e);border-radius:40px;padding:15px 12px;font-weight:850;font-size:15px">Send request to TAJ on WhatsApp</button>
         </div>
         <p style="font-size:11px;line-height:1.5;color:#76696c;margin:11px 2px 0">WhatsApp opens with your request details prefilled. Please press Send in WhatsApp. The website cannot send messages silently or confirm that WhatsApp delivered them.</p>
@@ -310,7 +305,7 @@ window.STAGES = {
   ],
   recharge: [
     { key: "pending", label: "Request received", note: "Awaiting shop confirmation; recharge has not been processed yet" },
-    { key: "processing", label: "Admin processing", note: "The shop is checking the request" },
+    { key: "processing", label: "Shop processing", note: "The shop is checking the request" },
     { key: "completed", label: "Confirmed processed", note: "The shop/provider has confirmed completion" }
   ],
   phone: [

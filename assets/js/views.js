@@ -87,8 +87,8 @@ function phoneCard(p) {
       <div><div class="phone-brand">${esc(p.brand)}</div><h3 class="phone-name">${esc(p.model)}</h3></div>
       ${availability}
       <div class="phone-actions">
-        <a class="btn btn-sm btn-ghost" href="#/phones/${p.id}">View phone</a>
-        <a class="btn btn-sm btn-wa" href="#/phones/${p.id}">Request on WhatsApp</a>
+        <a class="btn btn-sm btn-ghost" href="#/phones/${p.id}">Details</a>
+        <a class="btn btn-sm" href="#/checkout/${encodeURIComponent(p.id)}">Order now</a>
       </div>
     </div>
   </article>`;
@@ -318,7 +318,7 @@ Views.home = function () {
           ${[
             ["shield", "Authorised dealer", "Product condition, invoice and warranty details are confirmed before purchase."],
             ["users", "Honest advice", "We tell you which phone suits your budget and usage — not the costliest one."],
-            ["calculator", "EMI made simple", "No hidden processing fee. The monthly amount you agree to is the monthly amount you pay."],
+            ["calculator", "Finance options explained", "We explain the options available at the shop. Final terms and approval depend on the finance provider."],
             ["headphones", "After-sales help", "Warranty claim support, exchange valuation and accessories at one counter."]
           ].map((r) => `<div class="row" style="align-items:flex-start;gap:12px">
             <span class="info-ico">${icon(r[0])}</span>
@@ -561,10 +561,10 @@ Views.recharge = function () {
         const safe = (value) => esc(value == null ? "" : value);
         modal.innerHTML = `<section role="dialog" aria-modal="true" aria-labelledby="taj-recharge-confirm-title" style="width:min(540px,100%);max-height:94vh;overflow:auto;background:#fff;color:#241b1d;border:2px solid #c8102e;border-radius:20px;padding:18px;box-shadow:0 22px 70px #0008;box-sizing:border-box">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><div><div style="font-size:12px;font-weight:900;letter-spacing:.12em;color:#c8102e">TAJ COMMUNICATION</div><h2 id="taj-recharge-confirm-title" style="font-size:22px;color:#8b1026;margin:5px 0">Recharge request submitted</h2></div><button type="button" id="taj-recharge-close" aria-label="Close" style="width:40px;height:40px;border-radius:50%;border:1px solid #edc5cc;background:#fff5f6;color:#8b1026;font-size:24px">×</button></div>
-          <p style="font-size:14px;line-height:1.5;color:#57494c">Please review your recharge details. Tap the WhatsApp button below to send this request to the TAJ admin desk.</p>
+          <p style="font-size:14px;line-height:1.5;color:#57494c">Please review your recharge details. Tap the WhatsApp button below to send this request to the TAJ shop order desk.</p>
           <div style="background:#fff7f8;border:1px solid #f0c5cd;border-left:4px solid #c8102e;border-radius:12px;padding:12px;margin:12px 0"><div style="font-size:11px;color:#a20d29;font-weight:900;letter-spacing:.08em">REQUEST SUMMARY</div><div style="font-size:18px;font-weight:850;margin-top:5px">${safe(order.items[0].label)}</div><div style="font-size:13px;margin-top:5px">Reference: <strong>${safe(order.id)}</strong></div><div style="font-size:13px;margin-top:3px">Mobile: <strong>${safe(order.meta.number)}</strong></div><div style="font-size:13px;margin-top:3px">Amount: <strong>₹${Number(order.amount).toLocaleString("en-IN")}</strong></div></div>
-          <details open style="border:1px solid #ead6da;border-radius:12px;padding:11px;margin:0 0 14px"><summary style="font-weight:850;color:#97132b;cursor:pointer">More details and contact</summary><div style="display:grid;gap:7px;margin-top:10px">${details.map(([k,v])=>`<div style="display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #f3e7e9;padding:5px 0;font-size:13px"><span style="color:#6b5b5e">${safe(k)}</span><strong style="text-align:right;overflow-wrap:anywhere">${safe(v)}</strong></div>`).join("")}</div><div style="font-size:13px;line-height:1.7;border-top:1px solid #f0dfe2;margin-top:10px;padding-top:9px"><strong style="color:#8b1026">TAJ COMMUNICATION · Mirbazar</strong><br>Admin WhatsApp: +91 77808 12646<br>Shop owner: +91 97978 16686</div></details>
-          <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:9px"><button type="button" id="taj-recharge-edit" style="border:1px solid #c8102e;color:#8b1026;background:#fff;border-radius:40px;padding:13px 8px;font-weight:800">Edit details</button><a id="taj-recharge-wa" href="${safe(waUrl)}" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;border-radius:40px;padding:13px 8px;background:#c8102e;color:#fff;font-weight:900">Send to admin on WhatsApp</a></div>
+          <details open style="border:1px solid #ead6da;border-radius:12px;padding:11px;margin:0 0 14px"><summary style="font-weight:850;color:#97132b;cursor:pointer">More details and contact</summary><div style="display:grid;gap:7px;margin-top:10px">${details.map(([k,v])=>`<div style="display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #f3e7e9;padding:5px 0;font-size:13px"><span style="color:#6b5b5e">${safe(k)}</span><strong style="text-align:right;overflow-wrap:anywhere">${safe(v)}</strong></div>`).join("")}</div><div style="font-size:13px;line-height:1.7;border-top:1px solid #f0dfe2;margin-top:10px;padding-top:9px"><strong style="color:#8b1026">TAJ COMMUNICATION · Mirbazar</strong><br>Shop WhatsApp: +91 77808 12646</div></details>
+          <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:9px"><button type="button" id="taj-recharge-edit" style="border:1px solid #c8102e;color:#8b1026;background:#fff;border-radius:40px;padding:13px 8px;font-weight:800">Edit details</button><a id="taj-recharge-wa" href="${safe(waUrl)}" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;border-radius:40px;padding:13px 8px;background:#c8102e;color:#fff;font-weight:900">Send to shop on WhatsApp</a></div>
           <p style="font-size:11px;color:#75696b;line-height:1.5;margin:10px 2px 0">WhatsApp opens with the request details filled in. Please press Send in WhatsApp. Your recharge remains pending until the shop confirms it.</p></section>`;
         document.body.appendChild(modal);
         const close = () => modal.remove();
@@ -592,7 +592,7 @@ Views.recharge = function () {
         const order={id:uid(),type:"recharge",status:"pending",createdAt:Date.now(),updatedAt:Date.now(),customer:{name:"Recharge customer",phone:v.rcNumber,email:"",address:"",city:"",state:v.rcCircle,pincode:""},items:[{label:op.name+" "+v.rcType+" recharge — ₹"+amount,sub:"Mobile "+v.rcNumber+(v.rcOther&&v.rcOther!=="No"?" · Custom / other plan":""),qty:1,price:amount}],amount,emi:null,meta:{operator:op.name,number:v.rcNumber,payment:v.payment,mode:v.rcType,note:(v.rcOther||"")+" "+(v.rcNote||""),marketingOptIn:!!v.marketingOptIn}};
         try {
           Store.add(order);
-          Promise.resolve(window.TAJ_LAST_ORDER_PROMISE).then(()=>showRechargeConfirmation(order)).catch(error=>{toast("Cloud save failed; continuing to WhatsApp. This request may not appear in the shared admin list. "+(error.message||""),"err");showRechargeConfirmation(order)});
+          Promise.resolve(window.TAJ_LAST_ORDER_PROMISE).then(()=>showRechargeConfirmation(order)).catch(error=>{toast("Cloud save failed; continuing to WhatsApp. This request may not appear in the shared shop order list. "+(error.message||""),"err");showRechargeConfirmation(order)});
         } catch (error) {
           console.error("Recharge submit failed:", error);
           toast("Could not save or display the recharge request. Please check browser storage and try again.", "err");
@@ -661,7 +661,8 @@ Views.phoneDetail = function (id) {
         <span class="badge ${p.availability==="out-of-stock"?"pending":"completed"}">${status}</span>
         <p class="mt-16" style="color:var(--text-2)">Contact our shop for the latest price, colour options, availability, offers and purchase details.</p>
         <div class="row mt-24" style="gap:10px;flex-wrap:wrap">
-          <button class="btn btn-lg btn-wa" type="button" id="taj-phone-enquiry">${icon("whatsapp")} Request this phone on WhatsApp</button>
+          <a class="btn btn-lg" href="#/checkout/${encodeURIComponent(p.id)}">${icon("shoppingBag")} Order this phone</a>
+          <button class="btn btn-lg btn-wa" type="button" id="taj-phone-enquiry">${icon("whatsapp")} Ask on WhatsApp</button>
           <a class="btn btn-lg btn-ghost" href="#/phones">Browse more phones</a>
         </div>
       </div>
@@ -691,7 +692,7 @@ Views.phoneDetail = function (id) {
         Store.add(order);
         await Shop.openOrderWhatsApp(order,()=>{location.hash="#/order/"+order.id});
       }catch(error){console.error("TAJ phone enquiry:",error);toast(error?.message||"Could not prepare the phone enquiry. Please try again.","err");}
-      finally{button.disabled=false;button.textContent="Request this phone on WhatsApp";}
+      finally{button.disabled=false;button.textContent="Ask on WhatsApp";}
     });
   }};
 };
@@ -749,6 +750,9 @@ Views.checkout = function (id) {
               options: [{ v: "UPI", t: "UPI (shop UPI id shown on the bill)" }, { v: "Cash at counter", t: "Cash at counter" }, { v: "Card", t: "Debit / credit card" }]
             })}
             ${F("Do you have an old phone to exchange?", "exchange", { type: "select", options: [{ v: "No", t: "No" }, { v: "Yes", t: "Yes — please call me" }] })}
+            ${F("Finance option (optional)", "financeOption", { type: "select", options: [{v:"No, full payment",t:"No — full payment"},{v:"Yes, ask me about EMI",t:"Yes — ask me about EMI"},{v:"Not sure",t:"Not sure yet"}] })}
+            ${F("Preferred finance provider (optional)", "financeProvider", { ph: "Enter a provider if you already have one in mind" })}
+            ${F("Preferred tenure (optional)", "financeTenure", { type: "select", options: [{v:"",t:"No preference"},{v:"6",t:"6 months"},{v:"9",t:"9 months"},{v:"12",t:"12 months"},{v:"18",t:"18 months"},{v:"24",t:"24 months"},{v:"36",t:"36 months"}] })}
             ${TA("Note for the shop", "note", { ph: "Optional" })}
           </div>
         </fieldset>
@@ -801,7 +805,7 @@ Views.checkout = function (id) {
           customer: { name: v.name, phone: v.phone, email: v.email || "", address: v.address, city: v.city, state: v.state, pincode: v.pincode },
           items: [{ label: p.model, sub: p.variant + " · " + p.color, qty: 1, price: p.price }],
           amount: p.price, emi: null,
-          meta: { phoneId: p.id, payment: v.payment, delivery: v.delivery, exchange: v.exchange, note: v.note, marketingOptIn: !!v.marketingOptIn }
+          meta: { phoneId: p.id, payment: v.payment, delivery: v.delivery, exchange: v.exchange, financeOption: v.financeOption || "No preference", financeProvider: v.financeProvider || "", financeTenure: v.financeTenure || "", note: v.note, marketingOptIn: !!v.marketingOptIn, requestChannel: "Website phone order" }
         };
         Store.add(order);
         Shop.openOrderWhatsApp(order);
@@ -864,7 +868,7 @@ Views.apply = function (id) {
               <div class="summary-row"><span>Requested tenure</span><b id="emi-tenure">${emi.months} months</b></div>
               <div class="summary-row"><span>Finance provider</span><b id="emi-provider">To be confirmed</b></div>
             </div>
-            <div class="summary-total"><span>Down payment &amp; monthly EMI</span><b>To be confirmed by admin</b></div>
+            <div class="summary-total"><span>Down payment &amp; monthly EMI</span><b>To be confirmed by the shop team</b></div>
             <div class="small mt-8" id="emi-total">The shop will discuss available finance terms with you before you decide.</div>
             <div class="trust-box">
               <div>${icon("fileText")}<span><strong>Documents &amp; verification</strong><br>${docs.map((d) => esc(d)).join(" · ")}</span></div>
@@ -948,7 +952,7 @@ Views.apply = function (id) {
           items: [{ label: c.phone.model + " (phone finance enquiry)", sub: c.phone.variant + " · requested tenure: " + c.months + " months", qty: 1, price: c.phone.price }],
           amount: c.phone.price,
           emi: null,
-          meta: { phoneId: c.phone.id, financeProvider: c.provider || "Shop to recommend", financeTenure: c.months, enquiryChannel: "WhatsApp", financeTerms: "Down payment and monthly EMI to be quoted by admin", marketingOptIn: !!v.marketingOptIn }
+          meta: { phoneId: c.phone.id, financeProvider: c.provider || "Shop to recommend", financeTenure: c.months, enquiryChannel: "WhatsApp", financeTerms: "Down payment and monthly EMI to be quoted by the shop team", marketingOptIn: !!v.marketingOptIn }
         };
         Store.add(order);
         toast("Application reference " + order.id + " created. Please review and confirm the WhatsApp message.");
@@ -1110,7 +1114,7 @@ Views.receipt = function (id) {
         <p class="lead mt-8">Check the order ID on your receipt, or call the shop and we will look it up.</p>
         <div class="row mt-24" style="justify-content:center">
           <a class="btn" href="#/track">${icon("search")} Track an order</a>
-          <a class="btn btn-ghost" href="tel:+919797816686">${icon("phoneCall")} Call shop</a>
+          <a class="btn btn-ghost" href="tel:+917780812646">${icon("phoneCall")} Call shop</a>
         </div>
       </div></section>`,
       mount() {}
@@ -1130,7 +1134,7 @@ Views.receipt = function (id) {
       <div>
         <span class="eyebrow">${esc(typeLabel)}</span>
         <h2 class="h2 mt-8">Request saved</h2>
-        <p class="lead mt-8">Your request is saved on this device. Send the prepared WhatsApp message to notify the shop. Keep this order ID for reference. Order notifications go to the TAJ COMMUNICATION admin.</p>
+        <p class="lead mt-8">Your request is saved on this device. Send the prepared WhatsApp message to notify the shop. Keep this order ID for reference. Order notifications go to the TAJ COMMUNICATION shop team.</p>
       </div>
       <span class="badge ${esc(o.status)}" style="font-size:13px;padding:7px 14px">${esc(stage ? stage.label : o.status)}</span>
     </div>
@@ -1176,6 +1180,9 @@ Views.receipt = function (id) {
             ${o.meta && o.meta.number ? `<div><span>Number</span><span>${esc(o.meta.number)}</span></div>` : ""}
             ${o.meta && o.meta.vehicle ? `<div><span>Vehicle</span><span>${esc(o.meta.vehicle)}</span></div>` : ""}
             ${o.meta && o.meta.payment ? `<div><span>Payment</span><span>${esc(o.meta.payment)}</span></div>` : ""}
+            ${o.meta && o.meta.financeOption ? `<div><span>Finance preference</span><span>${esc(o.meta.financeOption)}</span></div>` : ""}
+            ${o.meta && o.meta.financeProvider ? `<div><span>Preferred provider</span><span>${esc(o.meta.financeProvider)}</span></div>` : ""}
+            ${o.meta && o.meta.financeTenure ? `<div><span>Preferred tenure</span><span>${esc(o.meta.financeTenure)} months</span></div>` : ""}
             ${o.emi ? `<div><span>Down payment</span><span>${window.money(o.emi.down)}</span></div>` : ""}
             ${o.emi ? `<div><span>Monthly EMI</span><span>${window.money(o.emi.monthly)} × ${o.emi.months}</span></div>` : ""}
           </div>
@@ -1193,7 +1200,7 @@ Views.receipt = function (id) {
 
       <div class="rc-foot">
         <strong>Next step:</strong> ${esc(stage ? stage.note : "Our team will call you shortly.")}<br>
-        Keep your order ID and tracking reference for future enquiries. For WhatsApp enquiries: +91 77808 12646. Shop owner contact: +91 97978 16686.<br>
+        Keep your order ID and tracking reference for future enquiries. For customer enquiries, contact the TAJ COMMUNICATION shop desk at +91 77808 12646.<br>
         ${esc(s.policies[o.type] || "")}
       </div>
 
@@ -1262,13 +1269,9 @@ Views.receipt = function (id) {
    ===================================================================== */
 Views.contact = function () {
   const s=Shop.info();
-  const html=`<section class="section wrap premium-page"><div class="premium-heading"><span class="eyebrow">Contact · Mirbazar</span><h1 class="h1 mt-8">Visit <span class="accent">TAJ COMMUNICATION</span></h1><p class="lead mt-12">Local telecom assistance in Mirbazar, Jammu and Kashmir. Contact the admin for orders or the shop owner for general assistance.</p></div>
-  <div class="contact-grid mt-24"><div class="premium-card"><h2 class="h2">Get in touch</h2><div class="info-row"><span class="info-ico">${icon("mapPin")}</span><div><div class="lbl">Shop location</div><div class="val">Mirbazar, Jammu and Kashmir, India</div><a class="small" target="_blank" rel="noopener" href="${s.mapDirectionsUrl}">Open directions ${icon("arrowRight")}</a></div></div>
-  <div class="info-row"><span class="info-ico">${icon("phoneCall")}</span><div><div class="lbl">Admin · WhatsApp enquiries</div><div class="val"><a href="tel:+917780812646">+91 77808 12646</a></div><a class="small" target="_blank" rel="noopener" href="${Shop.adminWhatsAppLink("Hello TAJ COMMUNICATION, I need help with an order.")}">WhatsApp enquiry ${icon("arrowRight")}</a></div></div>
-  <div class="info-row"><span class="info-ico">${icon("user")}</span><div><div class="lbl">Shop owner</div><div class="val"><a href="tel:+919797816686">+91 97978 16686</a></div><a class="small" target="_blank" rel="noopener" href="${Shop.ownerWhatsAppLink("Hello TAJ COMMUNICATION, I need shop assistance.")}">WhatsApp shop owner ${icon("arrowRight")}</a></div></div>
-  <div class="banner mt-16">${icon("shield")}<span>Only these two shop contacts are published on this website. We do not publish an email address.</span></div></div>
-  <div class="stack"><div class="map-card"><div class="map-grid"></div><div class="map-pin">${icon("mapPin")}</div><div class="map-label"><div><strong>TAJ COMMUNICATION</strong><span class="small">Mirbazar, Jammu and Kashmir</span></div><a class="btn btn-sm" target="_blank" rel="noopener" href="${s.mapDirectionsUrl}">Directions ${icon("arrowRight")}</a></div></div><div class="premium-card"><span class="eyebrow">Customer assistance</span><h3 class="h3 mt-8">Need help with a service?</h3><p class="small mt-8">For recharge, new SIM, porting, replacement or phone enquiries, submit the relevant request and the admin can review it.</p><div class="stack mt-16"><a class="btn btn-wa btn-block" href="${Shop.ownerWhatsAppLink("Hello TAJ COMMUNICATION, I need customer assistance.")}" target="_blank" rel="noopener">${icon("whatsapp")} WhatsApp shop owner</a><a class="btn btn-ghost btn-block" href="${Shop.adminWhatsAppLink("Hello TAJ COMMUNICATION, I have an order enquiry.")}" target="_blank" rel="noopener">${icon("messageCircle")} Message admin</a></div></div></div></div></section>`;
-  return {title:"Contact — "+s.name,html,mount(){}};
+  const full=[s.address.line1,s.address.line2,s.address.city+", "+s.address.state].filter(Boolean);
+  const html=`<section class="section wrap"><div class="section-head"><div><span class="eyebrow">Visit or contact us</span><h1 class="h2 mt-8">We're here to help</h1><p class="lead sub">Talk to the TAJ COMMUNICATION team about phones, recharge, SIM services and orders.</p></div></div><div class="grid-2" style="gap:18px;align-items:start"><div class="card"><h3 class="h3">Customer order desk</h3><div class="info-row mt-16"><span class="info-ico">${icon("phoneCall")}</span><div><div class="lbl">Call the shop</div><div class="val"><a href="tel:+917780812646">+91 77808 12646</a></div><a class="small" target="_blank" rel="noopener" href="${Shop.adminWhatsAppLink("Hello TAJ COMMUNICATION, I need help with an order.")}">WhatsApp the shop ${icon("arrowRight")}</a></div></div><div class="info-row mt-16"><span class="info-ico">${icon("mapPin")}</span><div><div class="lbl">Shop location</div><div class="val">${full.map(esc).join("<br>")}</div></div></div><a class="btn btn-block mt-20" target="_blank" rel="noopener" href="${s.mapDirectionsUrl}">Get directions ${icon("arrowRight")}</a></div><div class="card"><span class="eyebrow">Customer assistance</span><h3 class="h3 mt-8">Need help with a service?</h3><p class="small mt-8">Choose the service and submit its form. You can follow your phone and service requests from your account.</p><div class="stack mt-16"><a class="btn btn-block" href="#/phones">Browse and order phones</a><a class="btn btn-ghost btn-block" href="#/recharge">Mobile recharge</a><a class="btn btn-ghost btn-block" href="#/sim">New SIM or porting</a><a class="btn btn-wa btn-block" target="_blank" rel="noopener" href="${Shop.whatsappLink("Hello TAJ COMMUNICATION, I need customer assistance.")}">${icon("whatsapp")} WhatsApp the shop</a></div></div></div></section>`;
+  return {title:"Contact — "+s.name,html};
 };
 
 
@@ -1279,7 +1282,7 @@ Views.contact = function () {
 Views.register = function () {
   const signedIn=TajAccounts.current();
   if(signedIn)return {title:"Account already signed in — TAJ COMMUNICATION",html:`<section class="section wrap taj-auth-page"><div class="taj-auth-card"><div class="eyebrow">CUSTOMER ACCOUNT</div><h1 class="h1">You are already signed in</h1><p class="lead mt-8">Your TAJ account is active. Log out before creating or using another account.</p><a class="btn btn-block mt-16" href="#/account">Go to My Account</a><button class="btn btn-ghost btn-block mt-8" id="taj-register-logout" type="button">Logout</button></div></section>`,mount(root){root.querySelector("#taj-register-logout")?.addEventListener("click",async e=>{const b=e.currentTarget;b.disabled=true;b.textContent="Logging out…";try{await TajAccounts.logout();toast("Logged out successfully.");location.hash="#/register";}catch(error){toast(error.message||"Logout failed.","err");b.disabled=false;b.textContent="Logout";}})}};
-  const html = `<section class="section wrap taj-auth-page"><div class="taj-auth-card"><div class="eyebrow">TAJ COMMUNICATION · CUSTOMER ACCOUNT</div><h1 class="h1 mt-8">Create your account</h1><p class="lead mt-8">Create an account with your name, 10-digit mobile number, email address and password.</p><div class="taj-auth-benefits"><span>✓ Save your requests</span><span>✓ View order history</span><span>✓ Request eligible changes</span></div><form id="taj-register-form" class="stack mt-20"><label>Full name<input name="name" autocomplete="name" required maxlength="80" placeholder="Your full name"></label><label>Mobile number <span class="taj-phone-input"><span>+91</span><input name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" required minlength="10" maxlength="10" pattern="[6-9][0-9]{9}" placeholder="10-digit mobile number"></span></label><label>Email address<input name="email" type="email" autocomplete="email" required placeholder="you@example.com"></label><label>Create password<input name="password" type="password" autocomplete="new-password" required minlength="10" placeholder="At least 10 characters"></label><label>Confirm password<input name="confirm" type="password" autocomplete="new-password" required minlength="10" placeholder="Enter password again"></label><label class="taj-check"><input name="terms" type="checkbox" required> <span>I agree to the website terms and privacy notice.</span></label><button class="btn btn-block" type="submit">Create account</button></form><div id="taj-register-notice" class="taj-auth-notice" role="status"></div><p class="small mt-16">Already have an account? <a href="#/login">Login</a>. <a href="#/home">Browse website</a> · <a href="#/guide">How to use</a>.</p><p class="small">Use at least 10 characters with uppercase, lowercase, a number and a symbol. Your password is never shown to admin.</p></div></section>`;
+  const html = `<section class="section wrap taj-auth-page"><div class="taj-auth-card"><div class="eyebrow">TAJ COMMUNICATION · CUSTOMER ACCOUNT</div><h1 class="h1 mt-8">Create your account</h1><p class="lead mt-8">Create an account with your name, 10-digit mobile number, email address and password.</p><div class="taj-auth-benefits"><span>✓ Save your requests</span><span>✓ View order history</span><span>✓ Request eligible changes</span></div><form id="taj-register-form" class="stack mt-20"><label>Full name<input name="name" autocomplete="name" required maxlength="80" placeholder="Your full name"></label><label>Mobile number <span class="taj-phone-input"><span>+91</span><input name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" required minlength="10" maxlength="10" pattern="[6-9][0-9]{9}" placeholder="10-digit mobile number"></span></label><label>Email address<input name="email" type="email" autocomplete="email" required placeholder="you@example.com"></label><label>Create password<input name="password" type="password" autocomplete="new-password" required minlength="10" placeholder="At least 10 characters"></label><label>Confirm password<input name="confirm" type="password" autocomplete="new-password" required minlength="10" placeholder="Enter password again"></label><label class="taj-check"><input name="terms" type="checkbox" required> <span>I agree to the website terms and privacy notice.</span></label><button class="btn btn-block" type="submit">Create account</button></form><div id="taj-register-notice" class="taj-auth-notice" role="status"></div><p class="small mt-16">Already have an account? <a href="#/login">Login</a>. <a href="#/home">Browse website</a> · <a href="#/guide">How to use</a>.</p><p class="small">Use at least 10 characters with uppercase, lowercase, a number and a symbol. Your password is never shown to authorised shop staff.</p></div></section>`;
   return { title: "Create account — TAJ COMMUNICATION", html, mount(root) {
     const f=root.querySelector('#taj-register-form');
     f?.addEventListener('submit',async e=>{
@@ -1390,7 +1393,7 @@ Views.account = function () {
           const rows=[["Request type",o.order_type||"Shop service"],["Customer",o.customer_name],["Contact",o.customer_phone],["Service details",d.operator||d.plan],["Mobile number",d.number],["Delivery",d.delivery],["Payment preference",d.payment],["Customer note",d.note]].filter(x=>x[1]);
           return `<details class="taj-customer-order taj-order-disclosure"><summary class="taj-order-summary"><span><strong>${esc(o.item_summary||o.order_type||"Shop request")}</strong><span class="small taj-order-ref">Reference: ${esc(o.public_reference||o.id)}</span><span class="small mono taj-order-ref">Tracking: ${esc(o.tracking_code||"Not assigned yet")}</span></span><span class="badge ${esc(o.status||"pending")}">${esc(o.status||"pending")}</span></summary><div class="taj-order-detail-body"><div class="small">Placed: ${o.created_at?fmtDate(o.created_at):"—"} · Amount: ${o.amount==null?"To be confirmed":money(o.amount)}</div><div class="taj-order-detail-meta"><strong>Request details</strong><div class="taj-order-detail-grid">${rows.map(x=>`<div><small>${esc(x[0])}</small><strong>${esc(String(x[1]))}</strong></div>`).join("")}</div></div><a class="btn btn-sm btn-ghost mt-8" href="#/orders">Open order history</a></div></details>`;
         }).join(""):'<div class="empty">No online orders are linked to this account yet.</div>';
-        const localHtml=local.length?'<h3 class="h3 mt-16">Older requests saved on this device ('+local.length+')</h3><p class="small mt-8">These records are available only in this browser and are not shared with the shop database.</p>'+local.map(o=>{const messages=Array.isArray(o.messages)?o.messages:[];return '<details class="taj-customer-order taj-order-disclosure"><summary class="taj-order-summary"><span><strong>'+esc((o.items?.[0]||{}).label||o.type||"Request")+'</strong><span class="small taj-order-ref">Local reference: '+esc(o.id)+'</span></span><span class="badge '+esc(o.status||"pending")+'">'+esc(o.status||"pending")+'</span></summary><div class="taj-order-detail-body"><div class="small mt-8">Placed: '+fmtDate(o.createdAt)+' · Amount: '+money(o.amount||0)+'</div><div class="small mt-8">This request is only stored in this browser. Syncing creates a shared shop record linked to your signed-in account; it does not send another WhatsApp message.</div><div class="taj-order-detail-meta"><strong>Saved request information</strong><div class="taj-order-detail-grid">'+[["Service",o.type], ["Customer",o.customer?.name], ["Mobile",o.customer?.phone], ["Items",(o.items||[]).map(x=>x.label).filter(Boolean).join(", ")], ["Note",o.meta?.note||o.meta?.message], ["EMI",o.emi?money(o.emi.monthly)+" × "+o.emi.months+" months":"Not applicable"]].filter(x=>x[1]).map(x=>"<div><small>"+esc(x[0])+"</small><strong>"+esc(String(x[1]))+"</strong></div>").join("")+'</div></div><button type="button" class="btn btn-sm mt-8" data-sync-local-order="'+esc(o.id)+'">Sync this request with TAJ</button><div class="taj-customer-thread mt-12"><strong>Messages saved on this device</strong>'+(messages.length?messages.map(m=>'<div class="taj-thread-message '+(m.sender==="admin"?"from-admin":"from-customer")+'"><div class="small"><strong>'+(m.sender==="admin"?"Shop admin":"You")+'</strong> · '+fmtDate(m.createdAt)+'</div><div>'+esc(m.body)+'</div></div>').join(""):'<p class="small mt-8">No local messages.</p>')+'</div><form class="taj-customer-message-form mt-12" data-local-order="'+esc(o.id)+'"><label class="field"><span>Local note / message</span><textarea class="input" name="message" rows="2" maxlength="2000" required></textarea></label><button class="btn btn-sm" type="submit">Save note on this device</button></form></div></details>';}).join(""):'';
+        const localHtml=local.length?'<h3 class="h3 mt-16">Older requests saved on this device ('+local.length+')</h3><p class="small mt-8">These records are available only in this browser and are not shared with the shop database.</p>'+local.map(o=>{const messages=Array.isArray(o.messages)?o.messages:[];return '<details class="taj-customer-order taj-order-disclosure"><summary class="taj-order-summary"><span><strong>'+esc((o.items?.[0]||{}).label||o.type||"Request")+'</strong><span class="small taj-order-ref">Local reference: '+esc(o.id)+'</span></span><span class="badge '+esc(o.status||"pending")+'">'+esc(o.status||"pending")+'</span></summary><div class="taj-order-detail-body"><div class="small mt-8">Placed: '+fmtDate(o.createdAt)+' · Amount: '+money(o.amount||0)+'</div><div class="small mt-8">This request is only stored in this browser. Syncing creates a shared shop record linked to your signed-in account; it does not send another WhatsApp message.</div><div class="taj-order-detail-meta"><strong>Saved request information</strong><div class="taj-order-detail-grid">'+[["Service",o.type], ["Customer",o.customer?.name], ["Mobile",o.customer?.phone], ["Items",(o.items||[]).map(x=>x.label).filter(Boolean).join(", ")], ["Note",o.meta?.note||o.meta?.message], ["EMI",o.emi?money(o.emi.monthly)+" × "+o.emi.months+" months":"Not applicable"]].filter(x=>x[1]).map(x=>"<div><small>"+esc(x[0])+"</small><strong>"+esc(String(x[1]))+"</strong></div>").join("")+'</div></div><button type="button" class="btn btn-sm mt-8" data-sync-local-order="'+esc(o.id)+'">Sync this request with TAJ</button><div class="taj-customer-thread mt-12"><strong>Messages saved on this device</strong>'+(messages.length?messages.map(m=>'<div class="taj-thread-message '+(m.sender==="admin"?"from-admin":"from-customer")+'"><div class="small"><strong>'+(m.sender==="admin"?"TAJ team":"You")+'</strong> · '+fmtDate(m.createdAt)+'</div><div>'+esc(m.body)+'</div></div>').join(""):'<p class="small mt-8">No local messages.</p>')+'</div><form class="taj-customer-message-form mt-12" data-local-order="'+esc(o.id)+'"><label class="field"><span>Local note / message</span><textarea class="input" name="message" rows="2" maxlength="2000" required></textarea></label><button class="btn btn-sm" type="submit">Save note on this device</button></form></div></details>';}).join(""):'';
         const cloudThreads=cloud.map(o=>{const msgs=cloudMessages[o.id]||[];return '<article class="taj-customer-order mt-12"><strong>Messages for '+esc(o.public_reference||o.id)+'</strong><div class="taj-customer-thread mt-8">'+(msgs.map(m=>'<div class="taj-thread-message '+(m.sender_role==="admin"?"from-admin":"from-customer")+'"><div class="small"><strong>'+(m.sender_role==="admin"?"TAJ COMMUNICATION":"You")+'</strong> · '+fmtDate(m.created_at)+'</div><div>'+esc(m.message)+'</div></div>').join("")||'<p class="small">No messages yet.</p>')+'</div><form class="taj-customer-message-form mt-12" data-cloud-order="'+esc(o.id)+'"><label class="field"><span>Reply to TAJ about this order</span><textarea class="input" name="message" rows="2" maxlength="2000" required></textarea></label><button class="btn btn-sm" type="submit">Send private message</button></form></article>'}).join("");
         host.innerHTML='<section><h3 class="h3">Online order history</h3><div class="taj-customer-orders mt-12">'+cloudHtml+'</div>'+cloudThreads+'</section>'+localHtml;
       }catch(error){host.innerHTML='<div class="taj-auth-notice is-visible" role="alert">Could not load your online orders: '+esc(error.message||"Unknown error")+'. Your older local requests may still be available after refreshing.</div>';}
