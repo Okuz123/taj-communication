@@ -661,7 +661,8 @@ Views.phoneDetail = function (id) {
         <span class="badge ${p.availability==="out-of-stock"?"pending":"completed"}">${status}</span>
         <p class="mt-16" style="color:var(--text-2)">Contact our shop for the latest price, colour options, availability, offers and purchase details.</p>
         <div class="row mt-24" style="gap:10px;flex-wrap:wrap">
-          <button class="btn btn-lg btn-wa" type="button" id="taj-phone-enquiry">${icon("whatsapp")} Request this phone on WhatsApp</button>
+          <a class="btn btn-lg" href="#/checkout/${encodeURIComponent(p.id)}">${icon("shoppingBag")} Order this phone</a>
+          <button class="btn btn-lg btn-wa" type="button" id="taj-phone-enquiry">${icon("whatsapp")} Ask on WhatsApp</button>
           <a class="btn btn-lg btn-ghost" href="#/phones">Browse more phones</a>
         </div>
       </div>
@@ -749,6 +750,9 @@ Views.checkout = function (id) {
               options: [{ v: "UPI", t: "UPI (shop UPI id shown on the bill)" }, { v: "Cash at counter", t: "Cash at counter" }, { v: "Card", t: "Debit / credit card" }]
             })}
             ${F("Do you have an old phone to exchange?", "exchange", { type: "select", options: [{ v: "No", t: "No" }, { v: "Yes", t: "Yes — please call me" }] })}
+            ${F("Finance option (optional)", "financeOption", { type: "select", options: [{v:"No, full payment",t:"No — full payment"},{v:"Yes, ask me about EMI",t:"Yes — ask me about EMI"},{v:"Not sure",t:"Not sure yet"}] })}
+            ${F("Preferred finance provider (optional)", "financeProvider", { type: "select", options: [{v:"",t:"No preference"},{v:"Bajaj Finance",t:"Bajaj Finance (subject to availability)"},{v:"TVS Credit",t:"TVS Credit (subject to availability)"},{v:"DMI Finance",t:"DMI Finance (subject to availability)"},{v:"Other",t:"Other / please advise"}] })}
+            ${F("Preferred tenure (optional)", "financeTenure", { type: "select", options: [{v:"",t:"No preference"},{v:"6",t:"6 months"},{v:"9",t:"9 months"},{v:"12",t:"12 months"},{v:"18",t:"18 months"},{v:"24",t:"24 months"},{v:"36",t:"36 months"}] })}
             ${TA("Note for the shop", "note", { ph: "Optional" })}
           </div>
         </fieldset>
@@ -801,7 +805,7 @@ Views.checkout = function (id) {
           customer: { name: v.name, phone: v.phone, email: v.email || "", address: v.address, city: v.city, state: v.state, pincode: v.pincode },
           items: [{ label: p.model, sub: p.variant + " · " + p.color, qty: 1, price: p.price }],
           amount: p.price, emi: null,
-          meta: { phoneId: p.id, payment: v.payment, delivery: v.delivery, exchange: v.exchange, note: v.note, marketingOptIn: !!v.marketingOptIn }
+          meta: { phoneId: p.id, payment: v.payment, delivery: v.delivery, exchange: v.exchange, financeOption: v.financeOption || "No preference", financeProvider: v.financeProvider || "", financeTenure: v.financeTenure || "", note: v.note, marketingOptIn: !!v.marketingOptIn, requestChannel: "Website phone order" }
         };
         Store.add(order);
         Shop.openOrderWhatsApp(order);
