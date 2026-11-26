@@ -102,7 +102,7 @@ Admin.loadCloudCustomerProfiles=async function(panel){
   const u=(host._v23Rows||[]).find(x=>x.user_id===uid);if(!u)return;
   const box=host.querySelector("#v23-customer-detail");if(!box)return;
   box.innerHTML='<p class="small">Loading customer orders…</p>';
-  const r=await window.TAJ_DB.from("shop_orders").select("id,customer_user_id,public_reference,tracking_code,order_type,status,item_summary,amount,created_at,admin_notes,archived_at").eq("customer_user_id",uid).not("archived_at","is","null").order("created_at",{ascending:false}).limit(300);
+  const r=await window.TAJ_DB.from("shop_orders").select("id,customer_user_id,public_reference,tracking_code,order_type,status,item_summary,amount,created_at,admin_notes,archived_at").eq("customer_user_id",uid).is("archived_at","null").is("deleted_at","null").order("created_at",{ascending:false}).limit(300);
   if(r.error)throw r.error;
   host._v23Orders=r.data||[];host.dataset.v23Selected=uid;
   const opts=(host._v23Rows||[]).filter(x=>x.user_id!==uid&&!x.is_blocked).map(x=>'<option value="'+esc(x.user_id)+'">'+esc(x.display_name||x.email||x.user_id)+'</option>').join("");
