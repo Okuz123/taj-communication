@@ -7,7 +7,7 @@ update public.visitor_events set ip_address = null where ip_address is not null;
 create or replace function public.taj_privacy_strip_visitor_ip()
 returns trigger
 language plpgsql
-security definer
+security invoker
 set search_path = public, pg_temp
 as $$
 begin
