@@ -299,6 +299,9 @@ window.Catalogue = {
     });
     return merged;
   },
+  accessories() {
+    return (window.TAJ_PUBLIC_PRODUCTS || []).filter(p=>p.category==="accessory"&&p.published&&p.availability!=="hidden").map(p=>({...p,imageUrl:p.image_url||"",price:Number(p.price||0),mrp:Number(p.mrp||p.price||0),stock:Number(p.stock||0)}));
+  },
   save(product) {
     const st = this.state(); const item = Object.assign({mrp:product.price,accent:'#2468a8',tag:'',rating:0,reviews:0,screen:'',camera:'',battery:'',processor:'',highlights:[],emi:null}, product);
     st.deleted = st.deleted.filter(id => id !== item.id);
