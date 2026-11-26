@@ -170,8 +170,8 @@ window.Shop = {
       order.type === "emi" ? "Phone model / listed price: " + (order.items || []).map((item) => item.label + " — ₹" + Number(item.price || 0).toLocaleString("en-IN")).join(", ") : "",
       (order.type === "phone" || order.type === "emi") && order.meta?.phoneId ? (()=>{const p=(window.Catalogue?Catalogue.all():window.PHONES).find(x=>x.id===order.meta.phoneId); if(!p)return ""; return ["Selected phone specs:","Brand / model: "+p.brand+" "+p.model,"Variant: "+(p.variant||"Not specified"),"RAM / storage: "+(p.ram||"Not specified")+" / "+(p.storage||"Not specified"),"Processor: "+(p.processor||"Not specified"),"Display: "+(p.screen||"Not specified"),"Rear camera: "+(p.rearCamera||p.camera||"Not specified"),"Front camera: "+(p.frontCamera||"Not specified"),"Battery: "+(p.battery||"Not specified"),"Charging: "+(p.charging||"Not specified"),"Network: "+(p.network||"Not specified"),p.imageUrl&&/^https?:/i.test(p.imageUrl)?"Product photo URL: "+p.imageUrl:"Product photo: product page / local catalogue image; attach manually if required.",p.sourceUrl?"Manufacturer specs: "+p.sourceUrl:""].filter(Boolean).join("\n");})() : "",
       order.type === "emi" && order.meta?.financeTenure ? "Requested tenure: " + order.meta.financeTenure + " months" : "",
-      order.type === "emi" ? "Down payment: To be discussed and confirmed by shop admin" : "",
-      order.type === "emi" ? "Monthly EMI: To be quoted and confirmed by shop admin" : "",
+      order.type === "emi" ? "Down payment: To be discussed and confirmed by shop team" : "",
+      order.type === "emi" ? "Monthly EMI: To be quoted and confirmed by shop team" : "",
       order.type === "emi" ? "Finance terms: " + (order.meta?.financeTerms || "Subject to provider eligibility and approval") : "",
       order.meta?.connectionType ? "Connection type: " + order.meta.connectionType : "",
       order.meta?.district ? "District: " + order.meta.district : "",
@@ -305,7 +305,7 @@ window.STAGES = {
   ],
   recharge: [
     { key: "pending", label: "Request received", note: "Awaiting shop confirmation; recharge has not been processed yet" },
-    { key: "processing", label: "Admin processing", note: "The shop is checking the request" },
+    { key: "processing", label: "Shop processing", note: "The shop is checking the request" },
     { key: "completed", label: "Confirmed processed", note: "The shop/provider has confirmed completion" }
   ],
   phone: [
