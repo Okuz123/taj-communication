@@ -1,94 +1,102 @@
-// TAJ COMMUNICATION V42 — private admin security report intake.
+// TAJ COMMUNICATION — private admin security diagnostics endpoint (V43)
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-const url = Deno.env.get("SUPABASE_URL") || "";
-const anonKey = Deno.env.get("SUPABASE_ANON_KEY") || Deno.env.get("SUPABASE_PUBLISHABLE_KEY") || "";
-const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || Deno.env.get("SUPABASE_SECRET_KEY") || "";
-const allowedOrigins = new Set([
-  "https://taj-communication.pages.dev",
-  ...(Deno.env.get("ALLOWED_ORIGINS") || "").split(",").map(x => x.trim()).filter(Boolean),
-]);
-
-function isAllowedOrigin(origin: string) {
-  if (allowedOrigins.has(origin)) return true;
+const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
+function keyFromEnv(): string {
+  const raw = Deno.env.get("SUPABASE_PUBLISHABLE_KEYS");
+  if (raw) {
+    try {
+      const bag = JSON.parse(raw);
+      if (bag && typeof bag === "object" && !Array.isArray(bag) && bag.default) return String(bag.default);
+    } catch { /* use compatibility environment variables below */ }
+  }
+  return Deno.env.get("SUPABASE_PUBLISHABLE_KEY") || Deno.env.get("SUPABASE_ANON_KEY") || "";
+}
+const publishableKey = keyFromEnv();
+const configuredOrigins = (Deno.env.get("ALLOWED_ORIGINS") || "").split(",").map(v => v.trim()).filter(Boolean);
+function allowedOrigin(origin: string): boolean {
+  if (!origin) return false;
+  if (configuredOrigins.includes(origin)) return true;
   try {
-    const host = new URL(origin).hostname;
-    return new URL(origin).protocol === "https:" &&
-      (host === "taj-communication.pages.dev" || host.endsWith(".taj-communication.pages.dev"));
+    const u = new URL(origin);
+    return u.protocol === "https:" &&
+      (u.hostname === "taj-communication.pages.dev" || u.hostname.endsWith(".taj-communication.pages.dev")) &&
+      !u.username && !u.password;
   } catch { return false; }
 }
-function reply(data: unknown, status: number, origin: string) {
-  return new Response(JSON.stringify(data), { status, headers: {
-    "Content-Type":"application/json",
-    "Cache-Control":"no-store",
-    "Access-Control-Allow-Origin":origin,
-    "Access-Control-Allow-Headers":"authorization, apikey, x-client-info, content-type",
-    "Access-Control-Allow-Methods":"POST, OPTIONS",
-    "Vary":"Origin",
-  }});
+function corsHeaders(origin: string): HeadersInit {
+  return {
+    "Content-Type": "application/json", "Cache-Control": "no-store",
+    "Access-Control-Allow-Origin": origin,
+    "Access-Control-Allow-Headers": "authorization, apikey, x-client-info, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Max-Age": "600", "Vary": "Origin",
+  };
 }
-
-Deno.serve(async (req) => {
+function reply(origin: string, status: number, body: unknown): Response {
+  return new Response(JSON.stringify(body), { status, headers: corsHeaders(origin) });
+}
+function cleanCheck(v: unknown) {
+  const x = (v && typeof v === "object" ? v : {}) as Record<string, unknown>;
+  const allowed = new Set(["pass", "warning", "fail", "info"]);
+  const value = String(x.status || "warning");
+  return {
+    name: String(x.name || "Unnamed check").slice(0, 80),
+    status: allowed.has(value) ? value : "warning",
+    detail: String(x.detail || "").replace(/[\r\n\t]+/g, " ").slice(0, 240),
+  };
+}
+Deno.serve(async (req: Request) => {
   const origin = req.headers.get("Origin") || "";
-  if (!isAllowedOrigin(origin)) return new Response("Origin not allowed.", {status:403,headers:{"Vary":"Origin"}});
-  if (req.method === "OPTIONS") return new Response(null,{status:204,headers:{
-    "Access-Control-Allow-Origin":origin,
-    "Access-Control-Allow-Headers":"authorization, apikey, x-client-info, content-type",
-    "Access-Control-Allow-Methods":"POST, OPTIONS",
-    "Access-Control-Max-Age":"600",
-    "Vary":"Origin",
-  }});
-  if (req.method !== "POST") return reply({error:"Method not allowed."},405,origin);
-  if (!url || !anonKey || !serviceKey) return reply({error:"Security report service is not configured."},503,origin);
-  const length = Number(req.headers.get("content-length") || "0");
-  if (length > 8192) return reply({error:"Report is too large."},413,origin);
+  if (!allowedOrigin(origin)) return new Response("Origin not allowed.", {
+    status: 403, headers: { "Cache-Control": "no-store", "Vary": "Origin" },
+  });
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders(origin) });
+  if (req.method !== "POST") return reply(origin, 405, { error: "Method not allowed." });
+  if (!supabaseUrl || !publishableKey) return reply(origin, 503, { error: "Security report service is not configured." });
   const auth = req.headers.get("Authorization") || "";
-  if (!auth.startsWith("Bearer ")) return reply({error:"Admin sign-in is required."},401,origin);
+  const match = auth.match(/^Bearer\s+(.+)$/i);
+  if (!match) return reply(origin, 401, { error: "Sign in with an authorised admin account." });
+
   let input: Record<string, unknown>;
   try {
     const raw = await req.text();
-    if (raw.length > 8192) return reply({error:"Report is too large."},413,origin);
+    if (raw.length > 16000) return reply(origin, 413, { error: "Report is too large." });
     input = JSON.parse(raw);
-  } catch { return reply({error:"Invalid report payload."},400,origin); }
+  } catch { return reply(origin, 400, { error: "Invalid report payload." }); }
 
-  const authClient = createClient(url, anonKey, {
-    global:{headers:{Authorization:auth}},
-    auth:{persistSession:false,autoRefreshToken:false},
-  });
-  const {data:{user},error:authError} = await authClient.auth.getUser();
-  if (authError || !user) return reply({error:"Admin session is invalid or expired."},401,origin);
+  try {
+    // Use the caller's JWT for role verification and the RLS-protected insert.
+    // No service-role or secret key is used by this endpoint.
+    const client = createClient(supabaseUrl, publishableKey, {
+      global: { headers: { Authorization: "Bearer " + match[1] } },
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const { data: userData, error: userError } = await client.auth.getUser();
+    if (userError || !userData.user) return reply(origin, 401, { error: "Session is invalid or expired. Sign in again." });
+    const { data: isAdmin, error: roleError } = await client.rpc("taj_is_admin");
+    if (roleError || isAdmin !== true) return reply(origin, 403, { error: "This account is not authorised to submit security reports." });
 
-  const adminClient = createClient(url,serviceKey,{auth:{persistSession:false,autoRefreshToken:false}});
-  const {data:admin,error:adminError} = await adminClient.from("admin_users")
-    .select("role").eq("user_id",user.id).maybeSingle();
-  if (adminError || !admin || !["owner","admin","staff"].includes(admin.role)) {
-    return reply({error:"This account is not authorised to submit admin security reports."},403,origin);
+    // Lightweight authenticated probe used by the admin page to verify the
+    // function CORS/JWT path without creating a database row.
+    if (input.mode === "diagnostic") return reply(origin, 200, { ok: true, admin: true });
+
+    const checks = Array.isArray(input.checks) ? input.checks.slice(0, 20).map(cleanCheck) : [];
+    if (!checks.length) return reply(origin, 400, { error: "At least one diagnostic check is required." });
+    const summary = String(input.summary || "Security diagnostics completed")
+      .replace(/[\r\n\t]+/g, " ").slice(0, 240);
+    const severity = checks.some(x => x.status === "fail") ? "critical" :
+      checks.some(x => x.status === "warning") ? "warning" : "info";
+    const { data, error } = await client.from("security_reports").insert({
+      actor_user_id: userData.user.id, severity, status: "open", summary, checks,
+    }).select("id,severity,status,summary,created_at").single();
+    if (error || !data) {
+      console.error("Security report insert failed:", error?.code || "unknown");
+      return reply(origin, 503, { error: "Could not save the report. Check the security_reports migration and admin permissions." });
+    }
+    return reply(origin, 201, { ok: true, report: data, adminAlertCreated: true });
+  } catch (error) {
+    console.error("Security report request failed:", error instanceof Error ? error.name : "unknown");
+    return reply(origin, 500, { error: "Security report service failed. Please try again." });
   }
-
-  const {count, error:rateError} = await adminClient.from("security_reports")
-    .select("id",{count:"exact",head:true})
-    .eq("created_by",user.id)
-    .gte("created_at",new Date(Date.now()-5*60*1000).toISOString());
-  if (rateError) return reply({error:"Could not apply the report rate limit."},503,origin);
-  if ((count || 0) >= 10) return reply({error:"Report limit reached. Wait a few minutes before running again."},429,origin);
-
-  const rawChecks = Array.isArray(input.checks) ? input.checks.slice(0,20) : [];
-  if (!rawChecks.length) return reply({error:"At least one diagnostic check is required."},400,origin);
-  const allowedStatus = new Set(["pass","warning","fail","info"]);
-  const checks = rawChecks.map((item: any) => ({
-    name:String(item?.name || "Unnamed check").slice(0,80),
-    status:allowedStatus.has(String(item?.status)) ? String(item.status) : "info",
-    detail:String(item?.detail || "").replace(/[\r\n\t]+/g," ").slice(0,240),
-  }));
-  const summary = String(input.summary || "Security diagnostics completed").replace(/[\r\n\t]+/g," ").slice(0,200);
-  const severity = checks.some(x=>x.status==="fail") ? "critical" :
-    checks.some(x=>x.status==="warning") ? "warning" : "info";
-
-  const {data:report,error:insertError} = await adminClient.from("security_reports").insert({
-    created_by:user.id,severity,status:"open",summary,checks,
-  }).select("id,created_at,severity,status").single();
-  if (insertError) return reply({error:"Could not save the security report."},503,origin);
-
-  // Intentionally do not persist request IP, local-network IP, user-agent, auth token, or full URL.
-  return reply({ok:true,report},201,origin);
 });
