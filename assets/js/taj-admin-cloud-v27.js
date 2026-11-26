@@ -179,6 +179,7 @@ Admin.view=function(){
     try{
      await Promise.all([fetchOrders(),fetchProfiles(),fetchAlerts()]);
      await fetchVisitors().catch(()=>{});
+     await fetchProducts().catch(()=>{});
      render();updateStats();updateAlerts();
     }catch(e){
      panel.innerHTML='<div class="v27-error"><b>Cloud data could not be loaded.</b><p>'+esc(e.message)+'</p><small>Your saved records have not been deleted. Check the admin role, network connection and database permissions.</small><p><button type="button" class="v27-btn primary" data-act="refresh">Try again</button></p></div>';
