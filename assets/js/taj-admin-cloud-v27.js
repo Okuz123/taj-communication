@@ -191,7 +191,7 @@ root.addEventListener("input",e=>{if(e.target.id==="v27-order-search"||e.target.
 
    const menuBtn=$("#th-admin-menu",root),backdrop=$("#th-admin-backdrop",root);
    const closeMenu=()=>{root.classList.remove("th-sidebar-open");menuBtn?.setAttribute("aria-expanded","false");menuBtn?.setAttribute("aria-label","Open navigation")};
-   menuBtn?.addEventListener("click",()=>{const open=root.classList.toggle("th-sidebar-open");menuBtn.setAttribute("aria-expanded",String(open));menuBtn.setAttribute("aria-label",open?"Close navigation":"Open navigation")});
+   menuBtn?.addEventListener("click",()=>{const mobile=window.matchMedia("(max-width: 760px)").matches;const cls=mobile?"th-sidebar-open":"th-sidebar-collapsed";const open=root.classList.toggle(cls);menuBtn.setAttribute("aria-expanded",String(open));menuBtn.setAttribute("aria-label",open?"Expand navigation":"Open navigation")});
    backdrop?.addEventListener("click",closeMenu);
    $("#v31-admin-tabs",root)?.addEventListener("click",e=>{if(e.target.closest("[data-tab-v27]")&&window.matchMedia("(max-width: 760px)").matches)closeMenu()});
    $("#v27-logout",root)?.addEventListener("click",()=>Admin.lock());
