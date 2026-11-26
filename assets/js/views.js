@@ -149,8 +149,27 @@ function findPlan(opId, planId) {
   const plan = op.plans.find((p) => p.id === planId) || op.plans[0];
   return { op, plan };
 }
+function allPhones() {
+  const local = window.Catalogue ? window.Catalogue.all() : (window.PHONES || []);
+  const merged = new Map((local || []).map(p => [String(p.id), p]));
+  (window.TAJ_PUBLIC_PRODUCTS || []).filter(p => p.category === "phone" && p.published && p.availability !== "hidden").forEach(p => {
+    const spec = p.specifications && typeof p.specifications === "object" ? p.specifications : {};
+    merged.set(String(p.id), {
+      ...spec, ...p,
+      id: String(p.id), brand: p.brand || "Other", model: p.model || "Phone",
+      variant: p.variant || "", price: Number(p.price || 0), mrp: Number(p.mrp || p.price || 0),
+      imageUrl: p.image_url || p.imageUrl || "", accent: spec.accent || "#c8102e",
+      tag: spec.tag || "", rating: Number(spec.rating || 0), reviews: Number(spec.reviews || 0),
+      screen: spec.screen || "", camera: spec.camera || "", rearCamera: spec.rearCamera || spec.camera || "",
+      frontCamera: spec.frontCamera || "", battery: spec.battery || "", processor: spec.processor || "",
+      charging: spec.charging || "", network: spec.network || "",
+      highlights: Array.isArray(p.highlights) ? p.highlights : (Array.isArray(spec.highlights) ? spec.highlights : [])
+    });
+  });
+  return Array.from(merged.values()).filter(p => p.availability !== "hidden");
+}
 function findPhone(id) {
-  return (window.Catalogue ? window.Catalogue.all() : window.PHONES).find((p) => p.id === id) || null;
+  return allPhones().find((p) => String(p.id) === String(id)) || null;
 }
 
 /* =====================================================================
@@ -236,9 +255,9 @@ Views.home = function () {
         <span class="eyebrow">Popular right now</span>
         <h2 class="h2 mt-8">Best selling phones in the shop</h2>
       </div>
-      <a class="link-more" href="#/phones">All ${(window.Catalogue ? window.Catalogue.all() : window.PHONES).length} phones ${icon("arrowRight")}</a>
+      <a class="link-more" href="#/phones">All ${allPhones().length} phones ${icon("arrowRight")}</a>
     </div>
-    <div class="phone-grid">${(window.Catalogue ? window.Catalogue.all() : window.PHONES).slice(0, 3).map(phoneCard).join("")}</div>
+    <div class="phone-grid">${allPhones().slice(0, 3).map(phoneCard).join("")}</div>
   </section>
 
   <section class="section wrap" style="padding-top:0">
@@ -610,7 +629,7 @@ Views.phones = function () {
     const render=()=>{
       const q=$("#f-search",root).value.trim().toLowerCase();
       const brand=$("#f-brand",root).value;
-      const list=(window.Catalogue?Catalogue.all():window.PHONES).filter(p=>p.availability!=="hidden").filter(p=>(!brand||p.brand===brand)&&(!q||(p.brand+" "+p.model).toLowerCase().includes(q)));
+      const list=allPhones().filter(p=>p.availability!=="hidden").filter(p=>(!brand||p.brand===brand)&&(!q||(p.brand+" "+p.model).toLowerCase().includes(q)));
       grid.innerHTML=list.map(phoneCard).join("");
       count.textContent=list.length+" phone model"+(list.length===1?"":"s");
       empty.innerHTML=list.length?"":`<div class="empty">${icon("search")}<div class="h3">No phone found</div><p class="small mt-8">Ask us on WhatsApp about this model or a new launch.</p><a class="btn btn-sm btn-wa mt-16" href="${Shop.whatsappLink("Hi TAJ COMMUNICATION, please help me find a phone model.")}" target="_blank" rel="noopener">Ask on WhatsApp</a></div>`;
@@ -626,7 +645,7 @@ Views.phones = function () {
    ===================================================================== */
 Views.phoneDetail = function (id) {
   const s = Shop.info();
-  const p = findPhone(id) || (window.Catalogue ? window.Catalogue.all() : window.PHONES)[0];
+  const p = findPhone(id) || allPhones()[0];
   const status = p.availability === "pre-order" ? "Pre-order · upcoming launch" : p.availability === "out-of-stock" ? "Out of stock" : p.availability === "hidden" ? "Not currently listed" : "Available · confirm with shop";
   const html = `
   <section class="section wrap">
@@ -682,7 +701,7 @@ Views.phoneDetail = function (id) {
    ===================================================================== */
 Views.checkout = function (id) {
   const s = Shop.info();
-  const p = findPhone(id) || (window.Catalogue ? window.Catalogue.all() : window.PHONES)[0];
+  const p = findPhone(id) || allPhones()[0];
 
   const html = `
   <section class="section wrap">
@@ -798,7 +817,7 @@ Views.checkout = function (id) {
    ===================================================================== */
 Views.apply = function (id) {
   const s = Shop.info();
-  const availablePhones = window.Catalogue ? window.Catalogue.all() : window.PHONES;
+  const availablePhones = allPhones();
   const p = findPhone(id) || availablePhones.find((x) => x.emi) || availablePhones[0];
   const emi = p.emi || { down: 2000, months: 24, monthly: Math.round(p.price / 24) };
   const docs = s.documents && s.documents.emi ? s.documents.emi : [];
@@ -1031,26 +1050,43 @@ Views.track = function () {
         </div>
       </div>`;
 
-      const run = () => {
+      const cloudCard = (o) => `<div class="card taj-track-cloud-card">
+        <div class="row-between"><div><span class="eyebrow">Online ${esc(o.order_type || "shop")} request</span><h3 class="h3 mt-8">${esc(o.item_summary || o.public_reference || "TAJ request")}</h3>
+        <div class="small mono mt-8">Reference: ${esc(o.public_reference || o.id)}</div><div class="small mono mt-8">Tracking: ${esc(o.tracking_code || "Not assigned yet")}</div>
+        <div class="small mt-8">Placed: ${o.created_at ? window.fmtDate(o.created_at) : "—"} · Amount: ${o.amount == null ? "To be confirmed" : window.money(o.amount)}</div></div><span class="badge ${esc(o.status || "pending")}">${esc(o.status || "pending")}</span></div>
+        <p class="small mt-12">This is a shared shop request linked to your signed-in TAJ account.</p><a class="btn btn-sm mt-8" href="#/account">Open account and messages</a></div>`;
+      const run = async () => {
         const id = $('[data-f="orderId"]', root).value.trim().toUpperCase();
         const ph = $('[data-f="trackPhone"]', root).value.replace(/\D/g, "");
-        let found = [];
-        if (id) {
-          const o = Store.all().find(x => x.id === id || String(x.trackingNumber||'').toUpperCase() === id);
-          found = o ? [o] : [];
-          if (!found.length) msg.innerHTML = `<span style="color:var(--danger)">No order found with ID ${window.esc(id)}</span>`;
-        } else if (ph) {
-          found = Store.byPhone(ph);
-          msg.innerHTML = found.length
-            ? `<span>${found.length} order(s) found</span>`
-            : `<span style="color:var(--danger)">No orders found for ${window.esc(ph)}</span>`;
-        } else {
+        let found = [], cloudFound = [];
+        if (!id && !ph) {
           msg.innerHTML = `<span style="color:var(--danger)">Enter an order ID or mobile number</span>`;
           results.innerHTML = "";
           return;
         }
-        if (found.length) msg.innerHTML = `<span>${found.length} order(s) found</span>`;
-        results.innerHTML = found.map(card).join("");
+        const local = Store.all();
+        if (id) {
+          const o = local.find(x => String(x.id).toUpperCase() === id || String(x.trackingNumber || "").toUpperCase() === id || String(x.localReference || "").toUpperCase() === id);
+          found = o ? [o] : [];
+        } else {
+          found = Store.byPhone(ph);
+        }
+        try {
+          if (window.TAJ_AUTH && window.TAJ_ORDERS) {
+            const session = await window.TAJ_AUTH.session();
+            if (session) {
+              const online = await window.TAJ_ORDERS.mine();
+              cloudFound = id
+                ? online.filter(o => [o.public_reference, o.tracking_code, o.id].some(v => String(v || "").toUpperCase() === id))
+                : online.filter(o => String(o.customer_phone || "").replace(/\D/g, "").slice(-10) === ph);
+            }
+          }
+        } catch (error) {
+          console.warn("TAJ online tracking lookup:", error.message);
+        }
+        const total = found.length + cloudFound.length;
+        msg.innerHTML = total ? `<span>${total} order(s) found</span>` : `<span style="color:var(--danger)">No matching order was found in this device or your signed-in online account.</span>`;
+        results.innerHTML = cloudFound.map(cloudCard).join("") + found.map(card).join("");
       };
       $("#track-go", root).addEventListener("click", run);
       $$("input", root).forEach((i) => i.addEventListener("keydown", (e) => { if (e.key === "Enter") run(); }));
@@ -1085,7 +1121,7 @@ Views.receipt = function (id) {
   const stages = window.STAGES[o.type] || [];
   const stage = stages.find((x) => x.key === o.status);
   const waText = Shop.orderWhatsAppText(o);
-  const receiptProduct = (o.meta?.phoneId && window.Catalogue) ? Catalogue.all().find(p => p.id === o.meta.phoneId) : null;
+  const receiptProduct = (o.meta?.phoneId && window.Catalogue) ? allPhones().find(p => String(p.id) === String(o.meta.phoneId)) : null;
   const hasProductPhoto = !!(receiptProduct && receiptProduct.imageUrl);
 
   const html = `
