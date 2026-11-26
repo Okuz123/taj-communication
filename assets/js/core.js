@@ -129,7 +129,8 @@ window.Shop = {
   },
   info() {
     const base = window.SHOP || {};
-    const o = this.overrides || {};
+    // Shared owner-published public details override browser-local legacy values.
+    const o = Object.assign({}, this.overrides || {}, window.TAJ_PUBLIC_SETTINGS || {});
     const merged = Object.assign({}, base, o);
     merged.address = Object.assign({}, base.address || {}, o.address || {});
     merged.name = "TAJ COMMUNICATION";
