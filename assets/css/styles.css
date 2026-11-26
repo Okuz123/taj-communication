@@ -1566,3 +1566,6 @@ body:has(#taj-admin-login) #view{min-height:100vh;padding-bottom:24px}
 .taj-accessory-placeholder{display:grid;place-items:center;color:#c8102e;font-size:30px;font-weight:900;letter-spacing:.12em}
 .taj-accessory-copy{display:grid;gap:7px;padding:16px}.taj-accessory-copy h2{margin:0;font-size:18px;color:#2c2d37}.taj-accessory-copy>strong{color:#94102a;font-size:16px}
 @media(max-width:560px){.taj-accessory-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.taj-accessory-card>img,.taj-accessory-placeholder{height:125px;padding:10px}.taj-accessory-copy{padding:11px}.taj-accessory-copy h2{font-size:14px}.taj-accessory-copy .btn{font-size:11px;padding-inline:8px}}
+
+/* V38 — six-item mobile service bar remains within narrow screens. */
+@media(max-width:600px){.mobile-service-nav{gap:2px;padding-inline:4px}.mobile-service-nav a{flex:1 1 0;min-width:0;font-size:9px;white-space:nowrap}.mobile-service-nav a svg{width:18px;height:18px}.mobile-service-nav a.active{color:#c8102e}}
