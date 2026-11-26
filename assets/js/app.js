@@ -118,6 +118,7 @@ window.App = (function () {
     guide: () => Views.guide(),
     privacy: () => Views.privacy(),
     account: () => Views.account(),
+    orders: () => Views.orders(),
     admin: () => Admin.view()
   };
 
@@ -126,6 +127,7 @@ window.App = (function () {
     { path: "#/sim", label: "New SIM", key: "sim" },
     { path: "#/phones", label: "Phones", key: "phones" },
     { path: "#/track", label: "Track order", key: "track" },
+    { path: "#/orders", label: "Order history", key: "orders" },
     { path: "#/guide", label: "How to use", key: "guide" },
     { path: "#/contact", label: "Contact", key: "contact" }
   ];
@@ -156,7 +158,7 @@ window.App = (function () {
         ${NAV.map((n) => `<a href="${n.path}" class="${active(n.key)}">${n.label}</a>`).join("")}
       </nav>
       <div class="header-actions">
-        ${TajAccounts.current() ? `<a class="btn btn-sm taj-account-link" href="#/account">My Account</a>` : `<a class="btn btn-sm btn-ghost taj-account-link" href="#/login">Login</a><a class="btn btn-sm taj-account-link" href="#/register">Register</a>`}<a class="btn btn-sm taj-alert-link" id="taj-alert-link" href="#/account" aria-label="View shop alerts"><span aria-hidden="true">🔔</span><span>Alerts</span><span class="taj-alert-count" id="taj-alert-count" hidden></span></a>
+        ${TajAccounts.current() ? `<a class="btn btn-sm taj-account-link" href="#/account">My Account</a><a class="btn btn-sm btn-ghost taj-account-link" href="#/orders">Orders</a>` : `<a class="btn btn-sm btn-ghost taj-account-link" href="#/login">Login</a><a class="btn btn-sm taj-account-link" href="#/register">Register</a>`}<a class="btn btn-sm taj-alert-link" id="taj-alert-link" href="#/account" aria-label="View shop alerts"><span aria-hidden="true">🔔</span><span>Alerts</span><span class="taj-alert-count" id="taj-alert-count" hidden></span></a>
         <label class="language-wrap" aria-label="Choose website language"><span class="language-label">Language</span><select id="language-select" aria-label="Select language"><option value="en">EN</option><option value="hi">हिन्दी</option></select></label>
         <div class="header-contact"><a href="tel:+917780812646">${icon("phoneCall")} <span>+91 77808 12646</span></a><a href="tel:+919797816686">${icon("user")} <span>+91 97978 16686</span></a></div>
         <button class="menu-btn" id="menu-btn" aria-label="Open menu">${icon("menu")}</button>
@@ -195,6 +197,7 @@ window.App = (function () {
             <li><a href="#/phones">Buy a phone</a></li>
             <li><a href="#/apply">Phone on EMI</a></li>
             <li><a href="#/track">Track my order</a></li>
+            <li><a href="#/orders">Order history</a></li>
           </ul>
         </div>
 
@@ -290,7 +293,7 @@ window.App = (function () {
       <a href="#/home" class="${name === "home" ? "active" : ""}">Home</a>
       ${NAV.map((n) => `<a href="${n.path}" class="${name === n.key ? "active" : ""}">${n.label}</a>`).join("")}
       ${TajAccounts.current()
-        ? `<a href="#/account" class="${name === "account" ? "active" : ""}">My account</a><button type="button" class="btn btn-ghost btn-block" id="taj-drawer-logout">Logout</button>`
+        ? `<a href="#/account" class="${name === "account" ? "active" : ""}">My account</a><a href="#/orders" class="${name === "orders" ? "active" : ""}">Order history</a><button type="button" class="btn btn-ghost btn-block" id="taj-drawer-logout">Logout</button>`
         : `<a href="#/login" class="${name === "login" ? "active" : ""}">Customer login</a><a href="#/register" class="${name === "register" ? "active" : ""}">Create account</a>`}
       <a href="#/admin" class="${name === "admin" ? "active" : ""}">Admin panel</a>
       <div class="drawer-foot">
