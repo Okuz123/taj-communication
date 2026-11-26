@@ -184,7 +184,7 @@ window.Shop = {
       "Item: " + (order.items || []).map((item) => item.label).join(", "),
       order.type === "emi" ? "Listed phone price: ₹" + Number(order.amount || 0).toLocaleString("en-IN") : "Amount / requested value: ₹" + Number(order.amount || 0).toLocaleString("en-IN"),
       order.meta?.payment ? "Payment preference: " + order.meta.payment : "",
-      Number(order.amount||0)>0 ? "Listed amount: ₹" + Number(order.amount).toLocaleString("en-IN") : "Price: To be confirmed by shop admin",
+      Number(order.amount||0)>0 ? "Listed amount: ₹" + Number(order.amount).toLocaleString("en-IN") : "Price: To be confirmed by the shop",
       "Payment status: Not verified",
       order.customer?.address ? "Address: " + [order.customer.address, order.customer.city, order.customer.state].filter(Boolean).join(", ") : "",
       order.customer?.pincode ? "PIN code: " + order.customer.pincode : "",
