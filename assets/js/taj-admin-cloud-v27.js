@@ -111,6 +111,8 @@ function render(){
   t==="notifications"?notificationsHtml():
   t==="visitors"?visitorsHtml():
   t==="recycle"?recycleHtml():
+  t==="data-export"?dataExportHtml():
+  t==="marketing"?marketingHtml():
   t==="reports"?reportsHtml():
   t==="backup"?backupHtml():t==="support"?supportHtml():t==="payments"?paymentsHtml():
   t==="legacy"?legacyHtml():
