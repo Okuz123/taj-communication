@@ -254,7 +254,7 @@ window.App = (function () {
     const adminLink = Shop.adminWhatsAppLink("Hello TAJ COMMUNICATION, I need help with the website.");
     host.innerHTML = '<div class="taj-contact-panel" id="taj-contact-panel" hidden>' +
       '<div class="taj-contact-panel-head"><div><strong>Contact TAJ</strong><small>Choose how you would like to reach the shop</small></div><button type="button" class="taj-contact-close" aria-label="Close contact options">×</button></div>' +
-      '<a class="taj-contact-option is-whatsapp" href="' + window.esc(adminLink) + '" target="_blank" rel="noopener noreferrer">WhatsApp admin <span>Order desk</span></a>' +
+      '<a class="taj-contact-option is-whatsapp" href="' + window.esc(adminLink) + '" target="_blank" rel="noopener noreferrer">WhatsApp the shop <span>Order desk</span></a>' +
       '<a class="taj-contact-option" href="tel:+917780812646">Call the shop <span>+91 77808 12646</span></a>' +
       '</div><button type="button" class="taj-contact-fab" aria-controls="taj-contact-panel" aria-expanded="false"><span aria-hidden="true">✆</span><span>Contact TAJ</span></button>';
     document.body.appendChild(host);
