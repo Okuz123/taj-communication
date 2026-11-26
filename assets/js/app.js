@@ -466,7 +466,8 @@ window.App = (function () {
       }
     } catch(error) { console.warn("Shared broadcast unavailable:",error.message); }
     render();
-    // Shared popup settings are displayed by the V27 cloud settings module.
+    // Display the shared admin-published popup only after the public page has rendered.
+    window.TAJ_CLOUD_V27?.showPublicPopup?.();
     window.addEventListener("hashchange", render);
   }
 
