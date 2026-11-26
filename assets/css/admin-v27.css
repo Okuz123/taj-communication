@@ -338,3 +338,48 @@ button[data-sync-local-order]:disabled{
  .taj-admin-v18 .admin-bar .taj-admin-head-actions{width:100%}
  .taj-admin-v18 .admin-bar .taj-admin-head-actions .btn{flex:1;min-width:0}
 }
+
+/* V37b — the legacy owner workspace is rendered with .admin-bar (not always
+   .taj-admin-v18); scope control repairs to the actual workspace marker. */
+#view:has(.admin-bar) .admin-bar .btn{
+  display:inline-flex!important;align-items:center;justify-content:center;
+  min-height:42px!important;padding:9px 14px!important;border-radius:10px!important;
+  background:linear-gradient(135deg,#c8102e,#8f1029)!important;
+  border:1px solid #a90f2b!important;color:#fff!important;
+  opacity:1!important;visibility:visible!important;font-weight:750!important;
+}
+#view:has(.admin-bar) .admin-bar .btn.btn-ghost{
+  background:#fff!important;border-color:#d8dee8!important;color:#29364a!important;
+}
+#view:has(.admin-bar) .tabbar button{
+  display:inline-flex!important;align-items:center;justify-content:center;
+  min-height:42px!important;padding:9px 13px!important;border:1px solid #dce2eb!important;
+  border-radius:10px!important;background:#fff!important;color:#39465a!important;
+  font-weight:750!important;opacity:1!important;visibility:visible!important;
+}
+#view:has(.admin-bar) .tabbar button.active{
+  background:linear-gradient(135deg,#c8102e,#8f1029)!important;
+  border-color:#a90f2b!important;color:#fff!important;
+}
+#view:has(.admin-bar) #ad-panel button:not(.btn):not(.v27-btn):not(.icon-btn):not([class*="tab"]){
+  display:inline-flex!important;align-items:center;justify-content:center;
+  min-height:40px!important;padding:9px 13px!important;border:1px solid #d8dee8!important;
+  border-radius:9px!important;background:#f3f5f8!important;color:#29364a!important;
+  font-size:12px!important;font-weight:750!important;opacity:1!important;visibility:visible!important;
+}
+#view:has(.admin-bar) #ad-panel button:not(.btn):not(.v27-btn):not(.icon-btn):not([class*="tab"]):hover{
+  background:#fff0f2!important;border-color:#e8bdc6!important;color:#8f1029!important;
+}
+#view:has(.admin-bar) #ad-panel .btn:not(.btn-ghost){
+  background:linear-gradient(135deg,#c8102e,#8f1029)!important;color:#fff!important;
+}
+#view:has(.admin-bar) #ad-panel .btn.btn-ghost{
+  background:#fff!important;color:#29364a!important;border-color:#d8dee8!important;
+}
+@media(max-width:620px){
+ #view:has(.admin-bar) .tabbar{display:flex;overflow-x:auto;max-width:100%}
+ #view:has(.admin-bar) #ad-panel .v27-action-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #view:has(.admin-bar) #ad-panel .v27-action-row button{width:100%;min-width:0}
+ #view:has(.admin-bar) .admin-bar>.row{flex-direction:row!important;flex-wrap:wrap}
+ #view:has(.admin-bar) .admin-bar>.row .btn{flex:1 1 130px}
+}
