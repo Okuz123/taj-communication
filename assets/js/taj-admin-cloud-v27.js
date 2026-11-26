@@ -12,7 +12,7 @@ const defaults={popup:{enabled:false,title:"TAJ COMMUNICATION announcement",body
 function toastSafe(message,type){if(window.toast)window.toast(message,type||"");else console.log(message)}
 async function getSettings(){const r=await db().from("site_settings").select("setting_key,setting_value");if(r.error)throw r.error;state.settings={};(r.data||[]).forEach(x=>state.settings[x.setting_key]=x.setting_value||{});for(const k of Object.keys(defaults))state.settings[k]={...defaults[k],...(state.settings[k]||{})};return state.settings}
 async function saveSetting(key,value){const session=await window.TAJ_AUTH.session();if(!session)throw Error("Admin session expired. Sign in again.");const r=await db().from("site_settings").upsert({setting_key:key,setting_value:value,updated_by:session.user.id,updated_at:new Date().toISOString()},{onConflict:"setting_key"});if(r.error)throw r.error;state.settings[key]=value;return value}
-async function loadPublicSettings(){try{await getSettings()}catch(e){console.warn("TAJ shared settings unavailable:",e.message)}try{await fetchProducts()}catch(e){console.warn("TAJ shared products unavailable:",e.message)}applyDesign();return state.settings}
+async function loadPublicSettings(){try{await getSettings()}catch(e){console.warn("TAJ shared settings unavailable:",e.message)}try{await fetchProducts()}catch(e){console.warn("TAJ shared products unavailable:",e.message)}window.TAJ_PUBLIC_PRODUCTS=(state.products||[]).filter(p=>p.published&&p.availability!=="hidden");applyDesign();return state.settings}
 function validColor(v,f){return /^#[0-9a-f]{6}$/i.test(String(v||""))?v:f}
 function applyDesign(){const d={...defaults.design,...(state.settings.design||{})},root=document.documentElement;root.style.setProperty("--primary",validColor(d.primary,"#c8102e"));root.style.setProperty("--primary-ink",validColor(d.dark,"#8f0d24"));root.style.setProperty("--line",validColor(d.border,"#e7a6b1"));root.style.setProperty("--line-soft",validColor(d.border,"#e7a6b1")+"55");root.style.setProperty("--surface",validColor(d.surface,"#fff"));root.style.setProperty("--r-lg",Math.max(10,Math.min(24,Number(d.radius)||16))+"px");root.style.setProperty("--r",Math.max(8,Math.min(22,Number(d.radius)||16))+"px");if(d.logoUrl){$$(".taj-logo-img").forEach(img=>img.src=d.logoUrl)}}
 function safeUrl(v){try{const u=new URL(v);return u.protocol==="https:"?u.href:""}catch(_){return ""}}
@@ -154,5 +154,12 @@ root.addEventListener("input",e=>{if(e.target.id==="v27-order-search"||e.target.
    },25000);
   }
  };
+};
+window.TAJ_CLOUD_V27={
+ loadPublicSettings,
+ broadcastBar,
+ showPublicPopup:()=>popupShow(false),
+ getPublicSettings:()=>({...state.settings}),
+ getPublicProducts:()=>Array.isArray(window.TAJ_PUBLIC_PRODUCTS)?window.TAJ_PUBLIC_PRODUCTS.slice():[]
 };
 })();
