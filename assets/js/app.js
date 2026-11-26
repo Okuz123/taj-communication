@@ -253,13 +253,10 @@ window.App = (function () {
     const host = document.createElement("div");
     host.className = "taj-floating-contact";
     const adminLink = Shop.adminWhatsAppLink("Hello TAJ COMMUNICATION, I need help with the website.");
-    const ownerLink = Shop.ownerWhatsAppLink("Hello TAJ COMMUNICATION, I need assistance.");
     host.innerHTML = '<div class="taj-contact-panel" id="taj-contact-panel" hidden>' +
       '<div class="taj-contact-panel-head"><div><strong>Contact TAJ</strong><small>Choose how you would like to reach the shop</small></div><button type="button" class="taj-contact-close" aria-label="Close contact options">×</button></div>' +
-      '<a class="taj-contact-option is-whatsapp" href="' + window.esc(adminLink) + '" target="_blank" rel="noopener noreferrer">WhatsApp admin <span>Order desk</span></a>' +
-      '<a class="taj-contact-option" href="' + window.esc(ownerLink) + '" target="_blank" rel="noopener noreferrer">WhatsApp shop owner <span>Owner assistance</span></a>' +
-      '<a class="taj-contact-option" href="tel:+917780812646">Call admin <span>+91 77808 12646</span></a>' +
-      '<a class="taj-contact-option" href="tel:+919797816686">Call shop owner <span>+91 97978 16686</span></a>' +
+      '<a class="taj-contact-option is-whatsapp" href="' + window.esc(adminLink) + '" target="_blank" rel="noopener noreferrer">WhatsApp shop support <span>Customer help and orders</span></a>' +
+      '<a class="taj-contact-option" href="tel:+917780812646">Call shop support <span>Speak with the shop</span></a>' +
       '</div><button type="button" class="taj-contact-fab" aria-controls="taj-contact-panel" aria-expanded="false"><span aria-hidden="true">✆</span><span>Contact TAJ</span></button>';
     document.body.appendChild(host);
     const toggle = host.querySelector(".taj-contact-fab");
