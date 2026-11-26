@@ -211,7 +211,7 @@ window.App = (function () {
         <div>
           <h4>Open</h4>
           <ul>
-            ${s.timings.map((t) => `<li>${window.esc(t.day)}<br><span style="color:#8d98a4">${window.esc(t.open)} – ${window.esc(t.close)}</span></li>`).join("")}
+            ${s.timings.map((t) => `<li>${window.esc(t.day)}<br><span style="color:#8d98a4">${window.esc(t.open)}${t.close ? " – " + window.esc(t.close) : ""}</span></li>`).join("")}
           </ul>
           <div class="row" style="gap:8px;margin-top:12px">
             <a class="btn btn-sm btn-wa" target="_blank" rel="noopener" href="${Shop.whatsappLink("Hello " + s.name)}">${icon("whatsapp")} WhatsApp</a>
@@ -294,7 +294,7 @@ window.App = (function () {
         if(session?.user&&window.TAJ_DB){
           const result=await window.TAJ_DB.from("customer_notifications").select("id,title,message,notification_type,created_at,read_at").eq("customer_user_id",session.user.id).order("created_at",{ascending:false}).limit(40);
           if(result.error)throw result.error;
-          (result.data||[]).forEach(n=>rows.push({...n,kind:"notice",read:!!n.read_at}));
+          (result.data||[]).filter(n=>String(n.message||"").trim().toLowerCase()!==String(broadcast?.message||"").trim().toLowerCase()).forEach(n=>rows.push({...n,kind:"notice",read:!!n.read_at}));
         }
       }catch(error){rows.push({id:"load-error",title:"Updates temporarily unavailable",message:error.message||"Please try again later.",kind:"error",read:true});}
       const unread=rows.filter(x=>!x.read).length;
