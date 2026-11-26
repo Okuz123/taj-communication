@@ -4,13 +4,6 @@
 (function () {
   "use strict";
   const esc = (v) => window.esc ? window.esc(String(v ?? "")) : String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  const original = window.Admin && window.Admin.siteSecurityTab;
-  if (window.Admin) {
-    window.Admin.siteSecurityTab = function () {
-      const base = typeof original === "function" ? original.call(window.Admin) : "";
-      return base + '<div class="v27-panel taj-security-monitor"><h3>Security diagnostics</h3><p>Run checks while signed in as an authorised admin. The report is saved to the private admin security inbox. Visitor IP addresses and local-network addresses are not collected by this tool.</p><button type="button" class="v27-btn primary" data-act="run-security-checks">Run checks &amp; send report to admin</button><div id="taj-security-report-status" class="small" role="status" aria-live="polite"></div><div id="taj-security-report-list"></div></div>';
-    };
-  }
   // The V27 renderer calls securityHtml directly; define it there via the shared Admin object.
   window.TAJ_SECURITY_MONITOR = {
     async run(root) {
@@ -96,15 +89,4 @@
       }
     }
   };
-  document.addEventListener("click", function (event) {
-    const button = event.target && event.target.closest ? event.target.closest('[data-act="run-security-checks"]') : null;
-    if (!button) return;
-    const root = button.closest(".taj-admin-v18") || document;
-    window.TAJ_SECURITY_MONITOR.run(root);
-  });
-  document.addEventListener("click", function (event) {
-    if (event.target && event.target.closest && event.target.closest('[data-tab-v27="site-security"]')) {
-      setTimeout(() => window.TAJ_SECURITY_MONITOR.refresh(document), 0);
-    }
-  });
 })();
