@@ -20,7 +20,7 @@
 - All 15 script tags in index.html have matching closing tags.
 - Every rendered V27 data-act action has a corresponding handler.
 - Every V27 form ID has a matching submit handler.
-- All 22 visible V27 admin tabs route to a cloud or explicitly identified legacy/local implementation.
+- All 23 visible V27 admin tabs route to a cloud or explicitly identified legacy/local implementation.
 - Customer routes include home, SIM, recharge, phones, accessories, contact, tracking, login, registration, guide, privacy and account; checkout, EMI application and receipt/order routes are parameterized.
 
 ## Not yet verified in a real browser
