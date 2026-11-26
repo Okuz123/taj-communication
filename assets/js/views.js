@@ -523,7 +523,7 @@ Views.recharge = function () {
       });
       $("#f-rcOperator",root).addEventListener('change',e=>{active=e.target.value; $$('[data-plan-op]',root).forEach(x=>x.classList.toggle('active',x.dataset.planOp===active)); drawPlans();});
       drawPlans();
-      const showRechargeConfirmation = (order) => {
+      const showRechargeConfirmation = (order,cloudSaved=true) => {
         // Dedicated recharge modal: does not depend on window.open or the shared order modal.
         document.getElementById("taj-confirm-modal")?.remove();
         const details = [
@@ -542,17 +542,17 @@ Views.recharge = function () {
         const safe = (value) => esc(value == null ? "" : value);
         modal.innerHTML = `<section role="dialog" aria-modal="true" aria-labelledby="taj-recharge-confirm-title" style="width:min(540px,100%);max-height:94vh;overflow:auto;background:#fff;color:#241b1d;border:2px solid #c8102e;border-radius:20px;padding:18px;box-shadow:0 22px 70px #0008;box-sizing:border-box">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><div><div style="font-size:12px;font-weight:900;letter-spacing:.12em;color:#c8102e">TAJ COMMUNICATION</div><h2 id="taj-recharge-confirm-title" style="font-size:22px;color:#8b1026;margin:5px 0">Recharge request submitted</h2></div><button type="button" id="taj-recharge-close" aria-label="Close" style="width:40px;height:40px;border-radius:50%;border:1px solid #edc5cc;background:#fff5f6;color:#8b1026;font-size:24px">×</button></div>
-          <p style="font-size:14px;line-height:1.5;color:#57494c">Please review your recharge details. Tap the WhatsApp button below to send this request to the TAJ admin desk.</p>
+          <p style="font-size:14px;line-height:1.5;color:#57494c">${cloudSaved?"Your request is saved to your TAJ account. Review the details, then open WhatsApp and press Send to contact the shop.":"Your request is saved only on this device because the shared order service could not be reached. Do not assume the shop has received it. Open My Account and retry syncing the request."}</p>
           <div style="background:#fff7f8;border:1px solid #f0c5cd;border-left:4px solid #c8102e;border-radius:12px;padding:12px;margin:12px 0"><div style="font-size:11px;color:#a20d29;font-weight:900;letter-spacing:.08em">REQUEST SUMMARY</div><div style="font-size:18px;font-weight:850;margin-top:5px">${safe(order.items[0].label)}</div><div style="font-size:13px;margin-top:5px">Reference: <strong>${safe(order.id)}</strong></div><div style="font-size:13px;margin-top:3px">Mobile: <strong>${safe(order.meta.number)}</strong></div><div style="font-size:13px;margin-top:3px">Amount: <strong>₹${Number(order.amount).toLocaleString("en-IN")}</strong></div></div>
           <details open style="border:1px solid #ead6da;border-radius:12px;padding:11px;margin:0 0 14px"><summary style="font-weight:850;color:#97132b;cursor:pointer">More details and contact</summary><div style="display:grid;gap:7px;margin-top:10px">${details.map(([k,v])=>`<div style="display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #f3e7e9;padding:5px 0;font-size:13px"><span style="color:#6b5b5e">${safe(k)}</span><strong style="text-align:right;overflow-wrap:anywhere">${safe(v)}</strong></div>`).join("")}</div><div style="font-size:13px;line-height:1.7;border-top:1px solid #f0dfe2;margin-top:10px;padding-top:9px"><strong style="color:#8b1026">TAJ COMMUNICATION · Mirbazar</strong><br>Admin WhatsApp: +91 77808 12646<br>Shop owner: +91 97978 16686</div></details>
-          <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:9px"><button type="button" id="taj-recharge-edit" style="border:1px solid #c8102e;color:#8b1026;background:#fff;border-radius:40px;padding:13px 8px;font-weight:800">Edit details</button><a id="taj-recharge-wa" href="${safe(waUrl)}" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;border-radius:40px;padding:13px 8px;background:#c8102e;color:#fff;font-weight:900">Send to admin on WhatsApp</a></div>
-          <p style="font-size:11px;color:#75696b;line-height:1.5;margin:10px 2px 0">WhatsApp opens with the request details filled in. Please press Send in WhatsApp. Your recharge remains pending until the shop confirms it.</p></section>`;
+          <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:9px"><button type="button" id="taj-recharge-edit" style="border:1px solid #c8102e;color:#8b1026;background:#fff;border-radius:40px;padding:13px 8px;font-weight:800">Edit details</button>${cloudSaved?`<a id="taj-recharge-wa" href="${safe(waUrl)}" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;border-radius:40px;padding:13px 8px;background:#c8102e;color:#fff;font-weight:900">Send to admin on WhatsApp</a>`:`<a href="#/account" style="display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;border-radius:40px;padding:13px 8px;background:#c8102e;color:#fff;font-weight:900">Open My Account to sync</a>`}</div>
+          <p style="font-size:11px;color:#75696b;line-height:1.5;margin:10px 2px 0">${cloudSaved?"WhatsApp opens with the request details filled in. Press Send in WhatsApp. Your recharge remains pending until the shop confirms it.":"The request is not visible to the shop yet. Keep this browser's local request and retry the sync from My Account."}</p></section>`;
         document.body.appendChild(modal);
         const close = () => modal.remove();
         modal.querySelector("#taj-recharge-close").addEventListener("click", close);
         modal.querySelector("#taj-recharge-edit").addEventListener("click", () => { close(); root.querySelector('[data-f="rcNumber"]')?.focus(); });
         modal.addEventListener("click", event => { if (event.target === modal) close(); });
-        modal.querySelector("#taj-recharge-wa").addEventListener("click", (event) => {
+        modal.querySelector("#taj-recharge-wa")?.addEventListener("click", (event) => {
           // Keep navigation attached to the visitor's tap so Android/Chrome can
           // hand the wa.me URL to WhatsApp instead of blocking a scripted popup.
           const link = event.currentTarget;
@@ -573,7 +573,7 @@ Views.recharge = function () {
         const order={id:uid(),type:"recharge",status:"pending",createdAt:Date.now(),updatedAt:Date.now(),customer:{name:"Recharge customer",phone:v.rcNumber,email:"",address:"",city:"",state:v.rcCircle,pincode:""},items:[{label:op.name+" "+v.rcType+" recharge — ₹"+amount,sub:"Mobile "+v.rcNumber+(v.rcOther&&v.rcOther!=="No"?" · Custom / other plan":""),qty:1,price:amount}],amount,emi:null,meta:{operator:op.name,number:v.rcNumber,payment:v.payment,mode:v.rcType,note:(v.rcOther||"")+" "+(v.rcNote||""),marketingOptIn:!!v.marketingOptIn}};
         try {
           Store.add(order);
-          Promise.resolve(window.TAJ_LAST_ORDER_PROMISE).then(()=>showRechargeConfirmation(order)).catch(error=>{toast("Cloud save failed; continuing to WhatsApp. This request may not appear in the shared admin list. "+(error.message||""),"err");showRechargeConfirmation(order)});
+          Promise.resolve(window.TAJ_LAST_ORDER_PROMISE).then(()=>showRechargeConfirmation(order,true)).catch(error=>{toast("Recharge request was not shared with the shop yet. Open My Account and retry syncing it. "+(error.message||""),"err");showRechargeConfirmation(order,false);});
         } catch (error) {
           console.error("Recharge submit failed:", error);
           toast("Could not save or display the recharge request. Please check browser storage and try again.", "err");
@@ -1031,26 +1031,47 @@ Views.track = function () {
         </div>
       </div>`;
 
-      const run = () => {
+      const cloudCard=(o)=>`<article class="card taj-track-cloud-card"><div class="row-between"><div><span class="eyebrow">ONLINE TAJ REQUEST</span><h3 class="h3 mt-8">${esc(o.item_summary||o.order_type||"Service request")}</h3><div class="small mono mt-8">${esc(o.public_reference||o.id)}</div><div class="small mono mt-8">Tracking reference: ${esc(o.tracking_code||"Awaiting assignment")}</div></div><span class="badge ${esc(o.status||"pending")}">${esc(o.status||"pending")}</span></div><div class="divider"></div><div class="summary-list"><div class="summary-row"><span>Placed</span><b>${window.fmtDate(o.created_at)}</b></div><div class="summary-row"><span>Amount</span><b>${o.amount==null?"To be confirmed":window.money(o.amount)}</b></div></div><p class="small mt-12">This is a shared shop record. Status changes and further details are available in your customer account.</p><a class="btn btn-sm mt-12" href="#/account">Open My Account</a></article>`;
+      const run = async () => {
         const id = $('[data-f="orderId"]', root).value.trim().toUpperCase();
         const ph = $('[data-f="trackPhone"]', root).value.replace(/\D/g, "");
-        let found = [];
-        if (id) {
-          const o = Store.all().find(x => x.id === id || String(x.trackingNumber||'').toUpperCase() === id);
-          found = o ? [o] : [];
-          if (!found.length) msg.innerHTML = `<span style="color:var(--danger)">No order found with ID ${window.esc(id)}</span>`;
-        } else if (ph) {
-          found = Store.byPhone(ph);
-          msg.innerHTML = found.length
-            ? `<span>${found.length} order(s) found</span>`
-            : `<span style="color:var(--danger)">No orders found for ${window.esc(ph)}</span>`;
-        } else {
-          msg.innerHTML = `<span style="color:var(--danger)">Enter an order ID or mobile number</span>`;
-          results.innerHTML = "";
-          return;
+        const current=TajAccounts.current();
+        let found = [], cloudFound=[];
+        results.innerHTML='<p class="small">Checking this device and your secure online account…</p>';
+        msg.textContent="";
+        try{
+          if(id){
+            found=Store.all().filter(x=>(!current||x.accountId===current.id)&&(String(x.id||"").toUpperCase()===id||String(x.trackingNumber||"").toUpperCase()===id));
+            if(!found.length&&current&&window.TAJ_ORDERS){
+              const online=await window.TAJ_ORDERS.mine();
+              cloudFound=online.filter(x=>String(x.public_reference||"").toUpperCase()===id||String(x.tracking_code||"").toUpperCase()===id);
+            }
+          }else if(ph){
+            found=Store.byPhone(ph).filter(x=>!current||x.accountId===current.id);
+            if(current&&window.TAJ_AUTH&&window.TAJ_ORDERS){
+              const profile=await window.TAJ_AUTH.profile();
+              const ownPhone=String(profile?.phone||current.phone||"").replace(/\D/g,"").slice(-10);
+              if(ownPhone===ph){
+                const online=await window.TAJ_ORDERS.mine();
+                cloudFound=online.filter(x=>String(x.customer_phone||"").replace(/\D/g,"").slice(-10)===ph);
+              }
+            }
+          }else{
+            msg.innerHTML='<span style="color:var(--danger)">Enter an order ID, tracking reference or your registered mobile number.</span>';
+            results.innerHTML="";return;
+          }
+          if(found.length||cloudFound.length){
+            msg.textContent=(found.length+cloudFound.length)+" request(s) found";
+            results.innerHTML=cloudFound.map(cloudCard).join("")+found.map(card).join("");
+          }else{
+            msg.innerHTML='<span style="color:var(--danger)">No matching request was found. Sign in to My Account to view all online requests linked to your account.</span>';
+            results.innerHTML="";
+          }
+        }catch(error){
+          console.error("TAJ tracking lookup:",error);
+          msg.innerHTML='<span style="color:var(--danger)">Could not check online tracking right now. Please refresh or open My Account.</span>';
+          results.innerHTML="";
         }
-        if (found.length) msg.innerHTML = `<span>${found.length} order(s) found</span>`;
-        results.innerHTML = found.map(card).join("");
       };
       $("#track-go", root).addEventListener("click", run);
       $$("input", root).forEach((i) => i.addEventListener("keydown", (e) => { if (e.key === "Enter") run(); }));
@@ -1087,6 +1108,7 @@ Views.receipt = function (id) {
   const waText = Shop.orderWhatsAppText(o);
   const receiptProduct = (o.meta?.phoneId && window.Catalogue) ? Catalogue.all().find(p => p.id === o.meta.phoneId) : null;
   const hasProductPhoto = !!(receiptProduct && receiptProduct.imageUrl);
+  const cloudSaved=!!o.cloudOrderId;
 
   const html = `
   <section class="section wrap">
@@ -1094,7 +1116,7 @@ Views.receipt = function (id) {
       <div>
         <span class="eyebrow">${esc(typeLabel)}</span>
         <h2 class="h2 mt-8">Request saved</h2>
-        <p class="lead mt-8">Your request is saved on this device. Send the prepared WhatsApp message to notify the shop. Keep this order ID for reference. Order notifications go to the TAJ COMMUNICATION admin.</p>
+        <p class="lead mt-8">${cloudSaved?"Your request is saved to your TAJ customer account. The shop can review it in the shared admin panel. Open WhatsApp and press Send if you also want to message the shop directly.":"Your request is saved on this device only. It is not yet visible in the shared shop admin panel. Keep this order ID and retry syncing from My Account."} Keep this order ID for reference.</p>
       </div>
       <span class="badge ${esc(o.status)}" style="font-size:13px;padding:7px 14px">${esc(stage ? stage.label : o.status)}</span>
     </div>
@@ -1170,7 +1192,7 @@ Views.receipt = function (id) {
       </div>
     </div>
 
-    <div class="banner mt-16">${icon("info")}<span>Demo version: orders are stored only in this browser on this device. They are not yet saved to a shared online database or visible to the shop automatically. WhatsApp opens with a message for you to review and send.</span></div>
+    <div class="banner mt-16">${icon("info")}<span>${cloudSaved?"Shared online record: "+esc(o.cloudReference||o.cloudOrderId)+". The shop can see this request. WhatsApp opens with a message for you to review and send; it is not sent automatically.":"Device-only request: the shared shop has not received this record yet. Sign in to the same account and use My Account → Sync this request with TAJ. WhatsApp is not opened until the shared save succeeds."}</span></div>
 
     <div class="card mt-24">
       <h3 class="h3">What happens next</h3>
