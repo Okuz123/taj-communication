@@ -160,11 +160,11 @@ window.App = (function () {
       <div class="header-actions">
         ${TajAccounts.current() ? `<a class="btn btn-sm taj-account-link" href="#/account">My Account</a><a class="btn btn-sm btn-ghost taj-account-link" href="#/orders">Orders</a>` : `<a class="btn btn-sm btn-ghost taj-account-link" href="#/login">Login</a><a class="btn btn-sm taj-account-link" href="#/register">Register</a>`}<a class="btn btn-sm taj-alert-link" id="taj-alert-link" href="#/account" aria-label="View shop alerts"><span aria-hidden="true">🔔</span><span>Alerts</span><span class="taj-alert-count" id="taj-alert-count" hidden></span></a>
         <label class="language-wrap" aria-label="Choose website language"><span class="language-label">Language</span><select id="language-select" aria-label="Select language"><option value="en">EN</option><option value="hi">हिन्दी</option></select></label>
-        <div class="header-contact"><a href="tel:+917780812646">${icon("phoneCall")} <span>+91 77808 12646</span></a><a href="tel:+919797816686">${icon("user")} <span>+91 97978 16686</span></a></div>
+        <div class="header-contact"><a href="tel:+917780812646">${icon("phoneCall")} <span>Shop support</span></a></div>
         <button class="menu-btn" id="menu-btn" aria-label="Open menu">${icon("menu")}</button>
       </div>
     </div>
-    <div class="header-contact-strip"><a href="tel:+917780812646">${icon("phoneCall")} Admin · +91 77808 12646</a><a href="tel:+919797816686">${icon("user")} Owner · +91 97978 16686</a></div>${window.TAJ_CLOUD_V27?.broadcastBar?.()||""}`;
+    $1${window.TAJ_CLOUD_V27?.broadcastBar?.()||""}`;
   }
 
   function footer() {
@@ -205,8 +205,7 @@ window.App = (function () {
           <h4>Contact</h4>
           <ul>
             ${full.map((l) => `<li>${window.esc(l)}</li>`).join("")}
-            <li>Admin: <a href="tel:+917780812646">+91 77808 12646</a></li>
-            <li>Shop owner: <a href="tel:+919797816686">+91 97978 16686</a></li>
+            <li><a href="tel:+917780812646">Call shop support</a></li>
           </ul>
         </div>
 
@@ -217,13 +216,13 @@ window.App = (function () {
           </ul>
           <div class="row" style="gap:8px;margin-top:12px">
             <a class="btn btn-sm btn-wa" target="_blank" rel="noopener" href="${Shop.whatsappLink("Hello " + s.name)}">${icon("whatsapp")} WhatsApp</a>
-            <a class="btn btn-sm btn-ghost" href="#/admin">${icon("lock")} Owner</a>
+
           </div>
         </div>
       </div>
       <div class="footer-note">
         <span>© ${new Date().getFullYear()} ${window.esc(s.name)}. GSTIN ${window.esc(s.gstin)} · Licence ${window.esc(s.licence)}</span>
-        <span><a href="#/privacy" style="color:#8d98a4">Privacy &amp; data use</a> · Made for the shop counter · <a href="#/admin" style="color:#8d98a4">Shop control panel</a></span>
+        <span><a href="#/privacy" style="color:#8d98a4">Privacy &amp; data use</a> · Made for the shop counter</span>
       </div>
     </div>`;
   }
@@ -295,7 +294,6 @@ window.App = (function () {
       ${TajAccounts.current()
         ? `<a href="#/account" class="${name === "account" ? "active" : ""}">My account</a><a href="#/orders" class="${name === "orders" ? "active" : ""}">Order history</a><button type="button" class="btn btn-ghost btn-block" id="taj-drawer-logout">Logout</button>`
         : `<a href="#/login" class="${name === "login" ? "active" : ""}">Customer login</a><a href="#/register" class="${name === "register" ? "active" : ""}">Create account</a>`}
-      <a href="#/admin" class="${name === "admin" ? "active" : ""}">Admin panel</a>
       <div class="drawer-foot">
         <a class="btn btn-block" href="tel:+917780812646">${icon("phoneCall")} ${window.esc(s.phones[0] || "Call shop")}</a>
         <a class="btn btn-wa btn-block" target="_blank" rel="noopener" href="${Shop.whatsappLink("Hello " + s.name)}">${icon("whatsapp")} WhatsApp us</a>
