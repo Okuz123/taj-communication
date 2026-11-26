@@ -1669,3 +1669,15 @@ body{background:#f5f7fb;color:#172033}
 #track-results .card{border-radius:21px}
 #track-results .eyebrow{color:#bd3852}
 @media(max-width:700px){.premium-heading{border-radius:20px;padding:23px 17px}.form-layout{grid-template-columns:1fr}.form-layout fieldset{padding-top:14px}.receipt{border-radius:18px}.rc-head{display:grid;gap:18px}.rc-id{width:100%}.rc-actions{display:grid;grid-template-columns:1fr}.rc-actions>*{width:100%;justify-content:center}.taj-auth-page{padding-top:22px}.taj-auth-card{border-radius:19px!important}}
+
+/* V37 — consistent visible customer actions and product-order CTAs. */
+#view .btn{min-width:0;opacity:1;visibility:visible;text-decoration:none}
+#view .btn:not(.btn-ghost):not(.btn-wa):not(.btn-dark){color:#fff;background:linear-gradient(135deg,#c8102e,#8f1029);border-color:#a90e2b}
+#view .btn.btn-ghost{color:#263449;background:#fff;border:1px solid #d8dee8}
+#view .btn:focus-visible,#view a:focus-visible{outline:3px solid rgba(200,16,46,.35);outline-offset:3px}
+.phone-detail-actions{display:flex;align-items:stretch}
+.phone-detail-actions .btn{flex:1 1 180px;white-space:normal;text-align:center}
+@media(max-width:600px){
+ .phone-detail-actions{display:grid;grid-template-columns:1fr}
+ .phone-detail-actions .btn{width:100%;min-height:48px}
+}
