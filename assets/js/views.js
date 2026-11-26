@@ -952,7 +952,7 @@ Views.apply = function (id) {
           items: [{ label: c.phone.model + " (phone finance enquiry)", sub: c.phone.variant + " · requested tenure: " + c.months + " months", qty: 1, price: c.phone.price }],
           amount: c.phone.price,
           emi: null,
-          meta: { phoneId: c.phone.id, financeProvider: c.provider || "Shop to recommend", financeTenure: c.months, enquiryChannel: "WhatsApp", financeTerms: "Down payment and monthly EMI to be quoted by admin", marketingOptIn: !!v.marketingOptIn }
+          meta: { phoneId: c.phone.id, financeProvider: c.provider || "Shop to recommend", financeTenure: c.months, enquiryChannel: "WhatsApp", financeTerms: "Down payment and monthly EMI to be quoted by the shop team", marketingOptIn: !!v.marketingOptIn }
         };
         Store.add(order);
         toast("Application reference " + order.id + " created. Please review and confirm the WhatsApp message.");
