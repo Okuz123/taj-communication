@@ -38,14 +38,14 @@ window.Store.add=function(order){
        source:"website"
      }
    };
-   const cloud=await window.TAJ_ORDERS.create(payload);
-   const row=window.Store.get(originalId);
-   if(row){
-     row.localReference=originalId;row.id=cloud.public_reference||originalId;
-     row.cloudOrderId=cloud.id;row.trackingNumber=cloud.tracking_code||row.trackingNumber;
-     row.cloudCreatedAt=cloud.created_at;window.Store.mem=window.Store.read();window.Store.write();
-     saved.id=row.id;saved.cloudOrderId=row.cloudOrderId;saved.trackingNumber=row.trackingNumber;
-   }
+   // Recover an already-created cloud record before retrying; this prevents duplicates
+   // if the network failed after the database insert but before local storage was updated.
+   const existing=(await window.TAJ_ORDERS.mine()).find(x=>x.order_details?.local_reference===originalId);
+   const cloud=existing||await window.TAJ_ORDERS.create(payload);
+   const patch={localReference:originalId,cloudOrderId:cloud.id,cloudReference:cloud.public_reference||"",trackingNumber:cloud.tracking_code||saved.trackingNumber,cloudCreatedAt:cloud.created_at||new Date().toISOString()};
+   const updated=window.Store.update(originalId,patch);
+   if(!updated)throw new Error("The online request was saved, but this device could not update its local receipt. Open My Account and sync the saved request again.");
+   Object.assign(saved,patch);
    window.dispatchEvent(new CustomEvent("taj:order-created",{detail:cloud}));
    return cloud;
  })().catch(error=>{console.error("TAJ cloud order save failed:",error);throw error;});
