@@ -1180,6 +1180,9 @@ Views.receipt = function (id) {
             ${o.meta && o.meta.number ? `<div><span>Number</span><span>${esc(o.meta.number)}</span></div>` : ""}
             ${o.meta && o.meta.vehicle ? `<div><span>Vehicle</span><span>${esc(o.meta.vehicle)}</span></div>` : ""}
             ${o.meta && o.meta.payment ? `<div><span>Payment</span><span>${esc(o.meta.payment)}</span></div>` : ""}
+            ${o.meta && o.meta.financeOption ? `<div><span>Finance preference</span><span>${esc(o.meta.financeOption)}</span></div>` : ""}
+            ${o.meta && o.meta.financeProvider ? `<div><span>Preferred provider</span><span>${esc(o.meta.financeProvider)}</span></div>` : ""}
+            ${o.meta && o.meta.financeTenure ? `<div><span>Preferred tenure</span><span>${esc(o.meta.financeTenure)} months</span></div>` : ""}
             ${o.emi ? `<div><span>Down payment</span><span>${window.money(o.emi.down)}</span></div>` : ""}
             ${o.emi ? `<div><span>Monthly EMI</span><span>${window.money(o.emi.monthly)} × ${o.emi.months}</span></div>` : ""}
           </div>
@@ -1197,7 +1200,7 @@ Views.receipt = function (id) {
 
       <div class="rc-foot">
         <strong>Next step:</strong> ${esc(stage ? stage.note : "Our team will call you shortly.")}<br>
-        Keep your order ID and tracking reference for future enquiries. For WhatsApp enquiries: +91 77808 12646. Shop owner contact: +91 97978 16686.<br>
+        Keep your order ID and tracking reference for future enquiries. For customer enquiries, contact the TAJ COMMUNICATION shop desk at +91 77808 12646.<br>
         ${esc(s.policies[o.type] || "")}
       </div>
 
