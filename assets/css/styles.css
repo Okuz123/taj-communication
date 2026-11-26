@@ -1558,3 +1558,11 @@ body.no-scroll{overflow:hidden!important}
 /* V36 — keep the secure admin login screen free of customer navigation overlays. */
 body:has(#taj-admin-login) #header,body:has(#taj-admin-login) #footer,body:has(#taj-admin-login) #drawer,body:has(#taj-admin-login) .mobile-service-nav,body:has(#taj-admin-login) #taj-customer-tools{display:none!important}
 body:has(#taj-admin-login) #view{min-height:100vh;padding-bottom:24px}
+
+/* V37 — published accessory catalogue cards. */
+.taj-accessory-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.taj-accessory-card{overflow:hidden;display:flex;flex-direction:column;border:1px solid #f0dfe3;border-radius:18px;background:#fff;box-shadow:0 8px 25px rgba(63,20,32,.055)}
+.taj-accessory-card>img,.taj-accessory-placeholder{width:100%;height:170px;object-fit:contain;background:#fff8f9;padding:18px;box-sizing:border-box}
+.taj-accessory-placeholder{display:grid;place-items:center;color:#c8102e;font-size:30px;font-weight:900;letter-spacing:.12em}
+.taj-accessory-copy{display:grid;gap:7px;padding:16px}.taj-accessory-copy h2{margin:0;font-size:18px;color:#2c2d37}.taj-accessory-copy>strong{color:#94102a;font-size:16px}
+@media(max-width:560px){.taj-accessory-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.taj-accessory-card>img,.taj-accessory-placeholder{height:125px;padding:10px}.taj-accessory-copy{padding:11px}.taj-accessory-copy h2{font-size:14px}.taj-accessory-copy .btn{font-size:11px;padding-inline:8px}}
