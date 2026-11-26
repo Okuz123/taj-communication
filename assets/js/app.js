@@ -5,7 +5,7 @@
 window.Views = window.Views || {};
 
 window.TajDesign = {
-  get(){try{return Object.assign({primary:"#c8102e",dark:"#8f0d24",border:"#e7a6b1",surface:"#ffffff",radius:"16",logoUrl:""},JSON.parse(localStorage.getItem("taj.design.v1")||"{}"));}catch(e){return {primary:"#c8102e",dark:"#8f0d24",border:"#e7a6b1",surface:"#ffffff",radius:"16",logoUrl:""};}},
+  get(){const defaults={primary:"#c8102e",dark:"#8f0d24",border:"#e7a6b1",surface:"#ffffff",radius:"16",logoUrl:""};let local={};try{local=JSON.parse(localStorage.getItem("taj.design.v1")||"{}");}catch(e){}const shared=window.TAJ_CLOUD_V27?.getPublicSettings?.().design||{};return Object.assign({},defaults,local,shared);},
   apply(){const d=this.get(),root=document.documentElement,valid=(v,f)=>/^#[0-9a-f]{6}$/i.test(v||"")?v:f;const primary=valid(d.primary,"#c8102e"),dark=valid(d.dark,"#8f0d24"),border=valid(d.border,"#e7a6b1"),surface=valid(d.surface,"#ffffff");root.style.setProperty("--primary",primary);root.style.setProperty("--primary-ink",dark);root.style.setProperty("--line",border);root.style.setProperty("--line-soft",border+"55");root.style.setProperty("--surface",surface);root.style.setProperty("--r-lg",Math.max(10,Math.min(24,Number(d.radius)||16))+"px");root.style.setProperty("--r",Math.max(8,Math.min(22,Number(d.radius)||16))+"px");}
 };
 
