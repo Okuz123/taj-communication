@@ -87,8 +87,8 @@ function phoneCard(p) {
       <div><div class="phone-brand">${esc(p.brand)}</div><h3 class="phone-name">${esc(p.model)}</h3></div>
       ${availability}
       <div class="phone-actions">
-        <a class="btn btn-sm btn-ghost" href="#/phones/${p.id}">View phone</a>
-        <a class="btn btn-sm btn-wa" href="#/phones/${p.id}">Request on WhatsApp</a>
+        <a class="btn btn-sm btn-ghost" href="#/phones/${p.id}">Details</a>
+        <a class="btn btn-sm" href="#/checkout/${encodeURIComponent(p.id)}">Order now</a>
       </div>
     </div>
   </article>`;
