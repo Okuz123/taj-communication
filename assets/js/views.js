@@ -692,7 +692,7 @@ Views.phoneDetail = function (id) {
         Store.add(order);
         await Shop.openOrderWhatsApp(order,()=>{location.hash="#/order/"+order.id});
       }catch(error){console.error("TAJ phone enquiry:",error);toast(error?.message||"Could not prepare the phone enquiry. Please try again.","err");}
-      finally{button.disabled=false;button.textContent="Request this phone on WhatsApp";}
+      finally{button.disabled=false;button.textContent="Ask on WhatsApp";}
     });
   }};
 };
