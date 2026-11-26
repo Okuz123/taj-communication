@@ -70,3 +70,59 @@ body:has(.taj-admin-v18) #view{max-width:none!important;padding:0!important}
 .brand-logo:hover,.quick-links>a:hover,.svc:hover,.phone-card:hover{transform:translateY(-3px);box-shadow:0 14px 32px #18264b14}
 .section-head h2,.brand-heading h2{letter-spacing:-.8px}
 @media(max-width:720px){.shop-hero{padding-top:28px!important}.shop-hero h1{font-size:clamp(38px,11vw,56px)!important}.taj-promo-strip{margin-top:14px!important}}
+
+
+/* V40 — responsive admin navigation: drawer on phones, collapsible rail on desktop */
+.taj-admin-v18{position:relative!important;padding:24px 28px 48px 300px!important;overflow-x:clip!important}
+.taj-admin-v18 .admin-bar{min-height:78px!important;gap:16px!important}
+.th-admin-title-wrap{display:flex;align-items:center;gap:13px;min-width:0}
+.th-admin-title-wrap>div{min-width:0}
+.th-admin-title-wrap h3{font-size:20px!important;letter-spacing:-.35px}
+.th-menu-toggle{display:inline-grid;place-items:center;width:42px;height:42px;border:1px solid #dbe2ee;border-radius:12px;background:#f7f9ff;color:#2e40e8;font-size:21px;cursor:pointer;flex:0 0 auto}
+.th-admin-backdrop{display:none}
+.taj-admin-v18 .taj-admin-tabs{transition:transform .24s ease,width .24s ease}
+@media(min-width:761px){
+ .taj-admin-v18 .admin-bar{margin-top:-24px!important}
+ .th-menu-toggle{display:inline-grid}
+ .taj-admin-v18.th-sidebar-collapsed{padding-left:28px!important}
+ .taj-admin-v18.th-sidebar-collapsed .taj-admin-tabs{transform:translateX(-105%)}
+ .taj-admin-v18.th-sidebar-collapsed .admin-bar{margin-left:-28px!important;padding-left:28px!important}
+}
+@media(max-width:760px){
+ body:has(.taj-admin-v18){overflow-x:hidden!important}
+ .taj-admin-v18{width:100%!important;max-width:none!important;margin:0!important;padding:14px 12px 32px!important;min-height:100dvh!important;box-sizing:border-box!important}
+ .taj-admin-v18 .admin-bar{position:relative!important;top:auto!important;z-index:45!important;display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:space-between!important;margin:-14px -12px 16px!important;padding:13px 12px!important;border-radius:0 0 16px 16px!important;min-height:68px!important;gap:10px!important}
+ .th-admin-title-wrap{gap:9px}
+ .th-admin-title-wrap h3{font-size:16px!important;margin:0 0 2px!important}
+ .taj-admin-v18 .taj-admin-subtitle{font-size:11px!important;line-height:1.3}
+ .th-menu-toggle{width:40px;height:40px}
+ .taj-admin-v18 .taj-admin-head-actions{display:flex!important;gap:6px!important;margin-left:auto!important;flex-wrap:nowrap!important}
+ .taj-admin-v18 .taj-admin-head-actions .btn{font-size:11px!important;padding:8px 9px!important;min-height:36px!important;white-space:nowrap!important}
+ .taj-admin-v18 .taj-admin-tabs{position:fixed!important;left:0!important;top:0!important;bottom:0!important;width:min(84vw,310px)!important;height:100dvh!important;max-height:none!important;overflow-y:auto!important;overscroll-behavior:contain!important;z-index:1002!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:5px!important;margin:0!important;padding:20px 13px calc(24px + env(safe-area-inset-bottom))!important;border-radius:0 18px 18px 0!important;box-shadow:16px 0 48px #101a4580!important;transform:translateX(-110%)!important;transition:transform .24s ease!important}
+ .taj-admin-v18 .taj-admin-tabs:before{padding:10px 10px 18px!important}
+ .taj-admin-v18.th-sidebar-open .taj-admin-tabs{transform:translateX(0)!important}
+ .taj-admin-v18 .taj-admin-tabs button{width:100%!important;min-height:44px!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;padding:10px 12px!important;font-size:13px!important}
+ .th-admin-backdrop{position:fixed;inset:0;z-index:1001;border:0;background:#0c153b80;opacity:0;visibility:hidden;display:block!important;transition:opacity .2s ease,visibility .2s ease}
+ .taj-admin-v18.th-sidebar-open .th-admin-backdrop{opacity:1;visibility:visible}
+ .th-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+ .th-kpis article{min-width:0;padding:15px!important;min-height:112px!important}
+ .th-kpis article strong{font-size:23px!important;overflow-wrap:anywhere}
+ .th-chart-grid,.th-lower-grid{grid-template-columns:minmax(0,1fr)!important;gap:13px!important}
+ .th-card{min-width:0;padding:15px!important;border-radius:16px!important}
+ .th-revenue svg{height:155px!important}
+ .th-bars{height:190px!important}
+ .th-table-wrap{max-width:100%;-webkit-overflow-scrolling:touch}
+ .th-table{min-width:620px!important}
+ .th-welcome{align-items:flex-start!important;gap:12px!important}
+ .th-welcome h2{font-size:24px!important}
+ .th-welcome-actions{width:100%}
+ .th-welcome-actions .v27-btn{width:100%}
+ .th-footnote{line-height:1.5}
+}
+@media(max-width:390px){
+ .taj-admin-v18 .taj-admin-head-actions .btn:first-child{display:none!important}
+ .th-kpis{grid-template-columns:1fr 1fr!important}
+ .th-kpis article{padding:12px!important}
+ .th-kpis article span{font-size:11px}
+ .th-kpis article strong{font-size:21px}
+}
