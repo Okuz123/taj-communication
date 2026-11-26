@@ -267,7 +267,8 @@ window.App = (function () {
       toggle.setAttribute("aria-expanded", String(!panel.hidden));
     });
     host.querySelector(".taj-contact-close").addEventListener("click", close);
-    document.addEventListener("keydown", event => { if (event.key === "Escape") close(); }, { once: true });
+    const onKey = event => { if (event.key === "Escape") { close(); document.removeEventListener("keydown", onKey); } };
+    document.addEventListener("keydown", onKey);
   }
 
   function drawer() {
