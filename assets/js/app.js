@@ -262,7 +262,7 @@ window.App = (function () {
     mobile.className = "mobile-service-nav";
     const activeName = parse().name;
     mobile.innerHTML = [
-      ["home","Home","home"],["recharge","Recharge","recharge"],["sim","SIM","sim"],["phones","Phones","smartphone"],["accessories","Accessories","package"],["contact","Contact","mapPin"]
+      ["home","Home","home"],["recharge","Recharge","recharge"],["sim","SIM","sim"],["phones","Phones","smartphone"],["accessories","Acc.","package"],["contact","Contact","mapPin"]
     ].map(([path,label,ico]) => `<a class="${activeName===path?'active':''}" href="#/${path}">${icon(ico)}<span>${label}</span></a>`).join("");
     document.body.querySelector(".mobile-service-nav")?.remove();
     document.body.appendChild(mobile);
