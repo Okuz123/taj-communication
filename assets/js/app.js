@@ -101,7 +101,7 @@ window.TajNotifications={
   publish(title,message){const t=String(title||'').trim().slice(0,90),m=String(message||'').trim().slice(0,1200);if(!t||!m)return false;const rows=this.all();rows.unshift({id:'NTF-'+Date.now().toString(36).toUpperCase(),title:t,message:m,createdAt:Date.now(),audience:'all'});localStorage.setItem(this.KEY,JSON.stringify(rows.slice(0,500)));return true;}
 };
 
-window.TajBroadcast={bar(){let b={};try{b=JSON.parse(localStorage.getItem('taj.broadcast.v1')||'{}')}catch(e){}if(!b.enabled||!b.message)return '';return `<div class="taj-live-broadcast" role="status"><span>${window.esc(b.icon||'📢')}</span><div class="taj-broadcast-track"><span>${window.esc(b.message)}　 •　 ${window.esc(b.message)}　 •　</span></div><a href="#/contact" aria-label="Contact shop">Contact</a></div>`;}};
+window.TajBroadcast={bar(){let b={};try{b=JSON.parse(localStorage.getItem('taj.broadcast.v1')||'{}')}catch(e){}if(!b.enabled||!b.message)return '';return `<div class="taj-live-broadcast" role="status"><span>${window.esc(b.icon||'📢')}</span><div class="taj-broadcast-track"><span>${window.esc(b.message)}</span></div><a href="#/contact" aria-label="Contact shop">Contact</a></div>`;}};
 
 window.App = (function () {
   const ROUTES = {
@@ -157,6 +157,7 @@ window.App = (function () {
       </nav>
       <div class="header-actions">
         ${TajAccounts.current() ? `<a class="btn btn-sm taj-account-link" href="#/account">My Account</a>` : `<a class="btn btn-sm btn-ghost taj-account-link" href="#/login">Login</a><a class="btn btn-sm taj-account-link" href="#/register">Register</a>`}
+        <button type="button" class="taj-alert-toggle" id="taj-alert-toggle" aria-label="Open notifications" aria-expanded="false" aria-controls="taj-alert-panel"><span aria-hidden="true">♧</span><span class="taj-alert-label">Alerts</span><span class="taj-alert-count" id="taj-alert-count" hidden>0</span></button>
         <label class="language-wrap" aria-label="Choose website language"><span class="language-label">Language</span><select id="language-select" aria-label="Select language"><option value="en">EN</option><option value="hi">हिन्दी</option></select></label>
         <div class="header-contact"><a href="tel:+917780812646">${icon("phoneCall")} <span>+91 77808 12646</span></a><a href="tel:+919797816686">${icon("user")} <span>+91 97978 16686</span></a></div>
         <button class="menu-btn" id="menu-btn" aria-label="Open menu">${icon("menu")}</button>
@@ -253,12 +254,6 @@ window.App = (function () {
 
   function chrome() {
     $("#header").innerHTML = header();
-    const sharedBroadcast = window.TajBroadcast?.bar?.();
-    if (sharedBroadcast) {
-      const broadcastHost = document.createElement("div");
-      broadcastHost.innerHTML = sharedBroadcast;
-      if (broadcastHost.firstElementChild) $("#header").appendChild(broadcastHost.firstElementChild);
-    }
     $("#footer").innerHTML = footer();
     $("#drawer").innerHTML = drawer();
     const mobile = document.createElement("nav");
@@ -270,6 +265,47 @@ window.App = (function () {
     document.body.querySelector(".mobile-service-nav")?.remove();
     document.body.appendChild(mobile);
     bindChrome();
+    mountCustomerUtilities();
+  }
+
+  function mountCustomerUtilities() {
+    document.getElementById("taj-customer-tools")?.remove();
+    const host=document.createElement("div");
+    host.id="taj-customer-tools";
+    const wa=Shop.adminWhatsAppLink("Hello TAJ COMMUNICATION, I need help with a service or order.");
+    host.innerHTML=`<section class="taj-alert-panel" id="taj-alert-panel" role="dialog" aria-label="Customer alerts" aria-live="polite" hidden><div class="taj-alert-panel-head"><div><strong>Notifications</strong><p class="small">Shop announcements and account updates</p></div><button type="button" class="taj-alert-close" id="taj-alert-close" aria-label="Close notifications">×</button></div><div id="taj-alert-items" class="taj-alert-items"><p class="small">Loading updates…</p></div><div class="taj-alert-panel-foot"><a href="#/account">View account updates</a></div></section><a class="taj-contact-fab" href="${window.esc(wa)}" target="_blank" rel="noopener noreferrer" aria-label="Contact TAJ COMMUNICATION on WhatsApp"><span class="taj-contact-fab-icon" aria-hidden="true">✆</span><span>Contact shop</span></a>`;
+    document.body.appendChild(host);
+    const toggle=document.getElementById("taj-alert-toggle"),panel=host.querySelector("#taj-alert-panel"),items=host.querySelector("#taj-alert-items"),count=toggle?.querySelector("#taj-alert-count");
+    const escape=window.esc;
+    const stamp=value=>value?new Date(value).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"}):"";
+    async function refreshAlerts(){
+      const rows=[];let broadcast=null;
+      try{
+        if(window.TAJ_DB){
+          const setting=await window.TAJ_DB.from("site_settings").select("setting_value").eq("setting_key","broadcast").maybeSingle();
+          if(!setting.error)broadcast=setting.data?.setting_value||null;
+        }
+      }catch(error){console.warn("TAJ broadcast refresh:",error.message)}
+      if(!broadcast){try{broadcast=JSON.parse(localStorage.getItem("taj.broadcast.v1")||"null")}catch(e){}}
+      if(broadcast?.enabled&&String(broadcast.message||"").trim())rows.push({id:"broadcast",title:"Shop announcement",message:broadcast.message,created_at:broadcast.updated_at||null,kind:"broadcast",read:true});
+      try{
+        const session=window.TAJ_AUTH?await window.TAJ_AUTH.session():null;
+        if(session?.user&&window.TAJ_DB){
+          const result=await window.TAJ_DB.from("customer_notifications").select("id,title,message,notification_type,created_at,read_at").eq("customer_user_id",session.user.id).order("created_at",{ascending:false}).limit(40);
+          if(result.error)throw result.error;
+          (result.data||[]).forEach(n=>rows.push({...n,kind:"notice",read:!!n.read_at}));
+        }
+      }catch(error){rows.push({id:"load-error",title:"Updates temporarily unavailable",message:error.message||"Please try again later.",kind:"error",read:true});}
+      const unread=rows.filter(x=>!x.read).length;
+      if(count){count.textContent=unread>99?"99+":String(unread);count.hidden=unread===0;}
+      if(toggle)toggle.setAttribute("aria-label",unread?"Notifications, "+unread+" unread":"Open notifications");
+      items.innerHTML=rows.length?rows.map(n=>`<article class="taj-alert-item ${n.read?"is-read":"is-unread"}"><div class="row-between"><strong>${escape(n.title||"Shop update")}</strong><span class="small">${n.read?"Read":"New"}</span></div><p>${escape(n.message||"")}</p><div class="small taj-alert-date">${stamp(n.created_at)}</div>${n.kind==="notice"&&!n.read?`<button type="button" class="taj-alert-mark-read" data-alert-read="${escape(n.id)}">Mark as read</button>`:""}</article>`).join(""):'<p class="small taj-alert-empty">No notifications yet. Shop updates will appear here.</p>';
+    }
+    toggle?.addEventListener("click",async()=>{const open=panel.hidden;panel.hidden=!open;toggle.setAttribute("aria-expanded",String(open));if(open)await refreshAlerts();});
+    host.querySelector("#taj-alert-close")?.addEventListener("click",()=>{panel.hidden=true;toggle?.setAttribute("aria-expanded","false");toggle?.focus();});
+    items.addEventListener("click",async event=>{const button=event.target.closest("[data-alert-read]");if(!button)return;button.disabled=true;try{const result=await window.TAJ_DB.from("customer_notifications").update({read_at:new Date().toISOString()}).eq("id",button.dataset.alertRead);if(result.error)throw result.error;await refreshAlerts();}catch(error){button.disabled=false;toast(error.message||"Could not mark notification as read.","err");}});
+    document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!panel.hidden){panel.hidden=true;toggle?.setAttribute("aria-expanded","false");}});
+    refreshAlerts();
   }
 
   function bindChrome() {
@@ -420,6 +456,12 @@ window.App = (function () {
     } catch (error) {
       console.warn("Shared site settings unavailable:", error);
     }
+    try {
+      if(window.TAJ_DB){
+        const shared=await window.TAJ_DB.from("site_settings").select("setting_value").eq("setting_key","broadcast").maybeSingle();
+        if(!shared.error&&shared.data?.setting_value)localStorage.setItem("taj.broadcast.v1",JSON.stringify(shared.data.setting_value));
+      }
+    } catch(error) { console.warn("Shared broadcast unavailable:",error.message); }
     render();
     // Shared popup settings are displayed by the V27 cloud settings module.
     window.addEventListener("hashchange", render);
