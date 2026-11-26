@@ -1,0 +1,72 @@
+/* V39 — TradeHub-inspired TAJ storefront and admin dashboard */
+:root{--th-blue:#303ff0;--th-blue-dark:#2735d8;--th-cyan:#21d9ed;--th-ink:#111827;--th-muted:#718096;--th-line:#d7dfeb;--th-bg:#eef2f7}
+body:has(.taj-admin-v18){background:var(--th-bg)!important}
+body:has(.taj-admin-v18) #header,body:has(.taj-admin-v18) #footer{display:none!important}
+body:has(.taj-admin-v18) #view{max-width:none!important;padding:0!important}
+.taj-admin-v18{width:100%!important;max-width:none!important;margin:0!important;padding:24px 28px 48px 300px!important;min-height:100vh;background:#f5f7fb;box-sizing:border-box}
+.taj-admin-v18 .admin-bar{position:sticky;top:0;z-index:20;background:#fff;border:1px solid #e1e7f0;border-radius:0 0 16px 16px;margin:-24px -28px 24px -300px;padding:18px 28px 18px 324px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 5px 22px #15264b0b}
+.taj-admin-v18 .admin-bar h3{font-size:21px;color:#111827;margin:0 0 4px}
+.taj-admin-v18 .taj-admin-subtitle{color:#718096}
+.taj-admin-v18 .taj-admin-stats{display:none!important}
+.taj-admin-v18 .taj-admin-tabs{position:fixed!important;z-index:30;left:0;top:0;bottom:0;width:276px!important;overflow-y:auto!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:7px!important;padding:24px 16px!important;margin:0!important;border:0!important;border-radius:0!important;background:linear-gradient(180deg,#3545f3,#2637d9)!important;box-shadow:5px 0 22px #16265a16}
+.taj-admin-v18 .taj-admin-tabs:before{content:"TAJ COMMUNICATION";display:block;color:#fff;font-weight:800;font-size:20px;letter-spacing:.2px;padding:9px 12px 22px}
+.taj-admin-v18 .taj-admin-tabs button{width:100%!important;min-height:44px!important;justify-content:flex-start!important;text-align:left!important;color:#fff!important;background:transparent!important;border:0!important;border-radius:11px!important;padding:10px 13px!important;font-size:14px!important;font-weight:600!important;white-space:normal!important}
+.taj-admin-v18 .taj-admin-tabs button:hover,.taj-admin-v18 .taj-admin-tabs button.active{background:#ffffff28!important;color:#fff!important}
+.taj-admin-v18 .taj-admin-tabs button.active:after{content:"";width:7px;height:7px;border-radius:50%;background:#22d9ee;margin-left:auto}
+.taj-admin-v18 .taj-admin-tab-icon{width:23px;display:inline-flex;justify-content:center;font-size:17px}
+.taj-admin-v18 .taj-admin-panel{margin:0!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+.taj-admin-v18 .taj-admin-alert-strip{margin:0 0 14px}
+.th-dashboard{display:flex;flex-direction:column;gap:20px;color:var(--th-ink)}
+.th-welcome{display:flex;justify-content:space-between;align-items:center;gap:20px}
+.th-eyebrow{font-size:11px;font-weight:800;letter-spacing:1.5px;color:#3545e9}
+.th-welcome h2{font-size:28px;line-height:1.1;margin:7px 0;color:#111827}
+.th-welcome p,.th-card-head p{margin:0;color:#758196;font-size:13px}
+.th-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.th-kpis article{position:relative;background:#fff;border:1px solid #dce3ee;border-radius:19px;padding:22px 22px;min-height:126px;box-shadow:0 4px 18px #1a2a4d08}
+.th-kpis article span{display:block;color:#5c687c;font-size:13px;font-weight:600}
+.th-kpis article strong{display:block;font-size:29px;letter-spacing:-1px;margin:10px 0 4px}
+.th-kpis article small{color:#8290a4;font-size:11px}
+.th-kpis article i{position:absolute;right:19px;top:18px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#e7f0ff;color:#3347ed;font-style:normal;font-weight:800}
+.th-chart-grid,.th-lower-grid{display:grid;grid-template-columns:1.45fr 1fr;gap:18px}
+.th-card{background:#fff;border:1px solid #d9e1ed;border-radius:19px;padding:20px;min-width:0;box-shadow:0 4px 18px #1a2a4d08}
+.th-revenue{background:linear-gradient(135deg,#3545f2,#2939d8);color:#fff;border-color:#303fe7}
+.th-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:18px}
+.th-card-head h3{font-size:16px;margin:0 0 5px;font-weight:700}
+.th-card-head p{font-size:12px}
+.th-revenue .th-card-head p{color:#d4dcff}
+.th-chip{font-size:11px;padding:7px 10px;border-radius:8px;background:#ffffff22;color:#fff}
+.th-chart-total{font-size:26px;font-weight:800;margin:-5px 0 4px}
+.th-revenue svg{width:100%;height:205px;display:block;overflow:visible}
+.th-chart-labels{display:flex;justify-content:space-between;color:#d4dcff;font-size:10px}
+.th-bars{height:240px;display:flex;align-items:flex-end;justify-content:space-around;gap:9px;padding:12px 2px 0;border-bottom:1px solid #e8edf5}
+.th-bar-col{height:100%;display:flex;flex:1;flex-direction:column;justify-content:flex-end;align-items:center;gap:7px;min-width:0}
+.th-bar-col i{width:min(28px,70%);display:block;background:linear-gradient(180deg,#4c5cff,#2638e8);border-radius:7px 7px 2px 2px}
+.th-bar-col small{font-size:10px;color:#78869a;white-space:nowrap}
+.th-bar-col b{font-size:10px;color:#4c5a70}
+.th-location-row{display:grid;grid-template-columns:minmax(90px,1fr) 1.5fr 35px;gap:10px;align-items:center;margin:17px 0;font-size:12px}
+.th-location-row i{height:8px;background:#edf1f8;border-radius:9px;overflow:hidden}
+.th-location-row i b{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#3545f2,#23d7ec)}
+.th-location-row strong{text-align:right}
+.th-table-wrap{width:100%;overflow-x:auto}
+.th-table{width:100%;border-collapse:collapse;min-width:650px;font-size:12px}
+.th-table th{text-align:left;background:#f0f3f8;color:#58667a;font-weight:700;padding:11px 10px;white-space:nowrap}
+.th-table td{padding:13px 10px;border-bottom:1px dashed #d8e0eb;vertical-align:middle}
+.th-table tbody tr:last-child td{border-bottom:0}
+.th-status{display:inline-block;padding:5px 9px;border-radius:6px;background:#e4fbf0;color:#07965d;font-size:10px;font-weight:800}
+.th-orders-card .th-card-head{align-items:center}
+.th-footnote{font-size:11px;color:#8190a4;padding:0 3px}
+@media(max-width:1100px){.taj-admin-v18{padding-left:250px!important}.taj-admin-v18 .taj-admin-tabs{width:226px!important}.taj-admin-v18 .admin-bar{margin-left:-250px;padding-left:274px}.th-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.th-chart-grid,.th-lower-grid{grid-template-columns:1fr}}
+@media(max-width:720px){.taj-admin-v18{padding:14px!important}.taj-admin-v18 .taj-admin-tabs{position:relative!important;top:auto;left:auto;bottom:auto;width:auto!important;max-height:none;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px!important;margin:0 -14px 16px!important;padding:12px!important;border-radius:0 0 15px 15px!important}.taj-admin-v18 .taj-admin-tabs:before{grid-column:1/-1;padding:5px 8px 10px}.taj-admin-v18 .taj-admin-tabs button{min-height:40px!important;padding:8px!important;font-size:12px!important}.taj-admin-v18 .admin-bar{position:relative;top:auto;margin:-14px -14px 15px;padding:15px;gap:10px;align-items:flex-start}.taj-admin-v18 .admin-bar h3{font-size:17px}.taj-admin-v18 .taj-admin-head-actions{flex-wrap:wrap;justify-content:flex-end}.th-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.th-kpis article{padding:15px;min-height:112px}.th-kpis article strong{font-size:23px}.th-card{padding:15px}.th-welcome{align-items:flex-start;flex-direction:column}.th-welcome h2{font-size:24px}.th-chart-grid,.th-lower-grid{grid-template-columns:1fr}.th-revenue svg{height:160px}.th-bars{height:190px}}
+@media(max-width:380px){.th-kpis{grid-template-columns:1fr}.taj-admin-v18 .taj-admin-tabs{grid-template-columns:1fr}}
+/* Public storefront refinement */
+.shop-hero{background:radial-gradient(circle at 82% 40%,#e6edff 0,transparent 30%),linear-gradient(120deg,#f6f8ff,#fff 60%,#f1f4ff)!important}
+.shop-hero h1{letter-spacing:-2px!important}
+.shop-hero h1 em{color:#3445ed!important}
+.shop-kicker{color:#3445ed!important}
+.shop-primary{background:#3344ee!important;box-shadow:0 12px 28px #3344ee30!important}
+.shop-primary:hover{background:#2637d8!important}
+.taj-promo-strip{border:1px solid #dfe5f0!important;box-shadow:0 8px 28px #15264b0a!important}
+.brand-logo,.quick-links>a,.svc,.phone-card,.offer,.acc{border-radius:18px!important}
+.brand-logo:hover,.quick-links>a:hover,.svc:hover,.phone-card:hover{transform:translateY(-3px);box-shadow:0 14px 32px #18264b14}
+.section-head h2,.brand-heading h2{letter-spacing:-.8px}
+@media(max-width:720px){.shop-hero{padding-top:28px!important}.shop-hero h1{font-size:clamp(38px,11vw,56px)!important}.taj-promo-strip{margin-top:14px!important}}
