@@ -5,9 +5,8 @@ window.SHOP = {
   subline: "Your local telecom and digital services destination in Mirbazar. Compare Airtel and Jio offers, request services and get shop assistance.",
   since: "Your local telecom partner",
   logoText: "TAJ",
-  phones: ["+91 77808 12646", "+91 97978 16686"],
+  phones: ["+91 77808 12646"],
   whatsapp: "917780812646",
-  ownerWhatsApp: "919797816686",
   supportWhatsApp: "917780812646",
   whatsapp2: "",
   email: "",
@@ -20,14 +19,12 @@ window.SHOP = {
   openStatusNote: "Contact the shop for current availability",
   gstin: "", licence: "", established: "", upiId: "",
   bank: { name: "", branch: "", accountName: "", accountNo: "", ifsc: "" },
-  owner: { name: "TAJ COMMUNICATION", role: "Shop owner", phone: "+91 97978 16686" },
   supportEmail: "",
   social: { facebook: "", instagram: "", youtube: "" },
   highlights: [
     { label: "Major mobile operators", note: "Airtel • Jio only" },
     { label: "Local shop assistance", note: "Mirbazar" },
     { label: "Order desk", note: "+91 77808 12646" },
-    { label: "Shop owner", note: "+91 97978 16686" }
   ],
   policies: {
     sim: "New SIM, replacement and porting requests are enquiries only. Final issuance and activation require verification through the operator's authorised KYC process. Never send Aadhaar, OTPs or identity documents in ordinary WhatsApp messages.",
@@ -42,8 +39,7 @@ window.SHOP = {
     emi: ["Finance provider requirements will be explained through its authorised process."]
   },
   departments: [
-    { name: "Admin / Order desk", phone: "+91 77808 12646", note: "Orders and website enquiries" },
-    { name: "Shop owner", phone: "+91 97978 16686", note: "Shop owner and customer assistance" }
+    { name: "Order desk", phone: "+91 77808 12646", note: "Orders and website enquiries" }
   ]
 };
 
