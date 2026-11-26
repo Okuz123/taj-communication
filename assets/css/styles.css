@@ -1538,3 +1538,5 @@ body.no-scroll{overflow:hidden!important}
 .taj-broadcast-track span{animation:none!important;transform:none!important;white-space:normal;overflow-wrap:anywhere}
 @media(max-width:700px){.taj-floating-contact{right:12px;bottom:88px}.taj-contact-fab{min-height:46px;padding:0 15px}.taj-contact-panel{width:min(310px,calc(100vw - 24px))}.taj-alert-link{padding:7px 9px!important;font-size:11px}.taj-account-wide{border-radius:18px}.taj-customer-updates{padding:13px}}
 body:has(.taj-admin-v18) .taj-floating-contact{display:none}
+
+@media(max-width:520px){.taj-alert-link span:nth-child(2){display:none}.taj-alert-link{min-width:38px;justify-content:center}.taj-alert-count{font-size:9px}}
