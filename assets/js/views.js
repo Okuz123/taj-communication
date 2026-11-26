@@ -1366,8 +1366,9 @@ Views.account = function () {
         const session=await window.TAJ_AUTH.session();
         if(!session){TajAccounts.setCurrent(null);toast("Please sign in again.","err");location.hash="#/login";return;}
         const cloud=await window.TAJ_ORDERS.mine();
+        const messageResults=await Promise.all(cloud.map(order=>window.TAJ_DB.from("order_messages").select("id,sender_role,message,created_at").eq("order_id",order.id).order("created_at",{ascending:true}).limit(100)));
         const cloudMessages={};
-        for(const order of cloud){const mr=await window.TAJ_DB.from("order_messages").select("id,sender_role,message,created_at").eq("order_id",order.id).order("created_at",{ascending:true}).limit(100);if(!mr.error)cloudMessages[order.id]=mr.data||[];}
+        cloud.forEach((order,index)=>{const mr=messageResults[index];if(!mr.error)cloudMessages[order.id]=mr.data||[];});
         const local=Store.all().filter(o=>o.accountId===user.id&&!o.cloudOrderId);
         count.textContent="Online orders ("+cloud.length+") · This-device requests ("+local.length+")";
         const cloudHtml=cloud.length?cloud.map(o=>'<details class="taj-customer-order taj-order-disclosure"><summary class="taj-order-summary"><span><strong>'+esc(o.item_summary||o.order_type||"Shop request")+'</strong><span class="small taj-order-ref">Reference: '+esc(o.public_reference||o.id)+'</span><span class="small mono taj-order-ref">Tracking: '+esc(o.tracking_code||"Not assigned yet")+'</span></span><span class="badge '+esc(o.status||"pending")+'">'+esc(o.status||"pending")+'</span></summary><div class="taj-order-detail-body"><div class="small">Placed: '+(o.created_at?fmtDate(o.created_at):"—")+' · Amount: '+(o.amount==null?"To be confirmed":money(o.amount))+'</div><div class="taj-order-detail-meta"><strong>Request details</strong><pre>'+esc(JSON.stringify(o.order_details||{},null,2).slice(0,4000))+'</pre></div><a class="btn btn-sm btn-ghost mt-8" href="#/track">Track an order</a></div></details>').join(""):'<div class="empty">No online orders are linked to this account yet.</div>';
