@@ -268,3 +268,19 @@ button[data-sync-local-order]:disabled{
     min-height:46px!important;
   }
 }
+
+
+/* V34 — accessible expandable customer order/request cards. */
+.taj-order-disclosure{display:block;overflow:hidden;margin:10px 0;padding:0!important;border:1px solid #eadce0!important;border-radius:14px!important;background:#fff!important;box-shadow:0 5px 18px rgba(62,20,32,.045)!important}
+.taj-order-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 15px;cursor:pointer;list-style:none;min-width:0}
+.taj-order-summary::-webkit-details-marker{display:none}
+.taj-order-summary>span:first-child{display:grid;gap:5px;min-width:0;overflow-wrap:anywhere}
+.taj-order-summary>span:first-child strong{color:#263246;font-size:14px}
+.taj-order-ref{display:block;overflow-wrap:anywhere}
+.taj-order-summary>.badge{flex:0 0 auto}
+.taj-order-disclosure[open]>.taj-order-summary{background:#fff7f8;border-bottom:1px solid #f0e2e5}
+.taj-order-detail-body{padding:13px 15px 16px;min-width:0}
+.taj-order-detail-meta{margin-top:12px;padding:11px;background:#f8f9fc;border:1px solid #edf0f5;border-radius:10px;min-width:0}
+.taj-order-detail-meta pre{margin:8px 0 0;max-height:220px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.55 ui-monospace,monospace;color:#475569}
+.taj-order-disclosure summary:focus-visible{outline:3px solid #c8102e;outline-offset:-3px}
+@media(max-width:600px){.taj-order-summary{align-items:flex-start;padding:12px}.taj-order-detail-body{padding:12px}.taj-order-summary>.badge{white-space:normal;text-align:center}}
