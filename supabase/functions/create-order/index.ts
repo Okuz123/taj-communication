@@ -26,6 +26,23 @@ const secretKey = secretKeys.default ||
 const allowedOrigins = (Deno.env.get("ALLOWED_ORIGINS") || "")
   .split(",").map((x) => x.trim()).filter(Boolean);
 
+// Permit only configured origins plus HTTPS Cloudflare Pages deployments for this
+// exact site. This lets immutable commit previews and branch previews call the
+// same authenticated order endpoint without opening CORS to arbitrary sites.
+function isAllowedOrigin(origin: string): boolean {
+  if (!origin) return false;
+  if (allowedOrigins.includes(origin)) return true;
+  try {
+    const parsed = new URL(origin);
+    return parsed.protocol === "https:" &&
+      (parsed.hostname === "taj-communication.pages.dev" ||
+       parsed.hostname.endsWith(".taj-communication.pages.dev")) &&
+      !parsed.username && !parsed.password;
+  } catch {
+    return false;
+  }
+}
+
 function reply(data: unknown, status: number, origin: string) {
   return new Response(JSON.stringify(data), {
     status,
@@ -44,7 +61,7 @@ Deno.serve(async (req) => {
   const origin = req.headers.get("Origin") || "";
   try {
 
-  if (!origin || !allowedOrigins.includes(origin)) {
+  if (!isAllowedOrigin(origin)) {
     return new Response("Origin not allowed.", {
       status: 403,
       headers: { "Vary": "Origin" },
@@ -68,7 +85,7 @@ Deno.serve(async (req) => {
     return reply({ error: "Method not allowed." }, 405, origin);
   }
 
-  if (!url || !publishableKey || !secretKey || !allowedOrigins.length) {
+  if (!url || !publishableKey || !secretKey) {
     return reply({ error: "Order service is not configured." }, 503, origin);
   }
 
@@ -223,7 +240,7 @@ Deno.serve(async (req) => {
   return reply({ order: data }, 201, origin);
   } catch (error) {
     console.error("TAJ create-order request failed:", error);
-    if (!origin || !allowedOrigins.includes(origin)) {
+    if (!isAllowedOrigin(origin)) {
       return new Response("Order service failed.", { status: 500, headers: { "Cache-Control": "no-store" } });
     }
     return reply({ error: "Order service is temporarily unavailable. Please try again shortly." }, 500, origin);
