@@ -1069,7 +1069,7 @@ Views.track = function () {
           const o = local.find(x => String(x.id).toUpperCase() === id || String(x.trackingNumber || "").toUpperCase() === id || String(x.localReference || "").toUpperCase() === id);
           found = o ? [o] : [];
         } else {
-          found = Store.byPhone(ph);
+          found = Store.byPhone(ph).filter(o => !o.cloudOrderId);
         }
         try {
           if (window.TAJ_AUTH && window.TAJ_ORDERS) {
@@ -1077,7 +1077,7 @@ Views.track = function () {
             if (session) {
               const online = await window.TAJ_ORDERS.mine();
               cloudFound = id
-                ? online.filter(o => [o.public_reference, o.tracking_code, o.id].some(v => String(v || "").toUpperCase() === id))
+                ? online.filter(o => [o.public_reference, o.tracking_code, o.id, o.order_details?.local_reference].some(v => String(v || "").toUpperCase() === id))
                 : online.filter(o => String(o.customer_phone || "").replace(/\D/g, "").slice(-10) === ph);
             }
           }
