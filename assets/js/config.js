@@ -27,7 +27,7 @@ window.SHOP = {
     { label: "Major mobile operators", note: "Airtel • Jio only" },
     { label: "Local shop assistance", note: "Mirbazar" },
     { label: "Order desk", note: "+91 77808 12646" },
-    { label: "Shop owner", note: "+91 97978 16686" }
+    
   ],
   policies: {
     sim: "New SIM, replacement and porting requests are enquiries only. Final issuance and activation require verification through the operator's authorised KYC process. Never send Aadhaar, OTPs or identity documents in ordinary WhatsApp messages.",
@@ -43,7 +43,7 @@ window.SHOP = {
   },
   departments: [
     { name: "Admin / Order desk", phone: "+91 77808 12646", note: "Orders and website enquiries" },
-    { name: "Shop owner", phone: "+91 97978 16686", note: "Shop owner and customer assistance" }
+    
   ]
 };
 
