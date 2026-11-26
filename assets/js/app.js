@@ -110,6 +110,7 @@ window.App = (function () {
     sim: () => Views.sim(),
     recharge: () => Views.recharge(),
     phones: () => Views.phones(),
+    accessories: () => Views.accessories(),
     contact: () => Views.contact(),
     track: () => Views.track(),
     login: () => Views.login(),
@@ -125,6 +126,7 @@ window.App = (function () {
     { path: "#/recharge", label: "Recharge", key: "recharge" },
     { path: "#/sim", label: "New SIM", key: "sim" },
     { path: "#/phones", label: "Phones", key: "phones" },
+    { path: "#/accessories", label: "Accessories", key: "accessories" },
     { path: "#/track", label: "Track order", key: "track" },
     { path: "#/guide", label: "How to use", key: "guide" },
     { path: "#/contact", label: "Contact", key: "contact" }
@@ -193,7 +195,7 @@ window.App = (function () {
           <ul>
             <li><a href="#/sim">New SIM card</a></li>
             <li><a href="#/recharge">Mobile recharge</a></li>
-            <li><a href="#/phones">Buy a phone</a></li>
+            <li><a href="#/phones">Buy a phone</a></li>\n            <li><a href="#/accessories">Mobile accessories</a></li>
             <li><a href="#/apply">Phone on EMI</a></li>
             <li><a href="#/track">Track my order</a></li>
           </ul>
@@ -260,7 +262,7 @@ window.App = (function () {
     mobile.className = "mobile-service-nav";
     const activeName = parse().name;
     mobile.innerHTML = [
-      ["home","Home","home"],["recharge","Recharge","recharge"],["sim","SIM","sim"],["phones","Phones","smartphone"],["contact","Contact","mapPin"]
+      ["home","Home","home"],["recharge","Recharge","recharge"],["sim","SIM","sim"],["phones","Phones","smartphone"],["accessories","Accessories","package"],["contact","Contact","mapPin"]
     ].map(([path,label,ico]) => `<a class="${activeName===path?'active':''}" href="#/${path}">${icon(ico)}<span>${label}</span></a>`).join("");
     document.body.querySelector(".mobile-service-nav")?.remove();
     document.body.appendChild(mobile);
@@ -467,7 +469,7 @@ window.App = (function () {
     } catch(error) { console.warn("Shared broadcast unavailable:",error.message); }
     render();
     // Display the shared admin-published popup only after the public page has rendered.
-    window.TAJ_CLOUD_V27?.showPublicPopup?.();
+    if(parse().name!=="admin")window.TAJ_CLOUD_V27?.showPublicPopup?.();
     window.addEventListener("hashchange", render);
   }
 
