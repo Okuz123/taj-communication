@@ -1669,3 +1669,17 @@ body{background:#f5f7fb;color:#172033}
 #track-results .card{border-radius:21px}
 #track-results .eyebrow{color:#bd3852}
 @media(max-width:700px){.premium-heading{border-radius:20px;padding:23px 17px}.form-layout{grid-template-columns:1fr}.form-layout fieldset{padding-top:14px}.receipt{border-radius:18px}.rc-head{display:grid;gap:18px}.rc-id{width:100%}.rc-actions{display:grid;grid-template-columns:1fr}.rc-actions>*{width:100%;justify-content:center}.taj-auth-page{padding-top:22px}.taj-auth-card{border-radius:19px!important}}
+
+/* V37 storefront polish and accessible running announcement */
+.header-contact-single{display:none;align-items:center;gap:7px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;color:var(--text-2);font-size:13px;font-weight:700;background:#fff}
+.header-contact-single svg{width:16px;height:16px;color:var(--primary)}
+@media(min-width:620px){.header-contact-single{display:inline-flex}}
+.taj-live-broadcast{min-height:42px;position:relative;z-index:2}
+.taj-broadcast-track{min-width:0}
+.taj-broadcast-track span{will-change:transform;animation:taj-broadcast-scroll 24s linear infinite!important}
+.taj-live-broadcast:hover .taj-broadcast-track span{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){.taj-broadcast-track span{animation:none!important;white-space:normal!important;transform:none!important}.taj-live-broadcast{align-items:flex-start;flex-wrap:wrap}}
+/* Keep all customer action labels readable when design colours are customised. */
+#view .btn{color:#fff;text-shadow:none;opacity:1}
+#view .btn.btn-ghost{color:var(--text)!important;background:#fff!important;border-color:#d7dee8!important}
+#view .btn:disabled{opacity:.58}
