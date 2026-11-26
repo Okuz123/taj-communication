@@ -289,6 +289,14 @@ window.Catalogue = {
       const override = st.items.find(x => x.id === p.id); return override ? Object.assign({}, p, override) : p;
     });
     st.items.filter(p => allowed.includes(p.brand) && !(window.PHONES || []).some(b => b.id === p.id)).forEach(p => merged.push(p));
+    // Published cloud phone products are merged into the public catalogue.
+    // The static catalogue remains as a fallback and is overridden by matching cloud IDs.
+    (window.TAJ_PUBLIC_PRODUCTS || []).filter(p => p.category === "phone" && allowed.includes(p.brand)).forEach(p => {
+      const specs=p.specifications&&typeof p.specifications==="object"?p.specifications:{};
+      const remote={...p,price:Number(p.price||0),mrp:Number(p.mrp||p.price||0),stock:Number(p.stock||0),imageUrl:p.image_url||"",screen:specs.screen||p.screen||"",camera:specs.camera||p.camera||"",battery:specs.battery||p.battery||"",processor:specs.processor||p.processor||"",ram:specs.ram||p.ram||"",storage:specs.storage||p.storage||"",frontCamera:specs.frontCamera||p.frontCamera||"",rearCamera:specs.rearCamera||p.rearCamera||"",charging:specs.charging||p.charging||"",network:specs.network||p.network||"",highlights:Array.isArray(p.highlights)?p.highlights:[]};
+      const index=merged.findIndex(x=>x.id===remote.id);
+      if(index>=0)merged[index]=Object.assign({},merged[index],remote);else merged.push(remote);
+    });
     return merged;
   },
   save(product) {
