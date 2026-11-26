@@ -246,6 +246,7 @@ window.App = (function () {
 
   function mountFloatingContact() {
     document.querySelector(".taj-floating-contact")?.remove();
+    if (window.__tajContactKeyHandler) { document.removeEventListener("keydown", window.__tajContactKeyHandler); window.__tajContactKeyHandler = null; }
     if (parse().name === "admin") return;
     const host = document.createElement("div");
     host.className = "taj-floating-contact";
@@ -261,13 +262,15 @@ window.App = (function () {
     document.body.appendChild(host);
     const toggle = host.querySelector(".taj-contact-fab");
     const panel = host.querySelector(".taj-contact-panel");
-    const close = () => { panel.hidden = true; toggle.setAttribute("aria-expanded", "false"); };
+    let onKey;
+    const close = () => { panel.hidden = true; toggle.setAttribute("aria-expanded", "false"); if (onKey) document.removeEventListener("keydown", onKey); window.__tajContactKeyHandler = null; };
     toggle.addEventListener("click", () => {
       panel.hidden = !panel.hidden;
       toggle.setAttribute("aria-expanded", String(!panel.hidden));
     });
     host.querySelector(".taj-contact-close").addEventListener("click", close);
-    const onKey = event => { if (event.key === "Escape") { close(); document.removeEventListener("keydown", onKey); } };
+    onKey = event => { if (event.key === "Escape") close(); };
+    window.__tajContactKeyHandler = onKey;
     document.addEventListener("keydown", onKey);
   }
 
