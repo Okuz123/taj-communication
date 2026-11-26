@@ -134,9 +134,8 @@ window.Shop = {
     merged.address = Object.assign({}, base.address || {}, o.address || {});
     merged.name = "TAJ COMMUNICATION";
     merged.logoText = "TAJ";
-    merged.phones = ["+91 77808 12646", "+91 97978 16686"];
+    merged.phones = ["+91 77808 12646"];
     merged.whatsapp = "917780812646";
-    merged.ownerWhatsApp = "919797816686";
     merged.supportWhatsApp = "917780812646";
     merged.email = "";
     merged.alternateEmail = "";
@@ -144,10 +143,8 @@ window.Shop = {
     merged.address = { line1: "Mirbazar", line2: "", city: "Mirbazar", state: "Jammu and Kashmir", pincode: "", country: "India", landmark: "" };
     merged.mapQuery = "Mirbazar, Jammu and Kashmir, India";
     merged.mapDirectionsUrl = "https://www.google.com/maps/search/?api=1&query=Mirbazar%2C%20Jammu%20and%20Kashmir%2C%20India";
-    merged.owner = { name: "TAJ COMMUNICATION", role: "Shop owner", phone: "+91 97978 16686" };
     merged.departments = [
-      { name: "Admin / Order desk", phone: "+91 77808 12646", note: "Orders and website enquiries" },
-      { name: "Shop owner", phone: "+91 97978 16686", note: "Shop owner and customer assistance" }
+      { name: "Customer order desk", phone: "+91 77808 12646", note: "Orders and website enquiries" }
     ];
     merged.highlights = base.highlights || [];
     return merged;
@@ -155,9 +152,7 @@ window.Shop = {
   adminWhatsAppLink(text) {
     return "https://wa.me/917780812646" + (text ? "?text=" + encodeURIComponent(text) : "");
   },
-  ownerWhatsAppLink(text) {
-    return "https://wa.me/919797816686" + (text ? "?text=" + encodeURIComponent(text) : "");
-  },
+  ownerWhatsAppLink(text) { return this.adminWhatsAppLink(text); },
   supportWhatsAppLink(text) { return this.adminWhatsAppLink(text); },
   whatsappLink(text) { return this.adminWhatsAppLink(text); },
   orderWhatsAppText(order) {
