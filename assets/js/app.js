@@ -146,7 +146,7 @@ window.App = (function () {
     const s = Shop.info();
     const { name } = parse();
     const active = (k) => (name === k ? "active" : "");
-    return `<div class="wrap header-in">
+    return `${window.TAJ_CLOUD_V27?.broadcastBar?.()||""}<div class="wrap header-in">
       <a class="logo" href="#/home">
         <img class="logo-mark taj-logo-img" src="${window.esc(window.TajDesign?.get().logoUrl || "assets/icon.svg")}" alt="TAJ logo">
         <span class="logo-text">
@@ -163,8 +163,7 @@ window.App = (function () {
         <a class="header-contact-single" href="tel:+917780812646">${icon("phoneCall")} <span>Call shop</span></a>
         <button class="menu-btn" id="menu-btn" aria-label="Open menu">${icon("menu")}</button>
       </div>
-    </div>
-    ${window.TAJ_CLOUD_V27?.broadcastBar?.()||""}`;
+    </div>`;
   }
 
   function footer() {
