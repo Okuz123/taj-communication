@@ -318,7 +318,7 @@ Views.home = function () {
           ${[
             ["shield", "Authorised dealer", "Product condition, invoice and warranty details are confirmed before purchase."],
             ["users", "Honest advice", "We tell you which phone suits your budget and usage — not the costliest one."],
-            ["calculator", "EMI made simple", "No hidden processing fee. The monthly amount you agree to is the monthly amount you pay."],
+            ["calculator", "Finance options explained", "We explain the options available at the shop. Final terms and approval depend on the finance provider."],
             ["headphones", "After-sales help", "Warranty claim support, exchange valuation and accessories at one counter."]
           ].map((r) => `<div class="row" style="align-items:flex-start;gap:12px">
             <span class="info-ico">${icon(r[0])}</span>
@@ -751,7 +751,7 @@ Views.checkout = function (id) {
             })}
             ${F("Do you have an old phone to exchange?", "exchange", { type: "select", options: [{ v: "No", t: "No" }, { v: "Yes", t: "Yes — please call me" }] })}
             ${F("Finance option (optional)", "financeOption", { type: "select", options: [{v:"No, full payment",t:"No — full payment"},{v:"Yes, ask me about EMI",t:"Yes — ask me about EMI"},{v:"Not sure",t:"Not sure yet"}] })}
-            ${F("Preferred finance provider (optional)", "financeProvider", { type: "select", options: [{v:"",t:"No preference"},{v:"Bajaj Finance",t:"Bajaj Finance (subject to availability)"},{v:"TVS Credit",t:"TVS Credit (subject to availability)"},{v:"DMI Finance",t:"DMI Finance (subject to availability)"},{v:"Other",t:"Other / please advise"}] })}
+            ${F("Preferred finance provider (optional)", "financeProvider", { ph: "Enter a provider if you already have one in mind" })}
             ${F("Preferred tenure (optional)", "financeTenure", { type: "select", options: [{v:"",t:"No preference"},{v:"6",t:"6 months"},{v:"9",t:"9 months"},{v:"12",t:"12 months"},{v:"18",t:"18 months"},{v:"24",t:"24 months"},{v:"36",t:"36 months"}] })}
             ${TA("Note for the shop", "note", { ph: "Optional" })}
           </div>
