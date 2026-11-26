@@ -1623,3 +1623,49 @@ body{background:#f5f7fb;color:#172033}
 .taj-history-reply{display:flex;align-items:stretch;gap:8px;margin-top:12px}.taj-history-reply textarea{flex:1;min-width:0;min-height:44px;padding:11px;border-radius:12px;border:1px solid #dce3ed;background:#fff;resize:vertical;font:inherit;font-size:12px}.taj-history-reply button{flex:0 0 auto;min-width:120px;border:0;border-radius:12px;background:#1d9f7b;color:#fff;font-size:11px;font-weight:850;padding:0 13px;cursor:pointer}
 .taj-orders-help{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:18px 20px;margin-top:18px;border-radius:18px;background:#eaf5f4;border:1px solid #d5ebe7}.taj-orders-help strong{font-size:13px;color:#214c4c}.taj-orders-help p{font-size:11px;color:#607d7a;margin-top:5px}.taj-orders-help>a{white-space:nowrap;color:#087a64;font-weight:900;text-decoration:none;font-size:12px}
 @media(max-width:700px){.header-in{min-height:64px}.taj-account-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.taj-action-tile{min-height:118px;padding:13px}.taj-account-wide>.row-between:first-child{margin:-17px -17px 18px;padding:22px 17px}.taj-orders-page{padding:22px 12px 70px}.taj-orders-hero{border-radius:22px;padding:24px 20px}.taj-orders-toolbar{align-items:flex-start}.taj-orders-toolbar h2{font-size:20px}.taj-orders-summary{gap:8px}.taj-orders-stat{padding:13px}.taj-orders-stat strong{font-size:16px}.taj-history-card{padding:14px;border-radius:18px}.taj-history-card-top{flex-direction:column;gap:12px}.taj-history-ref-row{grid-template-columns:1fr 1fr;gap:12px}.taj-history-ref-row>div:last-child{grid-column:1/-1}.taj-history-progress{gap:2px}.taj-progress-step small{font-size:8px}.taj-history-detail-grid{grid-template-columns:1fr}.taj-history-reply{flex-direction:column}.taj-history-reply button{min-height:42px}.taj-orders-help{align-items:flex-start;flex-direction:column}}
+
+/* V36 — page-level refinements across services, forms, catalogue and tracking */
+.section-head{gap:18px;margin-bottom:22px}
+.section-head>div:first-child{max-width:720px}
+.section-head .h2,.premium-heading .h1{color:#172b45}
+.premium-page{padding-top:clamp(28px,5vw,54px)}
+.premium-heading{max-width:800px;margin-inline:auto;text-align:center;padding:clamp(24px,4vw,40px);border-radius:26px;background:radial-gradient(circle at 90% 5%,rgba(115,224,197,.22),transparent 30%),linear-gradient(120deg,#122744,#244b66);color:#fff;box-shadow:0 18px 45px rgba(16,34,61,.15)}
+.premium-heading .h1,.premium-heading .h2{color:#fff}
+.premium-heading .lead{color:#dce8ef}
+.premium-heading .eyebrow{color:#8be4cf}
+.form-layout{align-items:start;gap:22px}
+.form-layout>.card{border-radius:22px;border-color:#e4e9f1;box-shadow:0 12px 34px rgba(25,34,55,.06)}
+.form-layout fieldset{border:0;border-top:1px solid #edf0f4;padding:17px 0 0;margin:18px 0 0}
+.form-layout legend{padding:0 9px 0 0;color:#29415d;font-size:13px;font-weight:900}
+.form-layout .card-head h3{font-size:20px;color:#1c304b}
+.summary .card{border-radius:22px;background:linear-gradient(180deg,#fff,#f8fafc)}
+.phone-card{overflow:hidden;transition:transform .2s,border-color .2s,box-shadow .2s}
+.phone-card:hover{transform:translateY(-4px);border-color:#efacb8;box-shadow:0 18px 35px rgba(25,34,55,.1)}
+.phone-card .btn,.plan-card .btn,.svc .btn{width:100%;justify-content:center}
+.phone-grid{align-items:stretch}
+.plan-card{background:linear-gradient(180deg,#fff,#f9fbfd)}
+.plan-card .price,.phone-card .price{color:#c63852;font-weight:900}
+.taj-auth-page{padding-block:38px 70px;background:radial-gradient(circle at 10% 5%,rgba(227,77,100,.08),transparent 26%),radial-gradient(circle at 90% 30%,rgba(40,190,150,.08),transparent 24%)}
+.taj-auth-card{border:1px solid #e5eaf1!important;border-radius:25px!important;box-shadow:0 20px 55px rgba(25,34,55,.08)!important;background:#fff}
+.taj-auth-card>.eyebrow{color:#d34a61}
+.taj-auth-card .h1{color:#172b45;letter-spacing:-.04em}
+.taj-auth-benefits span{border-radius:999px;background:#eef8f5;color:#177b62;padding:8px 11px;font-size:10px;font-weight:800}
+.taj-auth-card label{color:#34445c;font-size:12px}
+.taj-auth-card input{border-radius:12px}
+.taj-auth-notice{border-radius:13px}
+.receipt{border-radius:24px;border:1px solid #e4e9f1;box-shadow:0 16px 42px rgba(25,34,55,.08);overflow:hidden}
+.rc-head{background:linear-gradient(120deg,#122744,#244b66);color:#fff}
+.rc-head h2{color:#fff}
+.rc-head .shop-line{color:#d8e4ed}
+.rc-id{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:15px;padding:15px}
+.rc-id .k{color:#b9d1df}
+.rc-id .v{color:#fff}
+.rc-sec h4{color:#bd3852}
+.rc-total{background:#f7f9fc}
+.rc-actions{gap:10px}
+.taj-track-cloud-card{padding:22px!important;border-radius:21px!important;background:#fff}
+#track-go{min-width:170px}
+#track-results{display:grid;gap:13px}
+#track-results .card{border-radius:21px}
+#track-results .eyebrow{color:#bd3852}
+@media(max-width:700px){.premium-heading{border-radius:20px;padding:23px 17px}.form-layout{grid-template-columns:1fr}.form-layout fieldset{padding-top:14px}.receipt{border-radius:18px}.rc-head{display:grid;gap:18px}.rc-id{width:100%}.rc-actions{display:grid;grid-template-columns:1fr}.rc-actions>*{width:100%;justify-content:center}.taj-auth-page{padding-top:22px}.taj-auth-card{border-radius:19px!important}}
