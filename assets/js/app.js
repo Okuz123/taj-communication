@@ -270,6 +270,7 @@ window.App = (function () {
 
   function mountCustomerUtilities() {
     document.getElementById("taj-customer-tools")?.remove();
+    if(parse().name==="admin")return;
     const host=document.createElement("div");
     host.id="taj-customer-tools";
     const wa=Shop.adminWhatsAppLink("Hello TAJ COMMUNICATION, I need help with a service or order.");
