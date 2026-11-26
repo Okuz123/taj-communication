@@ -660,10 +660,12 @@ Views.phoneDetail = function (id) {
         <h1 class="h2" style="margin:8px 0 12px">${esc(p.model)}</h1>
         <span class="badge ${p.availability==="out-of-stock"?"pending":"completed"}">${status}</span>
         <p class="mt-16" style="color:var(--text-2)">Contact our shop for the latest price, colour options, availability, offers and purchase details.</p>
-        <div class="row mt-24" style="gap:10px;flex-wrap:wrap">
-          <button class="btn btn-lg btn-wa" type="button" id="taj-phone-enquiry">${icon("whatsapp")} Request this phone on WhatsApp</button>
+        <div class="row mt-24 phone-detail-actions" style="gap:10px;flex-wrap:wrap">
+          <a class="btn btn-lg" href="#/checkout/${encodeURIComponent(p.id)}">${icon("shoppingBag")} Order this phone</a>
+          <a class="btn btn-lg btn-ghost" href="#/apply/${encodeURIComponent(p.id)}">${icon("wallet")} Finance / EMI options</a>
           <a class="btn btn-lg btn-ghost" href="#/phones">Browse more phones</a>
         </div>
+        <p class="small mt-12">Place your order request on this website. The shop will confirm stock, final price, delivery and payment before fulfilment.</p>
       </div>
     </div>
   </section>`;
@@ -746,7 +748,7 @@ Views.checkout = function (id) {
           <div class="grid-2">
             ${F("Payment mode", "payment", {
               type: "select",
-              options: [{ v: "UPI", t: "UPI (shop UPI id shown on the bill)" }, { v: "Cash at counter", t: "Cash at counter" }, { v: "Card", t: "Debit / credit card" }]
+              options: [{ v: "UPI at shop", t: "UPI at the shop" }, { v: "Cash at counter", t: "Cash at the shop" }, { v: "Card at shop", t: "Card at the shop (if available)" }]
             })}
             ${F("Do you have an old phone to exchange?", "exchange", { type: "select", options: [{ v: "No", t: "No" }, { v: "Yes", t: "Yes — please call me" }] })}
             ${TA("Note for the shop", "note", { ph: "Optional" })}
