@@ -1507,3 +1507,34 @@ body.no-scroll{overflow:hidden!important}
   .header-in{padding-inline:8px}
   .menu-btn{width:40px;height:40px;flex-basis:40px}
 }
+
+
+/* V35 — customer dashboard, alerts and floating contact controls. */
+.taj-alert-link{display:inline-flex!important;align-items:center;gap:7px;white-space:nowrap;position:relative}
+.taj-alert-count{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:#fff;color:#b91436;font-size:10px;font-weight:900;line-height:1}
+.taj-alert-count[hidden]{display:none!important}
+.taj-floating-contact{position:fixed;right:18px;bottom:92px;z-index:85;display:grid;justify-items:end;gap:10px;font-family:inherit}
+.taj-contact-fab{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:50px;padding:0 18px;border:0;border-radius:999px;background:linear-gradient(135deg,#b91436,#8f0d24);color:#fff;font:800 13px/1 inherit;box-shadow:0 10px 28px rgba(143,13,36,.28);cursor:pointer}
+.taj-contact-fab span:first-child{font-size:19px}
+.taj-contact-panel{width:min(330px,calc(100vw - 32px));padding:14px;border:1px solid #ead6dc;border-radius:18px;background:#fff;box-shadow:0 18px 55px rgba(39,17,24,.2)}
+.taj-contact-panel[hidden]{display:none!important}
+.taj-contact-panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px;color:#202b3b}
+.taj-contact-panel-head>div{display:grid;gap:4px}.taj-contact-panel-head small{color:#718096;font-size:11px;line-height:1.4}
+.taj-contact-close{width:30px;height:30px;border:1px solid #eadce0;border-radius:9px;background:#fff;color:#7b2638;font-size:20px;cursor:pointer}
+.taj-contact-option{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 10px;border-top:1px solid #f0e7ea;color:#263246;text-decoration:none;font-size:12px;font-weight:800}
+.taj-contact-option span{color:#7b8794;font-size:10px;font-weight:600;text-align:right}
+.taj-contact-option.is-whatsapp{color:#087747}
+.taj-account-wide{width:min(100%,980px);padding:clamp(18px,3vw,30px);border:1px solid #f0d9df;border-radius:24px;box-shadow:0 16px 48px rgba(82,20,37,.07)}
+.taj-account-wide>.row-between:first-child{padding-bottom:17px;border-bottom:1px solid #f1e3e7}
+.taj-account-wide .h1{letter-spacing:-.035em;color:#7f1027}
+.taj-customer-updates{padding:17px;border:1px solid #f0e1e5;border-radius:17px;background:linear-gradient(135deg,#fff9fa,#fff)}
+.taj-notice-card{padding:13px 14px;border:1px solid #f0e1e5;border-radius:13px;background:#fff;box-shadow:0 4px 14px rgba(70,20,34,.035)}
+.taj-customer-orders{display:grid;gap:10px}
+.taj-customer-order{border:1px solid #eadce0;border-radius:15px;background:#fff;box-shadow:0 5px 18px rgba(62,20,32,.04)}
+.taj-customer-order .btn,.taj-customer-message-form .btn,.taj-customer-order button{min-height:42px;font-weight:800}
+.taj-auth-page .taj-auth-card input:focus,.taj-auth-page .taj-auth-card select:focus,.taj-auth-page .taj-auth-card textarea:focus{outline:0;border-color:#c8102e;box-shadow:0 0 0 3px rgba(200,16,46,.12)}
+.taj-track-cloud-card{border:1px solid #eadce0;border-radius:16px;box-shadow:0 7px 22px rgba(62,20,32,.05)}
+.taj-live-broadcast{animation:none}
+.taj-broadcast-track span{animation:none!important;transform:none!important;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:700px){.taj-floating-contact{right:12px;bottom:88px}.taj-contact-fab{min-height:46px;padding:0 15px}.taj-contact-panel{width:min(310px,calc(100vw - 24px))}.taj-alert-link{padding:7px 9px!important;font-size:11px}.taj-account-wide{border-radius:18px}.taj-customer-updates{padding:13px}}
+body:has(.taj-admin-v18) .taj-floating-contact{display:none}
