@@ -228,7 +228,7 @@ window.Shop = {
           <div><div style="color:#c8102e;font-weight:850;font-size:12px;letter-spacing:.12em">TAJ COMMUNICATION</div><h2 id="taj-confirm-title" style="margin:6px 0;font-size:22px;color:#8b1026">Review your request</h2></div>
           <button type="button" id="taj-confirm-close" aria-label="Close" style="border:1px solid #efc7cf;background:#fff5f6;color:#8b1026;border-radius:50%;width:40px;height:40px;font-size:24px;flex:0 0 auto">×</button>
         </div>
-        <p style="color:#57494c;font-size:14px;line-height:1.55;margin:8px 0 14px">Your request has been saved on this device. Check the summary, then contact TAJ COMMUNICATION on WhatsApp to submit it to the shop.</p>
+        <p style="color:#57494c;font-size:14px;line-height:1.55;margin:8px 0 14px">Your request has been saved to your TAJ account. Review the details, then send them to the shop on WhatsApp.</p>
         <div style="background:#fff8f9;border:1px solid #f0c5cd;border-left:4px solid #c8102e;border-radius:13px;padding:13px;margin-bottom:12px">
           <div style="font-size:11px;font-weight:800;color:#a20d29;letter-spacing:.08em;text-transform:uppercase">Request summary</div>
           <div style="font-weight:800;font-size:16px;margin-top:5px">${esc((order.items || [])[0]?.label || "Your request")}</div>
@@ -238,11 +238,11 @@ window.Shop = {
         <details id="taj-confirm-more" style="border:1px solid #ead6da;border-radius:13px;padding:11px 13px;margin:0 0 14px;background:#fff">
           <summary style="cursor:pointer;color:#99132a;font-weight:800">＋ More details and contact information</summary>
           <div style="margin-top:10px;display:grid;gap:8px">${detailsHtml}</div>
-          <div style="border-top:1px solid #f0dfe2;margin-top:12px;padding-top:10px;font-size:13px;line-height:1.65;color:#57494c"><strong style="color:#8b1026">TAJ COMMUNICATION · Admin desk</strong><br>WhatsApp: +91 77808 12646<br>Shop owner: +91 97978 16686<br>Location: Mirbazar, Jammu and Kashmir</div>
+          <div style="border-top:1px solid #f0dfe2;margin-top:12px;padding-top:10px;font-size:13px;line-height:1.65;color:#57494c"><strong style="color:#8b1026">TAJ COMMUNICATION · Customer order desk</strong><br>WhatsApp: +91 77808 12646<br>Location: Mirbazar, Jammu and Kashmir</div>
         </details>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">
           <button type="button" id="taj-confirm-edit" style="border:1px solid #c8102e;color:#8b1026;background:#fff;border-radius:40px;padding:13px 10px;font-weight:750">Go back / edit</button>
-          <button type="button" id="taj-confirm-contact" style="border:1px solid #c8102e;color:#8b1026;background:#fff;border-radius:40px;padding:13px 10px;font-weight:800">Contact admin</button>
+          <button type="button" id="taj-confirm-contact" style="border:1px solid #c8102e;color:#8b1026;background:#fff;border-radius:40px;padding:13px 10px;font-weight:800">Contact shop</button>
           <button type="button" id="taj-confirm-send" style="grid-column:1/-1;border:0;color:#fff;background:linear-gradient(110deg,#d7193f,#8b001e);border-radius:40px;padding:15px 12px;font-weight:850;font-size:15px">Send request to TAJ on WhatsApp</button>
         </div>
         <p style="font-size:11px;line-height:1.5;color:#76696c;margin:11px 2px 0">WhatsApp opens with your request details prefilled. Please press Send in WhatsApp. The website cannot send messages silently or confirm that WhatsApp delivered them.</p>
