@@ -212,3 +212,59 @@ body:has(.taj-admin-v18) #view{margin:0!important;padding:0!important;min-height
  .taj-admin-v18 .tabbar button{flex:0 0 auto}
 }
 @media(prefers-reduced-motion:reduce){.taj-admin-v18 *{transition:none!important}}
+
+
+/* V33 — make customer-account actions unmistakably visible on every theme.
+   Scoped to the account centre so storefront buttons keep their own styling. */
+.taj-customer-orders .taj-customer-order,
+.taj-customer-order{
+  overflow:visible;
+}
+.taj-customer-order .btn,
+.taj-customer-order button,
+.taj-customer-message-form .btn,
+.taj-customer-message-form button,
+button[data-sync-local-order]{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  min-height:42px!important;
+  padding:10px 16px!important;
+  border:1px solid #a30e2b!important;
+  border-radius:10px!important;
+  background:linear-gradient(135deg,#c8102e,#8f1029)!important;
+  color:#fff!important;
+  font:700 13px/1.25 Inter,system-ui,sans-serif!important;
+  text-align:center!important;
+  text-decoration:none!important;
+  white-space:normal!important;
+  opacity:1!important;
+  visibility:visible!important;
+  box-shadow:0 5px 14px rgba(200,16,46,.18)!important;
+  cursor:pointer!important;
+}
+.taj-customer-order button:hover,
+.taj-customer-message-form button:hover,
+button[data-sync-local-order]:hover{
+  background:linear-gradient(135deg,#a90e29,#78091f)!important;
+  color:#fff!important;
+  transform:translateY(-1px);
+}
+.taj-customer-order button:disabled,
+button[data-sync-local-order]:disabled{
+  opacity:.72!important;
+  cursor:wait!important;
+}
+.taj-customer-order input,
+.taj-customer-order select,
+.taj-customer-order textarea{
+  width:100%;max-width:100%;box-sizing:border-box;
+}
+@media(max-width:600px){
+  .taj-customer-order button,
+  .taj-customer-message-form button,
+  button[data-sync-local-order]{
+    width:100%!important;
+    min-height:46px!important;
+  }
+}
