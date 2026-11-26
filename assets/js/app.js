@@ -156,13 +156,13 @@ window.App = (function () {
         ${NAV.map((n) => `<a href="${n.path}" class="${active(n.key)}">${n.label}</a>`).join("")}
       </nav>
       <div class="header-actions">
-        ${TajAccounts.current() ? `<a class="btn btn-sm taj-account-link" href="#/account">My Account</a>` : `<a class="btn btn-sm btn-ghost taj-account-link" href="#/login">Login</a><a class="btn btn-sm taj-account-link" href="#/register">Register</a>`}
+        ${TajAccounts.current() ? `<a class="btn btn-sm taj-account-link" href="#/account">My Account</a>` : `<a class="btn btn-sm btn-ghost taj-account-link" href="#/login">Login</a><a class="btn btn-sm taj-account-link" href="#/register">Register</a>`}<a class="btn btn-sm taj-alert-link" id="taj-alert-link" href="#/account" aria-label="View shop alerts"><span aria-hidden="true">🔔</span><span>Alerts</span><span class="taj-alert-count" id="taj-alert-count" hidden></span></a>
         <label class="language-wrap" aria-label="Choose website language"><span class="language-label">Language</span><select id="language-select" aria-label="Select language"><option value="en">EN</option><option value="hi">हिन्दी</option></select></label>
         <div class="header-contact"><a href="tel:+917780812646">${icon("phoneCall")} <span>+91 77808 12646</span></a><a href="tel:+919797816686">${icon("user")} <span>+91 97978 16686</span></a></div>
         <button class="menu-btn" id="menu-btn" aria-label="Open menu">${icon("menu")}</button>
       </div>
     </div>
-    <div class="header-contact-strip"><a href="tel:+917780812646">${icon("phoneCall")} Admin · +91 77808 12646</a><a href="tel:+919797816686">${icon("user")} Owner · +91 97978 16686</a></div>${window.TajBroadcast?.bar()||""}`;
+    <div class="header-contact-strip"><a href="tel:+917780812646">${icon("phoneCall")} Admin · +91 77808 12646</a><a href="tel:+919797816686">${icon("user")} Owner · +91 97978 16686</a></div>${window.TAJ_CLOUD_V27?.broadcastBar?.()||""}`;
   }
 
   function footer() {
@@ -225,6 +225,51 @@ window.App = (function () {
     </div>`;
   }
 
+  async function refreshCustomerAlertCount() {
+    const badge = $("#taj-alert-count");
+    if (!badge) return;
+    try {
+      const session = window.TAJ_AUTH ? await window.TAJ_AUTH.session() : null;
+      if (!session || !window.TAJ_DB) { badge.hidden = true; return; }
+      const result = await window.TAJ_DB.from("customer_notifications")
+        .select("id").eq("customer_user_id", session.user.id)
+        .is("read_at", "null").limit(100);
+      if (result.error) throw result.error;
+      const count = (result.data || []).length;
+      badge.textContent = count > 99 ? "99+" : String(count);
+      badge.hidden = count === 0;
+    } catch (error) {
+      badge.hidden = true;
+      console.warn("TAJ notification count unavailable:", error.message);
+    }
+  }
+
+  function mountFloatingContact() {
+    document.querySelector(".taj-floating-contact")?.remove();
+    if (parse().name === "admin") return;
+    const host = document.createElement("div");
+    host.className = "taj-floating-contact";
+    const adminLink = Shop.adminWhatsAppLink("Hello TAJ COMMUNICATION, I need help with the website.");
+    const ownerLink = Shop.ownerWhatsAppLink("Hello TAJ COMMUNICATION, I need assistance.");
+    host.innerHTML = '<div class="taj-contact-panel" id="taj-contact-panel" hidden>' +
+      '<div class="taj-contact-panel-head"><div><strong>Contact TAJ</strong><small>Choose how you would like to reach the shop</small></div><button type="button" class="taj-contact-close" aria-label="Close contact options">×</button></div>' +
+      '<a class="taj-contact-option is-whatsapp" href="' + window.esc(adminLink) + '" target="_blank" rel="noopener noreferrer">WhatsApp admin <span>Order desk</span></a>' +
+      '<a class="taj-contact-option" href="' + window.esc(ownerLink) + '" target="_blank" rel="noopener noreferrer">WhatsApp shop owner <span>Owner assistance</span></a>' +
+      '<a class="taj-contact-option" href="tel:+917780812646">Call admin <span>+91 77808 12646</span></a>' +
+      '<a class="taj-contact-option" href="tel:+919797816686">Call shop owner <span>+91 97978 16686</span></a>' +
+      '</div><button type="button" class="taj-contact-fab" aria-controls="taj-contact-panel" aria-expanded="false"><span aria-hidden="true">✆</span><span>Contact TAJ</span></button>';
+    document.body.appendChild(host);
+    const toggle = host.querySelector(".taj-contact-fab");
+    const panel = host.querySelector(".taj-contact-panel");
+    const close = () => { panel.hidden = true; toggle.setAttribute("aria-expanded", "false"); };
+    toggle.addEventListener("click", () => {
+      panel.hidden = !panel.hidden;
+      toggle.setAttribute("aria-expanded", String(!panel.hidden));
+    });
+    host.querySelector(".taj-contact-close").addEventListener("click", close);
+    document.addEventListener("keydown", event => { if (event.key === "Escape") close(); }, { once: true });
+  }
+
   function drawer() {
     const s = Shop.info();
     const { name } = parse();
@@ -253,12 +298,6 @@ window.App = (function () {
 
   function chrome() {
     $("#header").innerHTML = header();
-    const sharedBroadcast = window.TajBroadcast?.bar?.();
-    if (sharedBroadcast) {
-      const broadcastHost = document.createElement("div");
-      broadcastHost.innerHTML = sharedBroadcast;
-      if (broadcastHost.firstElementChild) $("#header").appendChild(broadcastHost.firstElementChild);
-    }
     $("#footer").innerHTML = footer();
     $("#drawer").innerHTML = drawer();
     const mobile = document.createElement("nav");
@@ -269,6 +308,8 @@ window.App = (function () {
     ].map(([path,label,ico]) => `<a class="${activeName===path?'active':''}" href="#/${path}">${icon(ico)}<span>${label}</span></a>`).join("");
     document.body.querySelector(".mobile-service-nav")?.remove();
     document.body.appendChild(mobile);
+    mountFloatingContact();
+    refreshCustomerAlertCount();
     bindChrome();
   }
 
@@ -421,7 +462,8 @@ window.App = (function () {
       console.warn("Shared site settings unavailable:", error);
     }
     render();
-    // Shared popup settings are displayed by the V27 cloud settings module.
+    // Use the same shared publishing settings that the owner edits in the admin panel.
+    if (parse().name !== "admin") window.TAJ_CLOUD_V27?.showPublicPopup?.();
     window.addEventListener("hashchange", render);
   }
 
