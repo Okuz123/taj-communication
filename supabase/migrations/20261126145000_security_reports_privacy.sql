@@ -36,6 +36,7 @@ create index if not exists security_reports_status_idx on public.security_report
 alter table public.security_reports enable row level security;
 revoke all on public.security_reports from anon, authenticated;
 grant select, update on public.security_reports to authenticated;
+grant select, insert on public.security_reports to service_role;
 
 drop policy if exists "admins read security reports" on public.security_reports;
 create policy "admins read security reports"
@@ -52,7 +53,7 @@ with check (public.taj_is_admin());
 create or replace function public.taj_security_report_admin_alert()
 returns trigger
 language plpgsql
-security definer
+security invoker
 set search_path = public, pg_temp
 as $$
 begin
