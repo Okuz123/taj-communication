@@ -159,7 +159,7 @@ window.App = (function () {
       </nav>
       <div class="header-actions">
         ${TajAccounts.current() ? `<a class="btn btn-sm taj-account-link" href="#/account">My Account</a>` : `<a class="btn btn-sm btn-ghost taj-account-link" href="#/login">Login</a><a class="btn btn-sm taj-account-link" href="#/register">Register</a>`}
-        ${name !== "admin" ? `<button type="button" class="taj-alert-toggle" id="taj-alert-toggle" aria-label="Open notifications" aria-expanded="false" aria-controls="taj-alert-panel"><span aria-hidden="true">♧</span><span class="taj-alert-label">Alerts</span><span class="taj-alert-count" id="taj-alert-count" hidden>0</span></button>` : ""}
+        ${name !== "admin" ? `<button type="button" class="taj-alert-toggle" id="taj-alert-toggle" aria-label="Open notifications" aria-expanded="false" aria-controls="taj-alert-panel"><span aria-hidden="true">🔔</span><span class="taj-alert-label">Alerts</span><span class="taj-alert-count" id="taj-alert-count" hidden>0</span></button>` : ""}
         <label class="language-wrap" aria-label="Choose website language"><span class="language-label">Language</span><select id="language-select" aria-label="Select language"><option value="en">EN</option><option value="hi">हिन्दी</option></select></label>
         <div class="header-contact"><a href="tel:+917780812646">${icon("phoneCall")} <span>+91 77808 12646</span></a><a href="tel:+919797816686">${icon("user")} <span>+91 97978 16686</span></a></div>
         <button class="menu-btn" id="menu-btn" aria-label="Open menu">${icon("menu")}</button>
