@@ -311,7 +311,7 @@ window.App = (function () {
     mobile.className = "mobile-service-nav";
     const activeName = parse().name;
     mobile.innerHTML = [
-      ["home","Home","home"],["recharge","Recharge","recharge"],["sim","SIM","sim"],["phones","Phones","smartphone"],["contact","Contact","mapPin"]
+      ["home","Home","home"],["recharge","Recharge","recharge"],["sim","SIM","sim"],["phones","Phones","smartphone"],TajAccounts.current()?["orders","Orders","package"]:["track","Track","search"]
     ].map(([path,label,ico]) => `<a class="${activeName===path?'active':''}" href="#/${path}">${icon(ico)}<span>${label}</span></a>`).join("");
     document.body.querySelector(".mobile-service-nav")?.remove();
     document.body.appendChild(mobile);
