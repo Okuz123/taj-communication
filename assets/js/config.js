@@ -20,13 +20,13 @@ window.SHOP = {
   openStatusNote: "Contact the shop for current availability",
   gstin: "", licence: "", established: "", upiId: "",
   bank: { name: "", branch: "", accountName: "", accountNo: "", ifsc: "" },
-  owner: { name: "TAJ COMMUNICATION", role: "Shop owner", phone: "" },
+  owner: { name: "", role: "", phone: "" },
   supportEmail: "",
   social: { facebook: "", instagram: "", youtube: "" },
   highlights: [
     { label: "Major mobile operators", note: "Airtel • Jio only" },
     { label: "Local shop assistance", note: "Mirbazar" },
-    { label: "Order desk", note: "+91 77808 12646" },
+    { label: "Shop support", note: "+91 77808 12646" },
     
   ],
   policies: {
@@ -42,7 +42,7 @@ window.SHOP = {
     emi: ["Finance provider requirements will be explained through its authorised process."]
   },
   departments: [
-    { name: "Admin / Order desk", phone: "+91 77808 12646", note: "Orders and website enquiries" },
+    { name: "Shop support", phone: "+91 77808 12646", note: "Customer orders and enquiries" },
     
   ]
 };
