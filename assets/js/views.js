@@ -624,6 +624,15 @@ Views.phones = function () {
 /* =====================================================================
    VIEW: PHONE DETAIL
    ===================================================================== */
+Views.accessories = function () {
+  const s=Shop.info(),items=window.Catalogue?.accessories?.()||[];
+  const cards=items.map(p=>{const message="Hello TAJ COMMUNICATION, I would like to enquire about this accessory: "+[p.brand,p.model,p.variant].filter(Boolean).join(" ") + (p.price>0?" · Listed price ₹"+Number(p.price).toLocaleString("en-IN"):"")+". Please confirm availability and final price.";
+    return '<article class="taj-accessory-card">'+(p.imageUrl?'<img src="'+esc(p.imageUrl)+'" alt="'+esc((p.brand||"")+" "+(p.model||"accessory"))+'" loading="lazy">':'<div class="taj-accessory-placeholder">TAJ</div>')+'<div class="taj-accessory-copy"><span class="eyebrow">'+esc(p.brand||"Accessory")+'</span><h2>'+esc(p.model||"Accessory")+'</h2>'+(p.variant?'<p class="small">'+esc(p.variant)+'</p>':'')+'<strong>'+(p.price>0?"₹"+Number(p.price).toLocaleString("en-IN"):"Price on enquiry")+'</strong><a class="btn btn-wa btn-block mt-12" target="_blank" rel="noopener noreferrer" href="'+esc(Shop.whatsappLink(message))+'">Ask on WhatsApp</a></div></article>';
+  }).join("");
+  const html='<section class="section wrap premium-page"><div class="premium-heading"><span class="eyebrow">TAJ COMMUNICATION · Accessories</span><h1 class="h1 mt-8">Everyday mobile <span class="accent">accessories</span></h1><p class="lead mt-12">Browse accessories published by the shop. Ask us on WhatsApp to confirm stock, compatibility and the final price before visiting.</p><a class="btn btn-ghost mt-12" href="#/phones">Browse phones</a></div><div class="taj-accessory-grid mt-24">'+(cards||'<div class="empty"><div class="h3">No accessories are published yet</div><p class="small mt-8">Contact the shop to ask about available accessories.</p><a class="btn btn-wa mt-16" target="_blank" rel="noopener" href="'+esc(Shop.whatsappLink("Hello TAJ COMMUNICATION, please tell me which mobile accessories are available."))+'">Ask the shop</a></div>')+'</div><p class="small mt-16">Accessory links open WhatsApp with a draft. Review it and press Send. Availability and final price are confirmed by the shop.</p></section>';
+  return {title:"Mobile accessories — "+s.name,html,mount(){}};
+};
+
 Views.phoneDetail = function (id) {
   const s = Shop.info();
   const p = findPhone(id) || (window.Catalogue ? window.Catalogue.all() : window.PHONES)[0];
