@@ -1548,3 +1548,9 @@ body.no-scroll{overflow:hidden!important}
 .taj-account-privacy-note{margin:0;padding:13px 15px;border-radius:12px;background:#fff7f8;color:#687386;font-size:12px;line-height:1.6}
 @media(max-width:720px){.taj-account-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}.taj-account-hero{align-items:flex-start}.taj-account-hero .taj-account-logout{padding:0 12px}.taj-alert-label{display:none}.taj-alert-toggle{width:40px;padding:0}.taj-contact-fab{right:12px;bottom:calc(78px + env(safe-area-inset-bottom));min-height:46px;padding:0 14px}}
 @media(max-width:420px){.taj-account-hero{padding:20px 17px;border-radius:18px}.taj-account-identity h1{font-size:27px}.taj-account-identity p{font-size:12px;max-width:220px}.taj-account-logout{font-size:12px;min-height:38px}.taj-account-shortcuts>a{padding:13px;min-height:100px}}
+
+/* V36 — broadcast appears once as readable text, not a duplicated marquee loop. */
+.taj-live-broadcast{align-items:flex-start;gap:10px;line-height:1.45}
+.taj-broadcast-track{overflow:visible;white-space:normal;min-width:0}
+.taj-broadcast-track span{display:block;min-width:0;white-space:normal;animation:none!important;transform:none!important;overflow-wrap:anywhere}
+@media(max-width:520px){.taj-live-broadcast{font-size:12px;padding:9px 12px}.taj-live-broadcast a{padding:4px 9px;font-size:11px}}
