@@ -2,13 +2,46 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const url = Deno.env.get("SUPABASE_URL") || "";
-const publishableKeys = JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS") || "{}");
-const secretKeys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}");
-const publishableKey = publishableKeys.default || "";
-const secretKey = secretKeys.default || "";
+function readKeyBag(name: string): Record<string, string> {
+  const raw = Deno.env.get(name);
+  if (!raw) return {};
+  try {
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+  } catch (error) {
+    console.error(`Invalid ${name} JSON configuration.`, error);
+    return {};
+  }
+}
+
+const publishableKeys = readKeyBag("SUPABASE_PUBLISHABLE_KEYS");
+const secretKeys = readKeyBag("SUPABASE_SECRET_KEYS");
+const publishableKey = publishableKeys.default ||
+  Deno.env.get("SUPABASE_PUBLISHABLE_KEY") ||
+  Deno.env.get("SUPABASE_ANON_KEY") || "";
+const secretKey = secretKeys.default ||
+  Deno.env.get("SUPABASE_SECRET_KEY") ||
+  Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
 
 const allowedOrigins = (Deno.env.get("ALLOWED_ORIGINS") || "")
   .split(",").map((x) => x.trim()).filter(Boolean);
+
+// Permit only configured origins plus HTTPS Cloudflare Pages deployments for this
+// exact site. This lets immutable commit previews and branch previews call the
+// same authenticated order endpoint without opening CORS to arbitrary sites.
+function isAllowedOrigin(origin: string): boolean {
+  if (!origin) return false;
+  if (allowedOrigins.includes(origin)) return true;
+  try {
+    const parsed = new URL(origin);
+    return parsed.protocol === "https:" &&
+      (parsed.hostname === "taj-communication.pages.dev" ||
+       parsed.hostname.endsWith(".taj-communication.pages.dev")) &&
+      !parsed.username && !parsed.password;
+  } catch {
+    return false;
+  }
+}
 
 function reply(data: unknown, status: number, origin: string) {
   return new Response(JSON.stringify(data), {
@@ -26,8 +59,9 @@ function reply(data: unknown, status: number, origin: string) {
 
 Deno.serve(async (req) => {
   const origin = req.headers.get("Origin") || "";
+  try {
 
-  if (!origin || !allowedOrigins.includes(origin)) {
+  if (!isAllowedOrigin(origin)) {
     return new Response("Origin not allowed.", {
       status: 403,
       headers: { "Vary": "Origin" },
@@ -51,7 +85,7 @@ Deno.serve(async (req) => {
     return reply({ error: "Method not allowed." }, 405, origin);
   }
 
-  if (!url || !publishableKey || !secretKey || !allowedOrigins.length) {
+  if (!url || !publishableKey || !secretKey) {
     return reply({ error: "Order service is not configured." }, 503, origin);
   }
 
@@ -122,7 +156,7 @@ Deno.serve(async (req) => {
     !allowedTypes.has(orderType) ||
     !summary ||
     summary.length > 1500 ||
-    customerName.length > 100 ||
+    !customerName || customerName.length > 100 ||
     !/^[6-9]\d{9}$/.test(customerPhone) ||
     !Number.isFinite(amount) ||
     amount < 0 ||
@@ -204,4 +238,11 @@ Deno.serve(async (req) => {
   }
 
   return reply({ order: data }, 201, origin);
+  } catch (error) {
+    console.error("TAJ create-order request failed:", error);
+    if (!isAllowedOrigin(origin)) {
+      return new Response("Order service failed.", { status: 500, headers: { "Cache-Control": "no-store" } });
+    }
+    return reply({ error: "Order service is temporarily unavailable. Please try again shortly." }, 500, origin);
+  }
 });

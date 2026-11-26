@@ -10,7 +10,7 @@ Admin.loadCloudCustomerProfiles=async function(panel){
   const target=host.querySelector("#v23-customer-rows");
   if(!target)return;
   target.innerHTML=rows.length?'<p class="small mb-12">'+rows.length+' cloud customer account(s).</p><div class="tbl-wrap"><div class="tbl-scroll"><table><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>City / State</th><th>Status</th><th>Action</th></tr></thead><tbody>'+
-   rows.map(u=>'<tr><td><strong>'+esc(u.display_name||"Customer")+'</strong></td><td>'+esc(u.email||"—")+'</td><td>'+esc(u.phone||"—")+'</td><td>'+esc([u.city,u.state].filter(Boolean).join(", ")||"Not provided")+'</td><td>'+(u.is_blocked?"Blocked":"Active")+'</td><td><button type="button" class="btn btn-sm" data-v23-view="'+esc(u.user_id)+'">View profile &amp; orders</button></td></tr>').join("")+
+   rows.map(u=>'<tr><td><strong>'+esc(u.display_name||"Customer")+'</strong></td><td>'+esc(u.email||"—")+'</td><td>'+esc(u.phone||"—")+'</td><td>'+esc([u.city,u.state].filter(Boolean).join(", ")||"Not provided")+'</td><td>'+(u.blocked_reason==="ACCOUNT_ARCHIVED"?"Archived · recoverable":(u.is_blocked?"Blocked":"Active"))+'</td><td><button type="button" class="btn btn-sm" data-v23-view="'+esc(u.user_id)+'">View profile &amp; orders</button></td></tr>').join("")+
    '</tbody></table></div></div>':'<p class="small">No cloud customer accounts found.</p>';
  };
  const renderArchive=(rows,error)=>{
@@ -62,7 +62,11 @@ Admin.loadCloudCustomerProfiles=async function(panel){
       if(ev.target.closest("[data-v23-cancel]")){host.querySelector("#v23-editor")?.remove();return;}
       if(!action)return;
       const uid=action.dataset.uid,kind=action.dataset.v23Action;
-      if(kind==="block"||kind==="unblock"){
+      if(kind==="archive"||kind==="restore"){
+       if(kind==="archive"&&!confirm("Archive this customer account? Their login and orders will be preserved, and you can restore the account later."))return;
+       const r=await window.TAJ_DB.rpc(kind==="archive"?"taj_admin_archive_customer":"taj_admin_restore_customer",{p_user_id:uid});if(r.error)throw r.error;
+       toast(kind==="archive"?"Customer account archived and can be restored.":"Customer account restored.");
+      }else if(kind==="block"||kind==="unblock"){
        const reason=kind==="block"?(prompt("Reason for blocking (optional):")||""):"";
        if(!confirm(kind==="block"?"Block this customer account?":"Unblock this customer account?"))return;
        const r=await window.TAJ_DB.rpc("taj_admin_set_customer_blocked",{p_user_id:uid,p_blocked:kind==="block",p_reason:reason});if(r.error)throw r.error;
@@ -74,9 +78,9 @@ Admin.loadCloudCustomerProfiles=async function(panel){
        const r=await window.TAJ_DB.rpc("taj_admin_transfer_customer_orders",{p_from_user_id:uid,p_to_user_id:target});if(r.error)throw r.error;
        toast(String(r.data)+" order(s) transferred.");
       }else if(kind==="delete"){
-       if(!confirm("Delete this customer login? Their orders will be retained in the archive for reassignment."))return;
-       const r=await window.TAJ_DB.rpc("taj_admin_delete_customer",{p_user_id:uid});if(r.error)throw r.error;
-       toast("Customer login deleted; orders retained."); 
+       if(!confirm("Archive this customer account instead of permanently deleting it? The login will be preserved and can be restored."))return;
+       const r=await window.TAJ_DB.rpc("taj_admin_archive_customer",{p_user_id:uid});if(r.error)throw r.error;
+       toast("Customer account archived; login and orders preserved."); 
       }
       await load();
      }catch(e){toast(e.message||"Customer action failed.","err");}
@@ -98,14 +102,14 @@ Admin.loadCloudCustomerProfiles=async function(panel){
   const u=(host._v23Rows||[]).find(x=>x.user_id===uid);if(!u)return;
   const box=host.querySelector("#v23-customer-detail");if(!box)return;
   box.innerHTML='<p class="small">Loading customer orders…</p>';
-  const r=await window.TAJ_DB.from("shop_orders").select("id,customer_user_id,public_reference,tracking_code,order_type,status,item_summary,amount,created_at,admin_notes,archived_at").eq("customer_user_id",uid).not("archived_at","is","null").order("created_at",{ascending:false}).limit(300);
+  const r=await window.TAJ_DB.from("shop_orders").select("id,customer_user_id,public_reference,tracking_code,order_type,status,item_summary,amount,created_at,admin_notes,archived_at").eq("customer_user_id",uid).is("archived_at","null").is("deleted_at","null").order("created_at",{ascending:false}).limit(300);
   if(r.error)throw r.error;
   host._v23Orders=r.data||[];host.dataset.v23Selected=uid;
   const opts=(host._v23Rows||[]).filter(x=>x.user_id!==uid&&!x.is_blocked).map(x=>'<option value="'+esc(x.user_id)+'">'+esc(x.display_name||x.email||x.user_id)+'</option>').join("");
   box.innerHTML='<div class="card"><h3 class="h3">'+esc(u.display_name||"Customer")+'</h3><p class="small mt-8">'+esc(u.email||"—")+' · '+esc(u.phone||"—")+'</p><p class="small mt-8">City/State: '+esc([u.city,u.state].filter(Boolean).join(", ")||"Not provided")+' · Device: '+esc(u.device_label||"Not recorded")+' · Browser: '+esc(u.browser_label||"Not recorded")+'</p><h4 class="h3 mt-16">Active orders — '+host._v23Orders.length+'</h4><div class="tbl-wrap"><div class="tbl-scroll"><table><thead><tr><th>Reference</th><th>Details</th><th>Amount</th><th>Status</th><th>Edit</th></tr></thead><tbody>'+
    host._v23Orders.map(o=>'<tr><td>'+esc(o.public_reference||o.tracking_code||o.id)+'</td><td>'+esc(o.item_summary||"—")+'</td><td>'+(o.amount==null?"—":"₹"+Number(o.amount).toLocaleString("en-IN"))+'</td><td>'+esc(o.status||"—")+'</td><td><button type="button" class="btn btn-sm" data-v23-edit="'+esc(o.id)+'">Edit order</button></td></tr>').join("")+
    (host._v23Orders.length?"":'<tr><td colspan="5">No active cloud orders linked to this customer.</td></tr>')+
-   '</tbody></table></div></div><div class="row mt-16" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn btn-sm" data-v23-action="'+(u.is_blocked?"unblock":"block")+'" data-uid="'+esc(uid)+'">'+(u.is_blocked?"Unblock":"Block")+' account</button><select class="input" id="v23-transfer-target"><option value="">Transfer orders to…</option>'+opts+'</select><button type="button" class="btn btn-sm" data-v23-action="transfer" data-uid="'+esc(uid)+'">Transfer orders</button><button type="button" class="btn btn-sm btn-danger" data-v23-action="delete" data-uid="'+esc(uid)+'">Delete account</button></div></div>';
+   '</tbody></table></div></div><div class="row mt-16" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn btn-sm" data-v23-action="(u.blocked_reason==="ACCOUNT_ARCHIVED"?"restore":(u.is_blocked?"unblock":"archive"))" data-uid="esc(uid)">(u.blocked_reason==="ACCOUNT_ARCHIVED"?"Restore old account":(u.is_blocked?"Unblock account":"Archive account"))</button><select class="input" id="v23-transfer-target"><option value="">Transfer orders to…</option>'+opts+'</select><button type="button" class="btn btn-sm" data-v23-action="transfer" data-uid="'+esc(uid)+'">Transfer orders</button><button type="button" class="btn btn-sm btn-danger" data-v23-action="delete" data-uid="'+esc(uid)+'">Delete account</button></div></div>';
  }
  function showEditor(id){
   const o=(host._v23Orders||[]).find(x=>x.id===id);if(!o)return;

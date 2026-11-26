@@ -88,7 +88,7 @@ function phoneCard(p) {
       ${availability}
       <div class="phone-actions">
         <a class="btn btn-sm btn-ghost" href="#/phones/${p.id}">View phone</a>
-        <a class="btn btn-sm btn-wa" target="_blank" rel="noopener" href="${Shop.whatsappLink(message)}">Ask price on WhatsApp</a>
+        <a class="btn btn-sm btn-wa" href="#/phones/${p.id}">Request on WhatsApp</a>
       </div>
     </div>
   </article>`;
@@ -628,7 +628,6 @@ Views.phoneDetail = function (id) {
   const s = Shop.info();
   const p = findPhone(id) || (window.Catalogue ? window.Catalogue.all() : window.PHONES)[0];
   const status = p.availability === "pre-order" ? "Pre-order · upcoming launch" : p.availability === "out-of-stock" ? "Out of stock" : p.availability === "hidden" ? "Not currently listed" : "Available · confirm with shop";
-  const message = `Hi TAJ COMMUNICATION, I want to enquire about ${p.brand} ${p.model}. Please share the current price and availability.`;
   const html = `
   <section class="section wrap">
     <a class="link-more back-link" href="#/phones">${icon("arrowRight")} Back to all phones</a>
@@ -643,13 +642,39 @@ Views.phoneDetail = function (id) {
         <span class="badge ${p.availability==="out-of-stock"?"pending":"completed"}">${status}</span>
         <p class="mt-16" style="color:var(--text-2)">Contact our shop for the latest price, colour options, availability, offers and purchase details.</p>
         <div class="row mt-24" style="gap:10px;flex-wrap:wrap">
-          <a class="btn btn-lg btn-wa" target="_blank" rel="noopener" href="${Shop.whatsappLink(message)}">${icon("whatsapp")} Price & enquiry on WhatsApp</a>
+          <button class="btn btn-lg btn-wa" type="button" id="taj-phone-enquiry">${icon("whatsapp")} Request this phone on WhatsApp</button>
           <a class="btn btn-lg btn-ghost" href="#/phones">Browse more phones</a>
         </div>
       </div>
     </div>
   </section>`;
-  return { title: p.model + " — " + s.name, html, mount() {} };
+  return { title: p.model + " — " + s.name, html, mount(root) {
+    const button=root.querySelector("#taj-phone-enquiry");
+    if(!button)return;
+    button.addEventListener("click",async()=>{
+      if(button.disabled)return;
+      button.disabled=true;button.textContent="Preparing your request…";
+      try{
+        const session=await window.TAJ_AUTH?.session();
+        if(!session?.user){sessionStorage.setItem("taj.afterLogin",location.hash||("#/phones/"+p.id));toast("Please login or create your account before sending a tracked phone enquiry.");location.hash="#/login";return;}
+        const profile=await window.TAJ_AUTH.profile();
+        const name=String(profile?.display_name||session.user.user_metadata?.display_name||session.user.user_metadata?.name||"").trim();
+        const phone=String(profile?.phone||session.user.user_metadata?.phone||"").replace(/\D/g,"").slice(-10);
+        if(!name||! /^[6-9]\d{9}$/.test(phone)){
+          toast("Your account needs a name and valid contact mobile number before this enquiry can be saved.","err");
+          location.hash="#/account";return;
+        }
+        const order={id:uid("TAJ"),type:"phone",status:"pending",createdAt:Date.now(),updatedAt:Date.now(),
+          customer:{name,phone,email:session.user.email||"",city:profile?.city||"",state:profile?.state||""},
+          items:[{label:p.brand+" "+p.model+" phone enquiry",sub:(p.variant||"Price and availability enquiry")+" · "+(p.availability||"availability to confirm"),qty:1,price:Number(p.price||0)}],
+          amount:Number(p.price||0),emi:null,
+          meta:{requestType:"Phone enquiry",sourcePage:"#/phones/"+p.id,enquiryChannel:"WhatsApp",marketingOptIn:false}};
+        Store.add(order);
+        await Shop.openOrderWhatsApp(order,()=>{location.hash="#/order/"+order.id});
+      }catch(error){console.error("TAJ phone enquiry:",error);toast(error?.message||"Could not prepare the phone enquiry. Please try again.","err");}
+      finally{button.disabled=false;button.textContent="Request this phone on WhatsApp";}
+    });
+  }};
 };
 
 /* =====================================================================
@@ -1325,13 +1350,14 @@ Views.account = function () {
         const local=Store.all().filter(o=>o.accountId===user.id&&!o.cloudOrderId);
         count.textContent="Online orders ("+cloud.length+") · This-device requests ("+local.length+")";
         const cloudHtml=cloud.length?cloud.map(o=>'<article class="taj-customer-order"><div class="row-between" style="gap:10px;align-items:flex-start;flex-wrap:wrap"><div><strong>'+esc(o.item_summary||o.order_type||"Shop request")+'</strong><div class="small">Reference: '+esc(o.public_reference||o.id)+'</div><div class="small mono">Tracking: '+esc(o.tracking_code||"Not assigned yet")+'</div></div><span class="badge '+esc(o.status||"pending")+'">'+esc(o.status||"pending")+'</span></div><div class="small mt-8">Placed: '+(o.created_at?fmtDate(o.created_at):"—")+' · Amount: '+(o.amount==null?"To be confirmed":money(o.amount))+'</div><a class="btn btn-sm btn-ghost mt-8" href="#/track">Track an order</a></article>').join(""):'<div class="empty">No online orders are linked to this account yet.</div>';
-        const localHtml=local.length?'<h3 class="h3 mt-16">Older requests saved on this device ('+local.length+')</h3><p class="small mt-8">These records are available only in this browser and are not shared with the shop database.</p>'+local.map(o=>{const messages=Array.isArray(o.messages)?o.messages:[];return '<article class="taj-customer-order"><div class="row-between" style="gap:10px;flex-wrap:wrap"><div><strong>'+esc((o.items?.[0]||{}).label||o.type||"Request")+'</strong><div class="small">Local reference: '+esc(o.id)+'</div></div><span class="badge '+esc(o.status||"pending")+'">'+esc(o.status||"pending")+'</span></div><div class="small mt-8">Placed: '+fmtDate(o.createdAt)+' · Amount: '+money(o.amount||0)+'</div><div class="taj-customer-thread mt-12"><strong>Messages saved on this device</strong>'+(messages.length?messages.map(m=>'<div class="taj-thread-message '+(m.sender==="admin"?"from-admin":"from-customer")+'"><div class="small"><strong>'+(m.sender==="admin"?"Shop admin":"You")+'</strong> · '+fmtDate(m.createdAt)+'</div><div>'+esc(m.body)+'</div></div>').join(""):'<p class="small mt-8">No local messages.</p>')+'</div><form class="taj-customer-message-form mt-12" data-local-order="'+esc(o.id)+'"><label class="field"><span>Local note / message</span><textarea class="input" name="message" rows="2" maxlength="2000" required></textarea></label><button class="btn btn-sm" type="submit">Save note on this device</button></form></article>';}).join(""):'';
+        const localHtml=local.length?'<h3 class="h3 mt-16">Older requests saved on this device ('+local.length+')</h3><p class="small mt-8">These records are available only in this browser and are not shared with the shop database.</p>'+local.map(o=>{const messages=Array.isArray(o.messages)?o.messages:[];return '<article class="taj-customer-order"><div class="row-between" style="gap:10px;flex-wrap:wrap"><div><strong>'+esc((o.items?.[0]||{}).label||o.type||"Request")+'</strong><div class="small">Local reference: '+esc(o.id)+'</div></div><span class="badge '+esc(o.status||"pending")+'">'+esc(o.status||"pending")+'</span></div><div class="small mt-8">Placed: '+fmtDate(o.createdAt)+' · Amount: '+money(o.amount||0)+'</div><div class="small mt-8">This request is only stored in this browser. Syncing creates a shared shop record linked to your signed-in account; it does not send another WhatsApp message.</div><button type="button" class="btn btn-sm mt-8" data-sync-local-order="'+esc(o.id)+'">Sync this request with TAJ</button><div class="taj-customer-thread mt-12"><strong>Messages saved on this device</strong>'+(messages.length?messages.map(m=>'<div class="taj-thread-message '+(m.sender==="admin"?"from-admin":"from-customer")+'"><div class="small"><strong>'+(m.sender==="admin"?"Shop admin":"You")+'</strong> · '+fmtDate(m.createdAt)+'</div><div>'+esc(m.body)+'</div></div>').join(""):'<p class="small mt-8">No local messages.</p>')+'</div><form class="taj-customer-message-form mt-12" data-local-order="'+esc(o.id)+'"><label class="field"><span>Local note / message</span><textarea class="input" name="message" rows="2" maxlength="2000" required></textarea></label><button class="btn btn-sm" type="submit">Save note on this device</button></form></article>';}).join(""):'';
         const cloudThreads=cloud.map(o=>{const msgs=cloudMessages[o.id]||[];return '<article class="taj-customer-order mt-12"><strong>Messages for '+esc(o.public_reference||o.id)+'</strong><div class="taj-customer-thread mt-8">'+(msgs.map(m=>'<div class="taj-thread-message '+(m.sender_role==="admin"?"from-admin":"from-customer")+'"><div class="small"><strong>'+(m.sender_role==="admin"?"TAJ COMMUNICATION":"You")+'</strong> · '+fmtDate(m.created_at)+'</div><div>'+esc(m.message)+'</div></div>').join("")||'<p class="small">No messages yet.</p>')+'</div><form class="taj-customer-message-form mt-12" data-cloud-order="'+esc(o.id)+'"><label class="field"><span>Reply to TAJ about this order</span><textarea class="input" name="message" rows="2" maxlength="2000" required></textarea></label><button class="btn btn-sm" type="submit">Send private message</button></form></article>'}).join("");
         host.innerHTML='<section><h3 class="h3">Online order history</h3><div class="taj-customer-orders mt-12">'+cloudHtml+'</div>'+cloudThreads+'</section>'+localHtml;
       }catch(error){host.innerHTML='<div class="taj-auth-notice is-visible" role="alert">Could not load your online orders: '+esc(error.message||"Unknown error")+'. Your older local requests may still be available after refreshing.</div>';}
     };
     logout?.addEventListener("click",async()=>{logout.disabled=true;logout.textContent="Logging out…";try{await TajAccounts.logout();toast("Logged out successfully.");location.hash="#/home";}catch(error){toast(error.message||"Logout failed.","err");logout.disabled=false;logout.textContent="Logout";}});
     refresh?.addEventListener("click",load);
+    host.addEventListener("click",async e=>{const b=e.target.closest("[data-sync-local-order]");if(!b)return;const id=b.dataset.syncLocalOrder,order=Store.get(id);if(!order||order.accountId!==user.id||order.cloudOrderId){toast("This local request is no longer available to sync.","err");return;}b.disabled=true;b.textContent="Syncing securely…";try{const session=await window.TAJ_AUTH.session();if(!session||session.user.id!==user.id)throw new Error("Please sign in to the same customer account again.");const profile=await window.TAJ_AUTH.profile();const account=TajAccounts.current()||{};const name=String(profile?.display_name||session.user.user_metadata?.display_name||session.user.user_metadata?.name||order.customer?.name||account.name||"").trim();const profilePhone=String(profile?.phone||session.user.user_metadata?.phone||account.phone||"").replace(/\D/g,"").slice(-10);const orderPhone=String(order.customer?.phone||"").replace(/\D/g,"").slice(-10);const phone=order.type==="recharge"?profilePhone:(profilePhone||orderPhone);if(!name)throw new Error("Add your name to your customer profile before syncing.");if(!/^[6-9]\d{9}$/.test(phone))throw new Error("Add a valid contact mobile number to your customer profile before syncing.");const items=Array.isArray(order.items)?order.items:[];const summary=items.map(x=>String(x.label||"Service request")+(x.sub?" — "+String(x.sub):"")+" x"+Number(x.qty||1)).join(", ").slice(0,1500)||"Shop request";const cloud=await window.TAJ_ORDERS.create({order_type:order.type||"support",item_summary:summary,customer_name:name,customer_phone:phone,amount:Number(order.amount||0),details:{local_reference:String(order.id),items,customer:{...(order.customer||{}),name,phone,email:session.user.email||""},account:{user_id:session.user.id,email:session.user.email||"",name,phone},meta:order.meta||{},emi:order.emi||null,source:"customer-account-local-request-sync"}});order.localReference=order.id;order.id=cloud.public_reference||order.id;order.cloudOrderId=cloud.id;order.trackingNumber=cloud.tracking_code||order.trackingNumber;order.cloudCreatedAt=cloud.created_at;Store.mem=Store.read();Store.write();toast("Request synced to TAJ. It is now visible in your online history and the admin Orders page.");await load();}catch(error){console.error("TAJ local request sync failed:",error);toast(error.message||"Could not sync this request. Please retry.","err");b.disabled=false;b.textContent="Sync this request with TAJ";}});
     host.addEventListener("submit",e=>{const form=e.target.closest("[data-local-order]");if(!form)return;e.preventDefault();const id=form.dataset.localOrder,message=String(new FormData(form).get("message")||"").trim(),order=Store.get(id);if(!order||order.accountId!==user.id){toast("Local order not found.","err");return;}if(!message||message.length>2000){toast("Enter a note up to 2,000 characters.","err");return;}Store.addMessage(id,"customer",message);toast("Note saved on this device.");load();});
     const cloudNoticeHost=root.querySelector("#taj-cloud-notifications");
     const loadCloudNotices=async()=>{if(!cloudNoticeHost)return;try{const session=await window.TAJ_AUTH.session();if(!session){cloudNoticeHost.innerHTML="";return;}const r=await window.TAJ_DB.from("customer_notifications").select("id,title,message,notification_type,created_at,read_at").eq("customer_user_id",session.user.id).order("created_at",{ascending:false}).limit(40);if(r.error)throw r.error;cloudNoticeHost.innerHTML=(r.data||[]).map(n=>'<article class="taj-notice-card"><div class="row-between"><strong>'+esc(n.title)+'</strong><span class="small">'+(n.read_at?"Read":"New")+'</span></div><p class="mt-8">'+esc(n.message)+'</p><div class="small mt-8">'+fmtDate(n.created_at)+'</div>'+(n.read_at?"":'<button type="button" class="btn btn-sm btn-ghost mt-8" data-notice-read="'+esc(n.id)+'">Mark as read</button>')+'</article>').join("")||'<p class="small">No shared shop updates yet.</p>';}catch(error){cloudNoticeHost.innerHTML='<p class="small">Shared updates unavailable: '+esc(error.message||"Please refresh.")+'</p>';}}
