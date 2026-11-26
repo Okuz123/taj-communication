@@ -1,0 +1,15 @@
+/* V52 — announcement visibility, smooth continuous ticker and admin live preview */
+.taj-live-broadcast{display:flex!important;align-items:center!important;gap:12px!important;width:100%;min-height:46px;box-sizing:border-box;overflow:hidden!important;padding:8px 16px;background:#fff1e9;color:#713b2a;border-top:1px solid #ffd7c7;border-bottom:1px solid #ffd7c7}
+.taj-live-broadcast>b{flex:0 0 auto;font-size:18px}
+.taj-broadcast-track{display:block;flex:1 1 auto;min-width:0;overflow:hidden;white-space:nowrap}
+.taj-broadcast-track span{display:inline-block;width:max-content;max-width:none;white-space:nowrap;will-change:transform;animation:tajV52Ticker 22s linear infinite;padding-right:2rem}
+.taj-live-broadcast:hover .taj-broadcast-track span{animation-play-state:paused}
+.taj-live-broadcast>a{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:0 15px;border-radius:999px;background:#e96343;color:#fff;font-weight:800;text-decoration:none;white-space:nowrap}
+@keyframes tajV52Ticker{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+.v52-broadcast-preview-panel{margin-top:18px}
+.v52-broadcast-preview{overflow:hidden;border:1px dashed #aab9ca;border-radius:14px;background:#f6f8fb;padding:12px}
+.v52-broadcast-preview .taj-live-broadcast{border-radius:10px;box-shadow:0 5px 16px rgba(20,43,74,.08)}
+.v52-broadcast-preview[data-enabled="false"] .taj-live-broadcast{opacity:.65}
+.v52-broadcast-preview[data-enabled="false"]::after{content:"Preview only — turn on “Show broadcast on website” to publish";display:block;margin-top:8px;color:#64748b;font-size:12px;font-weight:700}
+@media(max-width:640px){.taj-live-broadcast{min-height:44px;gap:8px;padding:7px 10px;font-size:12px}.taj-live-broadcast>a{min-height:32px;padding:0 11px;font-size:11px}.taj-broadcast-track span{animation-duration:18s}}
+@media(prefers-reduced-motion:reduce){.taj-broadcast-track span{animation:none!important;transform:none!important}}
