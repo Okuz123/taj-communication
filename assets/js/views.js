@@ -785,7 +785,7 @@ Views.checkout = function (id) {
     title: "Checkout — " + p.model,
     html,
     mount(root) {
-      $("#co-form", root).addEventListener("submit", (e) => {
+      $("#co-form", root).addEventListener("submit", async (e) => {
         e.preventDefault();
         const v = formValues(e.target);
         const errs = {};
@@ -806,9 +806,18 @@ Views.checkout = function (id) {
           meta: { phoneId: p.id, payment: v.payment, delivery: v.delivery, exchange: v.exchange, note: v.note, marketingOptIn: !!v.marketingOptIn }
         };
         Store.add(order);
-        Shop.openOrderWhatsApp(order);
-        toast("Order placed — " + order.id);
-        location.hash = "#/order/" + order.id;
+        const submitButton=e.target.querySelector('button[type="submit"]');
+        if(submitButton){submitButton.disabled=true;submitButton.textContent="Saving your order…";}
+        try{
+          if(!window.TAJ_LAST_ORDER_PROMISE)throw new Error("The online order service is unavailable. Please try again.");
+          await window.TAJ_LAST_ORDER_PROMISE;
+          toast("Your phone order request was submitted to TAJ COMMUNICATION.");
+          location.hash = "#/order/" + encodeURIComponent(order.id);
+        }catch(error){
+          console.error("TAJ phone order submission:",error);
+          toast(error?.message||"Your order could not be submitted. Please try again.","err");
+          if(submitButton){submitButton.disabled=false;submitButton.textContent="Place order";}
+        }
       });
     }
   };
