@@ -5,8 +5,8 @@
 window.Views = window.Views || {};
 
 window.TajDesign = {
-  get(){const defaults={primary:"#c8102e",dark:"#8f0d24",border:"#e7a6b1",surface:"#ffffff",radius:"16",logoUrl:""};let local={};try{local=JSON.parse(localStorage.getItem("taj.design.v1")||"{}");}catch(e){}const shared=window.TAJ_CLOUD_V27?.getPublicSettings?.().design||{};return Object.assign({},defaults,local,shared);},
-  apply(){const d=this.get(),root=document.documentElement,valid=(v,f)=>/^#[0-9a-f]{6}$/i.test(v||"")?v:f;const primary=valid(d.primary,"#c8102e"),dark=valid(d.dark,"#8f0d24"),border=valid(d.border,"#e7a6b1"),surface=valid(d.surface,"#ffffff");root.style.setProperty("--primary",primary);root.style.setProperty("--primary-ink",dark);root.style.setProperty("--line",border);root.style.setProperty("--line-soft",border+"55");root.style.setProperty("--surface",surface);root.style.setProperty("--r-lg",Math.max(10,Math.min(24,Number(d.radius)||16))+"px");root.style.setProperty("--r",Math.max(8,Math.min(22,Number(d.radius)||16))+"px");}
+  get(){const defaults={primary:"#e34d64",dark:"#b82e49",border:"#f2c4cc",surface:"#ffffff",radius:"18",logoUrl:""};let local={};try{local=JSON.parse(localStorage.getItem("taj.design.v1")||"{}");}catch(e){}const shared=window.TAJ_CLOUD_V27?.getPublicSettings?.().design||{};return Object.assign({},defaults,local,shared);},
+  apply(){const d=this.get(),root=document.documentElement,valid=(v,f)=>/^#[0-9a-f]{6}$/i.test(v||"")?v:f;const primary=valid(d.primary,"#e34d64"),dark=valid(d.dark,"#b82e49"),border=valid(d.border,"#f2c4cc"),surface=valid(d.surface,"#ffffff");root.style.setProperty("--primary",primary);root.style.setProperty("--primary-ink",dark);root.style.setProperty("--line",border);root.style.setProperty("--line-soft",border+"55");root.style.setProperty("--surface",surface);root.style.setProperty("--r-lg",Math.max(10,Math.min(24,Number(d.radius)||16))+"px");root.style.setProperty("--r",Math.max(8,Math.min(22,Number(d.radius)||16))+"px");}
 };
 
 
@@ -118,6 +118,7 @@ window.App = (function () {
     guide: () => Views.guide(),
     privacy: () => Views.privacy(),
     account: () => Views.account(),
+    orders: () => Views.orders(),
     admin: () => Admin.view()
   };
 
@@ -126,6 +127,7 @@ window.App = (function () {
     { path: "#/sim", label: "New SIM", key: "sim" },
     { path: "#/phones", label: "Phones", key: "phones" },
     { path: "#/track", label: "Track order", key: "track" },
+    { path: "#/orders", label: "Order history", key: "orders" },
     { path: "#/guide", label: "How to use", key: "guide" },
     { path: "#/contact", label: "Contact", key: "contact" }
   ];
@@ -156,7 +158,7 @@ window.App = (function () {
         ${NAV.map((n) => `<a href="${n.path}" class="${active(n.key)}">${n.label}</a>`).join("")}
       </nav>
       <div class="header-actions">
-        ${TajAccounts.current() ? `<a class="btn btn-sm taj-account-link" href="#/account">My Account</a>` : `<a class="btn btn-sm btn-ghost taj-account-link" href="#/login">Login</a><a class="btn btn-sm taj-account-link" href="#/register">Register</a>`}<a class="btn btn-sm taj-alert-link" id="taj-alert-link" href="#/account" aria-label="View shop alerts"><span aria-hidden="true">🔔</span><span>Alerts</span><span class="taj-alert-count" id="taj-alert-count" hidden></span></a>
+        ${TajAccounts.current() ? `<a class="btn btn-sm taj-account-link" href="#/account">My Account</a><a class="btn btn-sm btn-ghost taj-account-link" href="#/orders">Orders</a>` : `<a class="btn btn-sm btn-ghost taj-account-link" href="#/login">Login</a><a class="btn btn-sm taj-account-link" href="#/register">Register</a>`}<a class="btn btn-sm taj-alert-link" id="taj-alert-link" href="#/account" aria-label="View shop alerts"><span aria-hidden="true">🔔</span><span>Alerts</span><span class="taj-alert-count" id="taj-alert-count" hidden></span></a>
         <label class="language-wrap" aria-label="Choose website language"><span class="language-label">Language</span><select id="language-select" aria-label="Select language"><option value="en">EN</option><option value="hi">हिन्दी</option></select></label>
         <div class="header-contact"><a href="tel:+917780812646">${icon("phoneCall")} <span>+91 77808 12646</span></a><a href="tel:+919797816686">${icon("user")} <span>+91 97978 16686</span></a></div>
         <button class="menu-btn" id="menu-btn" aria-label="Open menu">${icon("menu")}</button>
@@ -195,6 +197,7 @@ window.App = (function () {
             <li><a href="#/phones">Buy a phone</a></li>
             <li><a href="#/apply">Phone on EMI</a></li>
             <li><a href="#/track">Track my order</a></li>
+            <li><a href="#/orders">Order history</a></li>
           </ul>
         </div>
 
@@ -290,7 +293,7 @@ window.App = (function () {
       <a href="#/home" class="${name === "home" ? "active" : ""}">Home</a>
       ${NAV.map((n) => `<a href="${n.path}" class="${name === n.key ? "active" : ""}">${n.label}</a>`).join("")}
       ${TajAccounts.current()
-        ? `<a href="#/account" class="${name === "account" ? "active" : ""}">My account</a><button type="button" class="btn btn-ghost btn-block" id="taj-drawer-logout">Logout</button>`
+        ? `<a href="#/account" class="${name === "account" ? "active" : ""}">My account</a><a href="#/orders" class="${name === "orders" ? "active" : ""}">Order history</a><button type="button" class="btn btn-ghost btn-block" id="taj-drawer-logout">Logout</button>`
         : `<a href="#/login" class="${name === "login" ? "active" : ""}">Customer login</a><a href="#/register" class="${name === "register" ? "active" : ""}">Create account</a>`}
       <a href="#/admin" class="${name === "admin" ? "active" : ""}">Admin panel</a>
       <div class="drawer-foot">
@@ -308,7 +311,7 @@ window.App = (function () {
     mobile.className = "mobile-service-nav";
     const activeName = parse().name;
     mobile.innerHTML = [
-      ["home","Home","home"],["recharge","Recharge","recharge"],["sim","SIM","sim"],["phones","Phones","smartphone"],["contact","Contact","mapPin"]
+      ["home","Home","home"],["recharge","Recharge","recharge"],["sim","SIM","sim"],["phones","Phones","smartphone"],TajAccounts.current()?["orders","Orders","package"]:["track","Track","search"]
     ].map(([path,label,ico]) => `<a class="${activeName===path?'active':''}" href="#/${path}">${icon(ico)}<span>${label}</span></a>`).join("");
     document.body.querySelector(".mobile-service-nav")?.remove();
     document.body.appendChild(mobile);
@@ -465,6 +468,8 @@ window.App = (function () {
     } catch (error) {
       console.warn("Shared site settings unavailable:", error);
     }
+    // Re-apply the final shared palette after the cloud settings have loaded.
+    window.TajDesign?.apply();
     render();
     // Use the same shared publishing settings that the owner edits in the admin panel.
     if (parse().name !== "admin") window.TAJ_CLOUD_V27?.showPublicPopup?.();
