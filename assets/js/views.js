@@ -1337,7 +1337,7 @@ function tajAuthPageMarkup(mode){
   </form>`:`<form id="taj-login-form" class="taj-auth-form">
     <div class="taj-auth-field"><label for="taj-login-email">EMAIL ADDRESS</label><input id="taj-login-email" name="email" type="email" autocomplete="username" required maxlength="254" placeholder="you@example.com"></div>
     <div class="taj-auth-field"><label for="taj-login-password">PASSWORD</label><div class="taj-auth-password"><input id="taj-login-password" name="password" type="password" autocomplete="current-password" required placeholder="Enter your password"><button type="button" data-password-toggle="taj-login-password" aria-label="Show password" aria-pressed="false">◎</button></div></div>
-    <div class="taj-auth-options"><label class="taj-auth-check"><input type="checkbox" name="remember" checked><span>Remember me on this device</span></label><a href="#" id="taj-customer-forgot">Forgot password?</a></div>
+    <div class="taj-auth-options"><span>Secure customer sign-in</span><a href="#" id="taj-customer-forgot">Forgot password?</a></div>
     <button class="taj-auth-submit" type="submit"><span>Sign in</span><span>↗</span></button>
     <div id="taj-login-notice" class="taj-auth-notice" role="status" aria-live="polite"></div>
   </form>`;
