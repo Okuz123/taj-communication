@@ -391,6 +391,8 @@ window.App = (function () {
   };
 
   function render() {
+    const viewEl = $("#view");
+    try {
     const { name, param } = parse();
     let view = null;
 
@@ -402,7 +404,6 @@ window.App = (function () {
     else view = Views.home();
 
     current = view;
-    const viewEl = $("#view");
     viewEl.innerHTML = view.html;
     const pendingForm=sessionStorage.getItem('taj.pendingForm');
     if(pendingForm && name!=='login' && name!=='register'){
@@ -424,6 +425,16 @@ window.App = (function () {
     if (window.bindLocationFields) window.bindLocationFields(viewEl);
     chrome();
     if (current && current !== undefined) window.scrollTo({ top: 0, behavior: "auto" });
+    } catch (error) {
+      console.error("TAJ route render failed:", error);
+      if (viewEl) {
+        const detail = window.esc ? window.esc(error && error.message ? error.message : "Unknown rendering error") : "The dashboard could not be drawn.";
+        const adminRoute = parse().name === "admin";
+        viewEl.innerHTML = '<section class="taj-render-failure" role="alert"><div class="taj-render-failure-card"><p class="taj-render-failure-kicker">TAJ COMMUNICATION · '+(adminRoute?'ADMIN DASHBOARD':'WEBSITE')+'</p><h1>'+(adminRoute?'Admin dashboard could not load':'This page could not load')+'</h1><p>The page encountered a display error. Your saved orders and customer records have not been deleted by this message.</p><details><summary>Technical details</summary><code>'+detail+'</code></details><div class="taj-render-failure-actions"><button type="button" id="taj-render-retry">Try again</button><a href="#/home">Return to homepage</a></div></div></section>';
+        const retry = viewEl.querySelector("#taj-render-retry");
+        retry?.addEventListener("click", () => window.location.reload());
+      }
+    }
   }
 
   function installOrderLoginGuard(){
