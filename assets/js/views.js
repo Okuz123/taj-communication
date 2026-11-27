@@ -1284,49 +1284,21 @@ Views.contact = function () {
 window.TajAuthVisual = function () {
   return `<aside class="taj-auth-visual" aria-label="TAJ illuminated lamp illustration">
     <div class="taj-auth-glow"></div>
-    <svg class="taj-auth-lamp" viewBox="0 0 360 440" role="img" aria-label="A warm illuminated desk lamp">
-      <defs>
-        <linearGradient id="tajLampMetal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#080a0e"/><stop offset=".25" stop-color="#777f8c"/><stop offset=".5" stop-color="#1b2029"/><stop offset=".78" stop-color="#555e6a"/><stop offset="1" stop-color="#080a0e"/></linearGradient>
-        <linearGradient id="tajLampShade" x1="0" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#65707d"/><stop offset=".5" stop-color="#242a34"/><stop offset="1" stop-color="#07090e"/></linearGradient>
-        <linearGradient id="tajLampGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1b7"/><stop offset=".5" stop-color="#e8b451"/><stop offset="1" stop-color="#80501b"/></linearGradient>
-        <radialGradient id="tajLampBulb"><stop offset="0" stop-color="#fffbe7"/><stop offset=".45" stop-color="#ffe3a0"/><stop offset="1" stop-color="#d98b25"/></radialGradient>
-        <filter id="tajLampBlur"><feGaussianBlur stdDeviation="18"/></filter>
-      </defs>
-      <ellipse cx="157" cy="405" rx="120" ry="17" fill="#000" opacity=".6"/>
-      <ellipse cx="176" cy="200" rx="100" ry="95" fill="#ffbb45" opacity=".28" filter="url(#tajLampBlur)"/>
-      <path d="M112 145 L25 380 Q155 425 300 380 L240 145Z" fill="#ffbd54" opacity=".11"/>
-      <ellipse cx="150" cy="395" rx="102" ry="23" fill="#080a0e" stroke="#333944" stroke-width="4"/>
-      <ellipse cx="150" cy="390" rx="91" ry="17" fill="url(#tajLampMetal)" stroke="#737a84" stroke-width="2"/>
-      <path d="M143 382 L111 244" stroke="url(#tajLampMetal)" stroke-width="17" stroke-linecap="round"/>
-      <circle cx="111" cy="244" r="18" fill="#11151b" stroke="#59616d" stroke-width="4"/><circle cx="111" cy="244" r="10" fill="url(#tajLampGold)"/>
-      <path d="M111 244 L173 119" stroke="url(#tajLampMetal)" stroke-width="16" stroke-linecap="round"/>
-      <circle cx="173" cy="119" r="17" fill="#10141b" stroke="#525a65" stroke-width="3"/><circle cx="173" cy="119" r="9" fill="url(#tajLampGold)"/>
-      <path d="M105 112 C110 62 143 29 183 30 C222 31 247 65 252 113 L231 153 Q178 177 126 151Z" fill="url(#tajLampShade)" stroke="#626c79" stroke-width="2"/>
-      <path d="M105 112 Q178 154 252 113 L231 153 Q178 177 126 151Z" fill="#080a0e"/>
-      <ellipse cx="178" cy="131" rx="74" ry="25" fill="url(#tajLampGold)"/><ellipse cx="178" cy="129" rx="65" ry="19" fill="#191918"/>
-      <ellipse cx="178" cy="130" rx="23" ry="11" fill="url(#tajLampBulb)"/>
-      <path d="M178 135 L180 231" stroke="#d7a846" stroke-width="2.5" stroke-linecap="round"/><path d="M180 231 L180 288" stroke="#d7a846" stroke-width="3.5" stroke-linecap="round"/><circle cx="180" cy="298" r="10" fill="url(#tajLampGold)" stroke="#fff0bd" stroke-width="2"/>
-      <circle cx="180" cy="244" r="15" fill="#080a0e" stroke="#454b55" stroke-width="3"/><circle cx="180" cy="244" r="9" fill="none" stroke="url(#tajLampGold)" stroke-width="4"/>
-    </svg>
+    <div class="taj-auth-lamp-stage">
+      <div class="taj-luma-lamp" aria-label="Desk lamp with pull cord">
+        <div class="taj-luma-glow"></div><div class="taj-luma-shade"></div><div class="taj-luma-collar"></div>
+        <div class="taj-luma-stem"></div><div class="taj-luma-base"></div><div class="taj-luma-pull"></div>
+        <button class="taj-auth-rope-pull" type="button" data-taj-pull-rope aria-label="Pull to switch lamp on" aria-pressed="false">
+          <span class="taj-auth-rope-hit"></span><span class="taj-auth-rope-label">PULL TO SWITCH ON</span>
+        </button>
+      </div>
+    </div>
+    <div class="taj-auth-visual-copy"><div class="taj-auth-visual-eyebrow">A BRIGHTER SPACE</div><h2>Good to see<br>you again.</h2><p>Your TAJ account is ready. Sign in and pick up where you left off.</p></div>
     <button class="taj-auth-rope-pull" type="button" data-taj-pull-rope aria-expanded="false"><span class="taj-auth-rope-label">PULL THE ROPE</span><span class="taj-auth-rope-knob">↓</span></button><div class="taj-auth-visual-caption"><span class="taj-auth-status-dot"></span> SECURE CONNECTION <span>✦</span></div>
     <p>YOUR SHOPPING, YOUR SPACE.</p>
   </aside>`;
 };
 document.addEventListener("click", function(event){
-  const pull=event.target.closest("[data-taj-pull-rope]");
-  if(pull){
-    const stage=pull.closest(".taj-auth-stage");
-    if(stage){
-      stage.classList.add("taj-auth-awake");
-      pull.setAttribute("aria-expanded","true");
-      pull.querySelector(".taj-auth-rope-label").textContent="LAMP SWITCHED ON";
-      const reveal=stage.querySelector("[data-taj-reveal]");
-      if(reveal){reveal.hidden=false;reveal.setAttribute("aria-hidden","false");}
-      const form=stage.querySelector("[data-taj-form]");
-      if(form){form.hidden=false;form.setAttribute("aria-hidden","false");}
-    }
-    return;
-  }
   const toggle=event.target.closest("[data-password-toggle]");
   if(!toggle)return;
   const input=document.getElementById(toggle.getAttribute("data-password-toggle"));
@@ -1337,6 +1309,7 @@ document.addEventListener("click", function(event){
   toggle.setAttribute("aria-pressed",show?"true":"false");
   toggle.textContent=show?"◉":"◎";
 });
+
 function tajAuthPageMarkup(mode){
   const signup=mode==="signup";
   const form=signup?`<form id="taj-register-form" class="taj-auth-form">
@@ -1359,13 +1332,13 @@ function tajAuthPageMarkup(mode){
     <div class="taj-auth-topbar"><a class="taj-auth-brand" href="#/home"><span>✳</span> TAJ COMMUNICATION<span class="taj-auth-brand-dot">.</span></a><span>YOUR CONNECTION, YOUR WAY</span></div>
     <div class="taj-auth-layout">${window.TajAuthVisual()}
       <section class="taj-auth-panel">
-        <div class="taj-auth-eyebrow"><i></i> CUSTOMER ACCOUNT</div><p class="taj-auth-pull-hint">Pull the lamp rope to reveal your secure sign-in options.</p>
+        <div class="taj-auth-eyebrow"><i></i> CUSTOMER ACCOUNT</div>
         <h1>${signup?"Create your":"Welcome back to"}<br><span>${signup?"TAJ account.":"TAJ COMMUNICATION."}</span></h1>
         <p class="taj-auth-subtitle">${signup?"Create your account to keep your requests and order updates together.":"Sign in securely to view your orders and manage your TAJ account."}</p>
-        <div class="taj-auth-choice" data-taj-reveal hidden aria-hidden="true"><p>Choose the access you need</p><a href="#/login">Customer login</a><a href="#/register">Create account</a><a href="#/admin">Admin login</a></div><div data-taj-form hidden aria-hidden="true"><div class="taj-auth-tabs"><a class="${signup?"":"active"}" href="#/login">Sign in</a><a class="${signup?"active":""}" href="#/register">Create account</a></div>
+        <div class="taj-auth-tabs"><a class="${signup?"":"active"}" href="#/login">Sign in</a><a class="${signup?"active":""}" href="#/register">Create account</a></div>
         ${form}
         <p class="taj-auth-bottom">${signup?'Already have an account? <a href="#/login">Sign in</a>.':'New to TAJ? <a href="#/register">Create an account</a>.'} <a href="#/home">Browse shop</a></p>
-        <p class="taj-auth-admin-link"><a href="#/admin">Admin sign in</a></p>
+        
         <p class="taj-auth-privacy">◇ YOUR PASSWORD IS PRIVATE · NEVER SHARE IT WITH ANYONE</p></div>
       </section>
     </div>
