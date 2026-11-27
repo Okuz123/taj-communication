@@ -108,3 +108,16 @@
  .taj-auth-field>input,.taj-auth-phone,.taj-auth-password{min-height:49px}
  .taj-auth-footer{font-size:8px!important;letter-spacing:.6px!important}
 }
+
+/* Rope handle is positioned on the lamp's hanging pull-cord */
+.taj-auth-visual{position:relative!important}
+.taj-auth-rope-pull{position:absolute!important;top:59%!important;left:calc(50% + 18px)!important;transform:translateX(-50%)!important;display:flex!important;flex-direction:column!important;gap:5px!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+.taj-auth-rope-pull:before{content:"";display:block;width:2px;height:26px;background:linear-gradient(#ffe8ad,#b77a2d);box-shadow:0 0 7px rgba(255,207,120,.45)}
+.taj-auth-rope-knob{width:23px!important;height:23px!important;border:2px solid #fff0c4!important;box-shadow:0 0 12px rgba(255,196,95,.65)}
+.taj-auth-rope-label{margin-top:3px;padding:5px 8px;border:1px solid rgba(241,196,113,.55);border-radius:20px;background:#111722;color:#ffe0a0;font-size:8px;white-space:nowrap;letter-spacing:1px}
+.taj-auth-panel h1,.taj-auth-panel h1 span{color:#f7f4ec!important}
+.taj-auth-panel h1 span{color:#f2c36d!important}
+.taj-auth-subtitle,.taj-auth-bottom,.taj-auth-privacy,.taj-auth-options,.taj-auth-pull-hint,.taj-auth-visual>p{color:#c2cbd7!important}
+.taj-auth-field>input,.taj-auth-phone input,.taj-auth-password input,.taj-auth-field input.input{background:#111a27!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+.taj-auth-field input::placeholder,.taj-auth-phone input::placeholder,.taj-auth-password input::placeholder{color:#aab6c6!important;opacity:1!important;-webkit-text-fill-color:#aab6c6!important}
+.taj-auth-choice a{color:#fff!important}
