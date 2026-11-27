@@ -107,3 +107,10 @@ header#header,.header{background:rgba(12,16,24,.97)!important;color:#f4f1e9!impo
  #view .brand-logos{grid-template-columns:repeat(3,minmax(0,1fr))!important}
  #view .brand-logo{min-width:0!important;padding:12px 6px!important;font-size:12px!important}
 }
+
+/* Keep authentication fields bright like the supplied reference, with readable text */
+.taj-auth-field input,.taj-auth-field input.input,.taj-auth-password input,.taj-auth-phone input{background:#fff!important;color:#182233!important;-webkit-text-fill-color:#182233!important;border:1px solid #c7d0dc!important}
+.taj-auth-field input::placeholder,.taj-auth-password input::placeholder,.taj-auth-phone input::placeholder{color:#647286!important;-webkit-text-fill-color:#647286!important;opacity:1!important}
+.taj-auth-password button{background:#111a27!important;color:#f2ca7b!important;border:1px solid #3c495c!important}
+.taj-auth-field small{color:#b9c4d1!important}
+.taj-auth-check{color:#dce3eb!important}
