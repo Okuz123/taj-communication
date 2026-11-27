@@ -1279,73 +1279,136 @@ Views.contact = function () {
    CUSTOMER ACCOUNT SCREENS — local demo auth (no OTP)
    For public launch replace this browser-only account store with hosted auth.
    ===================================================================== */
+
+/* TAJ V56 — premium customer authentication presentation. Existing Supabase auth calls are preserved. */
+window.TajAuthVisual = function () {
+  return `<aside class="taj-auth-visual" aria-label="TAJ illuminated lamp illustration">
+    <div class="taj-auth-glow"></div>
+    <svg class="taj-auth-lamp" viewBox="0 0 360 440" role="img" aria-label="A warm illuminated desk lamp">
+      <defs>
+        <linearGradient id="tajLampMetal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#080a0e"/><stop offset=".25" stop-color="#777f8c"/><stop offset=".5" stop-color="#1b2029"/><stop offset=".78" stop-color="#555e6a"/><stop offset="1" stop-color="#080a0e"/></linearGradient>
+        <linearGradient id="tajLampShade" x1="0" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#65707d"/><stop offset=".5" stop-color="#242a34"/><stop offset="1" stop-color="#07090e"/></linearGradient>
+        <linearGradient id="tajLampGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1b7"/><stop offset=".5" stop-color="#e8b451"/><stop offset="1" stop-color="#80501b"/></linearGradient>
+        <radialGradient id="tajLampBulb"><stop offset="0" stop-color="#fffbe7"/><stop offset=".45" stop-color="#ffe3a0"/><stop offset="1" stop-color="#d98b25"/></radialGradient>
+        <filter id="tajLampBlur"><feGaussianBlur stdDeviation="18"/></filter>
+      </defs>
+      <ellipse cx="157" cy="405" rx="120" ry="17" fill="#000" opacity=".6"/>
+      <ellipse cx="176" cy="200" rx="100" ry="95" fill="#ffbb45" opacity=".28" filter="url(#tajLampBlur)"/>
+      <path d="M112 145 L25 380 Q155 425 300 380 L240 145Z" fill="#ffbd54" opacity=".11"/>
+      <ellipse cx="150" cy="395" rx="102" ry="23" fill="#080a0e" stroke="#333944" stroke-width="4"/>
+      <ellipse cx="150" cy="390" rx="91" ry="17" fill="url(#tajLampMetal)" stroke="#737a84" stroke-width="2"/>
+      <path d="M143 382 L111 244" stroke="url(#tajLampMetal)" stroke-width="17" stroke-linecap="round"/>
+      <circle cx="111" cy="244" r="18" fill="#11151b" stroke="#59616d" stroke-width="4"/><circle cx="111" cy="244" r="10" fill="url(#tajLampGold)"/>
+      <path d="M111 244 L173 119" stroke="url(#tajLampMetal)" stroke-width="16" stroke-linecap="round"/>
+      <circle cx="173" cy="119" r="17" fill="#10141b" stroke="#525a65" stroke-width="3"/><circle cx="173" cy="119" r="9" fill="url(#tajLampGold)"/>
+      <path d="M105 112 C110 62 143 29 183 30 C222 31 247 65 252 113 L231 153 Q178 177 126 151Z" fill="url(#tajLampShade)" stroke="#626c79" stroke-width="2"/>
+      <path d="M105 112 Q178 154 252 113 L231 153 Q178 177 126 151Z" fill="#080a0e"/>
+      <ellipse cx="178" cy="131" rx="74" ry="25" fill="url(#tajLampGold)"/><ellipse cx="178" cy="129" rx="65" ry="19" fill="#191918"/>
+      <ellipse cx="178" cy="130" rx="23" ry="11" fill="url(#tajLampBulb)"/>
+      <path d="M178 135 L180 231" stroke="#d7a846" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="180" cy="244" r="15" fill="#080a0e" stroke="#454b55" stroke-width="3"/><circle cx="180" cy="244" r="9" fill="none" stroke="url(#tajLampGold)" stroke-width="4"/>
+    </svg>
+    <div class="taj-auth-visual-caption"><span class="taj-auth-status-dot"></span> SECURE CONNECTION <span>✦</span></div>
+    <p>YOUR SHOPPING, YOUR SPACE.</p>
+  </aside>`;
+};
+document.addEventListener("click", function(event){
+  const toggle=event.target.closest("[data-password-toggle]");
+  if(!toggle)return;
+  const input=document.getElementById(toggle.getAttribute("data-password-toggle"));
+  if(!input)return;
+  const show=input.type==="password";
+  input.type=show?"text":"password";
+  toggle.setAttribute("aria-label",show?"Hide password":"Show password");
+  toggle.setAttribute("aria-pressed",show?"true":"false");
+  toggle.textContent=show?"◉":"◎";
+});
+function tajAuthPageMarkup(mode){
+  const signup=mode==="signup";
+  const form=signup?`<form id="taj-register-form" class="taj-auth-form">
+    <div class="taj-auth-field"><label for="taj-reg-name">FULL NAME</label><input id="taj-reg-name" name="name" autocomplete="name" required maxlength="80" placeholder="Your full name"></div>
+    <div class="taj-auth-field"><label for="taj-reg-phone">MOBILE NUMBER</label><div class="taj-auth-phone"><span>+91</span><input id="taj-reg-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" required minlength="10" maxlength="10" pattern="[6-9][0-9]{9}" placeholder="10-digit mobile number"></div></div>
+    <div class="taj-auth-field"><label for="taj-reg-email">EMAIL ADDRESS</label><input id="taj-reg-email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com"></div>
+    <div class="taj-auth-field"><label for="taj-reg-password">CREATE PASSWORD</label><div class="taj-auth-password"><input id="taj-reg-password" name="password" type="password" autocomplete="new-password" required minlength="10" placeholder="Create a strong password"><button type="button" data-password-toggle="taj-reg-password" aria-label="Show password" aria-pressed="false">◎</button></div><small>10+ characters with uppercase, lowercase, number and symbol.</small></div>
+    <div class="taj-auth-field"><label for="taj-reg-confirm">CONFIRM PASSWORD</label><div class="taj-auth-password"><input id="taj-reg-confirm" name="confirm" type="password" autocomplete="new-password" required minlength="10" placeholder="Enter password again"><button type="button" data-password-toggle="taj-reg-confirm" aria-label="Show password" aria-pressed="false">◎</button></div></div>
+    <label class="taj-auth-check"><input name="terms" type="checkbox" required><span>I agree to the website terms and privacy notice.</span></label>
+    <button class="taj-auth-submit" type="submit"><span id="taj-register-submit-text">Create account</span><span>↗</span></button>
+    <div id="taj-register-notice" class="taj-auth-notice" role="status" aria-live="polite"></div>
+  </form>`:`<form id="taj-login-form" class="taj-auth-form">
+    <div class="taj-auth-field"><label for="taj-login-email">EMAIL ADDRESS</label><input id="taj-login-email" name="email" type="email" autocomplete="username" required maxlength="254" placeholder="you@example.com"></div>
+    <div class="taj-auth-field"><label for="taj-login-password">PASSWORD</label><div class="taj-auth-password"><input id="taj-login-password" name="password" type="password" autocomplete="current-password" required placeholder="Enter your password"><button type="button" data-password-toggle="taj-login-password" aria-label="Show password" aria-pressed="false">◎</button></div></div>
+    <div class="taj-auth-options"><label class="taj-auth-check"><input type="checkbox" name="remember" checked><span>Remember me on this device</span></label><a href="#" id="taj-customer-forgot">Forgot password?</a></div>
+    <button class="taj-auth-submit" type="submit"><span>Sign in</span><span>↗</span></button>
+    <div id="taj-login-notice" class="taj-auth-notice" role="status" aria-live="polite"></div>
+  </form>`;
+  return `<section class="taj-auth-stage"><div class="taj-auth-frame">
+    <div class="taj-auth-topbar"><a class="taj-auth-brand" href="#/home"><span>✳</span> TAJ COMMUNICATION<span class="taj-auth-brand-dot">.</span></a><span>YOUR CONNECTION, YOUR WAY</span></div>
+    <div class="taj-auth-layout">${window.TajAuthVisual()}
+      <section class="taj-auth-panel">
+        <div class="taj-auth-eyebrow"><i></i> CUSTOMER ACCOUNT</div>
+        <h1>${signup?"Create your":"Welcome back to"}<br><span>${signup?"TAJ account.":"TAJ COMMUNICATION."}</span></h1>
+        <p class="taj-auth-subtitle">${signup?"Create your account to keep your requests and order updates together.":"Sign in securely to view your orders and manage your TAJ account."}</p>
+        <div class="taj-auth-tabs"><a class="${signup?"":"active"}" href="#/login">Sign in</a><a class="${signup?"active":""}" href="#/register">Create account</a></div>
+        ${form}
+        <p class="taj-auth-bottom">${signup?'Already have an account? <a href="#/login">Sign in</a>.':'New to TAJ? <a href="#/register">Create an account</a>.'} <a href="#/home">Browse shop</a></p>
+        <p class="taj-auth-admin-link"><a href="#/admin">Admin sign in</a></p>
+        <p class="taj-auth-privacy">◇ YOUR PASSWORD IS PRIVATE · NEVER SHARE IT WITH ANYONE</p>
+      </section>
+    </div>
+    <footer class="taj-auth-footer"><span>© 2026 TAJ COMMUNICATION</span><span>SECURE CUSTOMER ACCESS ✦</span></footer>
+  </div></section>`;
+}
+
+
 Views.register = function () {
   const signedIn=TajAccounts.current();
-  if(signedIn)return {title:"Account already signed in — TAJ COMMUNICATION",html:`<section class="section wrap taj-auth-page"><div class="taj-auth-card"><div class="eyebrow">CUSTOMER ACCOUNT</div><h1 class="h1">You are already signed in</h1><p class="lead mt-8">Your TAJ account is active. Log out before creating or using another account.</p><a class="btn btn-block mt-16" href="#/account">Go to My Account</a><button class="btn btn-ghost btn-block mt-8" id="taj-register-logout" type="button">Logout</button></div></section>`,mount(root){root.querySelector("#taj-register-logout")?.addEventListener("click",async e=>{const b=e.currentTarget;b.disabled=true;b.textContent="Logging out…";try{await TajAccounts.logout();toast("Logged out successfully.");location.hash="#/register";}catch(error){toast(error.message||"Logout failed.","err");b.disabled=false;b.textContent="Logout";}})}};
-  const html = `<section class="section wrap taj-auth-page"><div class="taj-auth-card"><div class="eyebrow">TAJ COMMUNICATION · CUSTOMER ACCOUNT</div><h1 class="h1 mt-8">Create your account</h1><p class="lead mt-8">Create an account with your name, 10-digit mobile number, email address and password.</p><div class="taj-auth-benefits"><span>✓ Save your requests</span><span>✓ View order history</span><span>✓ Request eligible changes</span></div><form id="taj-register-form" class="stack mt-20"><label>Full name<input name="name" autocomplete="name" required maxlength="80" placeholder="Your full name"></label><label>Mobile number <span class="taj-phone-input"><span>+91</span><input name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" required minlength="10" maxlength="10" pattern="[6-9][0-9]{9}" placeholder="10-digit mobile number"></span></label><label>Email address<input name="email" type="email" autocomplete="email" required placeholder="you@example.com"></label><label>Create password<input name="password" type="password" autocomplete="new-password" required minlength="10" placeholder="At least 10 characters"></label><label>Confirm password<input name="confirm" type="password" autocomplete="new-password" required minlength="10" placeholder="Enter password again"></label><label class="taj-check"><input name="terms" type="checkbox" required> <span>I agree to the website terms and privacy notice.</span></label><button class="btn btn-block" type="submit">Create account</button></form><div id="taj-register-notice" class="taj-auth-notice" role="status"></div><p class="small mt-16">Already have an account? <a href="#/login">Login</a>. <a href="#/home">Browse website</a> · <a href="#/guide">How to use</a>.</p><p class="small">Use at least 10 characters with uppercase, lowercase, a number and a symbol. Your password is never shown to authorised shop staff.</p></div></section>`;
-  return { title: "Create account — TAJ COMMUNICATION", html, mount(root) {
-    const f=root.querySelector('#taj-register-form');
-    f?.addEventListener('submit',async e=>{
+  if(signedIn)return {title:"Account already signed in — TAJ COMMUNICATION",html:`<section class="taj-auth-stage"><div class="taj-auth-card"><h1>You are already signed in</h1><p>Your TAJ account is active on this device.</p><a class="taj-auth-submit" href="#/account">Go to My Account</a><button class="btn btn-ghost btn-block mt-8" id="taj-register-logout" type="button">Logout</button></div></section>`,mount(root){root.querySelector("#taj-register-logout")?.addEventListener("click",async e=>{const b=e.currentTarget;b.disabled=true;try{await TajAccounts.logout();location.hash="#/register";}catch(error){toast(error.message||"Logout failed.","err");b.disabled=false;}})}};
+  return {title:"Create account — TAJ COMMUNICATION",html:tajAuthPageMarkup("signup"),mount(root){
+    const f=root.querySelector("#taj-register-form");
+    f?.addEventListener("submit",async e=>{
       e.preventDefault();
-      const fd=new FormData(f),notice=root.querySelector('#taj-register-notice');
-      const name=String(fd.get('name')||'').trim();
-      const phone=String(fd.get('phone')||'').replace(/\D/g,'');
-      const email=String(fd.get('email')||'').trim().toLowerCase();
-      const pw=String(fd.get('password')||'');
-      const confirmPw=String(fd.get('confirm')||'');
-      notice.textContent='';
-      if(pw!==confirmPw){notice.textContent='Passwords do not match.';notice.classList.add('is-visible');return;}
-      if(!/^[6-9]\d{9}$/.test(phone)){notice.textContent='Enter a valid 10-digit Indian mobile number.';notice.classList.add('is-visible');return;}
-      if(!email||!Validate.email(email)){notice.textContent='Enter a valid email address.';notice.classList.add('is-visible');return;}
-      notice.textContent='Creating your account…';notice.classList.add('is-visible');
+      const fd=new FormData(f),notice=root.querySelector("#taj-register-notice");
+      const name=String(fd.get("name")||"").trim(),phone=String(fd.get("phone")||"").replace(/\D/g,""),email=String(fd.get("email")||"").trim().toLowerCase(),pw=String(fd.get("password")||""),confirmPw=String(fd.get("confirm")||"");
+      if(pw!==confirmPw){notice.textContent="Passwords do not match.";notice.classList.add("is-visible");return;}
+      if(!/^[6-9]\d{9}$/.test(phone)){notice.textContent="Enter a valid 10-digit Indian mobile number.";notice.classList.add("is-visible");return;}
+      if(!email||!Validate.email(email)){notice.textContent="Enter a valid email address.";notice.classList.add("is-visible");return;}
+      notice.textContent="Creating your account…";notice.classList.add("is-visible");
+      const submit=f.querySelector('button[type="submit"]');submit.disabled=true;
       try{
-        const result=await TajAccounts.register({name,phone,email,password:pw,city:String(fd.get("city")||"").trim(),state:String(fd.get("state")||"").trim()});
-        if(result.requiresEmailConfirmation){
-          notice.textContent='Account created. Check your email for the Supabase confirmation link, then return here and log in with your email and password.';
-          f.reset();
-          return;
-        }
-        toast('Account created successfully');
-        location.hash='#/account';
-      }catch(err){notice.textContent=err.message||'Could not create account.';}
+        const result=await TajAccounts.register({name,phone,email,password:pw});
+        if(result.requiresEmailConfirmation){notice.textContent="Account created. Check your email for the Supabase confirmation link, then return here and sign in.";f.reset();return;}
+        toast("Account created successfully");location.hash="#/account";
+      }catch(err){notice.textContent=err.message||"Could not create account.";submit.disabled=false;}
     });
   }};
 };
-
 Views.guide = function () {
   const html=`<section class="section wrap taj-auth-page"><div class="taj-auth-card" style="width:min(100%,760px)"><div class="eyebrow">TAJ COMMUNICATION · QUICK START</div><h1 class="h1 mt-8">How to use the website</h1><p class="lead mt-8">A short guide for first-time visitors. You can skip this guide and continue browsing at any time.</p><div class="taj-guide-steps"><article><strong>1. Browse services</strong><p>Explore phones, recharge and SIM services from the navigation.</p></article><article><strong>2. Create an account</strong><p>Use your name, unique 10-digit Indian mobile number, unique email address and a strong password.</p></article><article><strong>3. Place an order</strong><p>Sign in before submitting an order. Review the details before confirming.</p></article><article><strong>4. Track your requests</strong><p>Open My Account to see your own order history and status updates.</p></article><article><strong>5. Need help?</strong><p>Use Contact to reach the shop. Never share your password with anyone, including support staff.</p></article></div><div class="row" style="flex-wrap:wrap;margin-top:18px"><a class="btn" href="#/register">Create account</a><a class="btn btn-ghost" href="#/home">Skip guide and browse</a></div></div></section>`;
   return {title:'How to use TAJ COMMUNICATION',html,mount(){}};
 };
 
+
 Views.login = function () {
   const signedIn=TajAccounts.current();
-  if(signedIn)return {title:"Already signed in — TAJ COMMUNICATION",html:`<section class="section wrap taj-auth-page"><div class="taj-auth-card"><h1 class="h1">You are already signed in</h1><p class="lead mt-8">Your account is active on this device.</p><a class="btn btn-block mt-16" href="#/account">Go to My Account</a><button class="btn btn-ghost btn-block mt-8" id="taj-login-logout" type="button">Logout</button></div></section>`,mount(root){root.querySelector("#taj-login-logout")?.addEventListener("click",async e=>{const b=e.currentTarget;b.disabled=true;b.textContent="Logging out…";try{await TajAccounts.logout();toast("Logged out successfully.");location.hash="#/login";}catch(error){toast(error.message||"Logout failed.","err");b.disabled=false;b.textContent="Logout";}})}};
-  const html = `<section class="section wrap taj-auth-page"><div class="taj-auth-card"><div class="eyebrow">TAJ COMMUNICATION · CUSTOMER ACCOUNT</div><h1 class="h1 mt-8">Welcome back</h1><p class="lead mt-8">Login with the email address used when you created your account.</p><form id="taj-login-form" class="stack mt-20"><label>Email address<input name="email" type="email" autocomplete="username" required placeholder="you@example.com"></label><label>Password<input name="password" type="password" autocomplete="current-password" required placeholder="Your password"></label><button class="btn btn-block" type="submit">Login</button></form><p class="small mt-12"><a href="#" id="taj-customer-forgot">Forgot your password?</a></p><div id="taj-login-notice" class="taj-auth-notice" role="status"></div><p class="small mt-16">New to TAJ? <a href="#/register">Create an account</a>. <a href="#/home">Browse website</a> · <a href="#/guide">How to use</a>.</p></div></section>`;
-  return { title: "Customer login — TAJ COMMUNICATION", html, mount(root) {
-    root.querySelector('#taj-login-form')?.addEventListener('submit',async e=>{
-      e.preventDefault();
-      const fd=new FormData(e.currentTarget),n=root.querySelector('#taj-login-notice');
-      n.textContent='Signing in…';n.classList.add('is-visible');
+  if(signedIn)return {title:"Already signed in — TAJ COMMUNICATION",html:`<section class="taj-auth-stage"><div class="taj-auth-card"><h1>You are already signed in</h1><p>Your account is active on this device.</p><a class="taj-auth-submit" href="#/account">Go to My Account</a><button class="btn btn-ghost btn-block mt-8" id="taj-login-logout" type="button">Logout</button></div></section>`,mount(root){root.querySelector("#taj-login-logout")?.addEventListener("click",async e=>{const b=e.currentTarget;b.disabled=true;try{await TajAccounts.logout();location.hash="#/login";}catch(error){toast(error.message||"Logout failed.","err");b.disabled=false;}})}};
+  return {title:"Customer login — TAJ COMMUNICATION",html:tajAuthPageMarkup("login"),mount(root){
+    root.querySelector("#taj-login-form")?.addEventListener("submit",async e=>{
+      e.preventDefault();const fd=new FormData(e.currentTarget),notice=root.querySelector("#taj-login-notice"),submit=e.currentTarget.querySelector('button[type="submit"]');
+      notice.textContent="Signing in…";notice.classList.add("is-visible");submit.disabled=true;
       try{
-        await TajAccounts.login(String(fd.get('email')||''),String(fd.get('password')||''));
-        toast('Login successful');
-        const back=sessionStorage.getItem('taj.afterLogin')||'#/account';
-        sessionStorage.removeItem('taj.afterLogin');
-        location.hash=back.replace(/^#/,'');
-      }catch(err){n.textContent=err.message||'Login failed.';}
+        await TajAccounts.login(String(fd.get("email")||""),String(fd.get("password")||""));
+        toast("Login successful");const back=sessionStorage.getItem("taj.afterLogin")||"#/account";sessionStorage.removeItem("taj.afterLogin");location.hash=back.replace(/^#/,"");
+      }catch(err){notice.textContent=err.message||"Login failed.";submit.disabled=false;}
     });
-    root.querySelector('#taj-customer-forgot')?.addEventListener('click', async e => {
-      e.preventDefault();
-      const email = String(root.querySelector('#taj-login-form [name="email"]')?.value || '').trim();
-      const notice = root.querySelector('#taj-login-notice');
-      if (!email) { notice.textContent = 'Enter your email address first, then choose Forgot your password.'; notice.classList.add('is-visible'); return; }
-      notice.textContent = 'Requesting a password-reset email…'; notice.classList.add('is-visible');
-      try { await window.TAJ_AUTH.resetPassword(email); notice.textContent = 'If an account exists for that email, Supabase will send a password-reset link. Check your inbox and spam folder.'; }
-      catch (err) { notice.textContent = err.message || 'Could not request password reset.'; }
+    root.querySelector("#taj-customer-forgot")?.addEventListener("click",async e=>{
+      e.preventDefault();const email=String(root.querySelector("#taj-login-form [name='email']")?.value||"").trim(),notice=root.querySelector("#taj-login-notice");
+      if(!email){notice.textContent="Enter your email address first, then choose Forgot password.";notice.classList.add("is-visible");return;}
+      notice.textContent="Requesting a password-reset email…";notice.classList.add("is-visible");
+      try{await window.TAJ_AUTH.resetPassword(email);notice.textContent="If an account exists for that email, Supabase will send a password-reset link. Check your inbox and spam folder.";}
+      catch(err){notice.textContent=err.message||"Could not request password reset.";}
     });
   }};
 };
-
 Views.resetPassword = function () {
   const html = `<section class="section wrap taj-auth-page"><div class="taj-auth-card"><div class="eyebrow">TAJ COMMUNICATION · ACCOUNT SECURITY</div><h1 class="h1 mt-8">Reset password</h1><p class="lead mt-8">Open this page from the password-reset email sent by TAJ COMMUNICATION.</p><form id="taj-reset-password-form" class="stack mt-20"><label>New password<input name="password" type="password" autocomplete="new-password" minlength="10" required placeholder="At least 10 characters"></label><label>Confirm new password<input name="confirm" type="password" autocomplete="new-password" minlength="10" required placeholder="Enter it again"></label><button class="btn btn-block" type="submit">Save new password</button></form><div id="taj-reset-notice" class="taj-auth-notice" role="status"></div><p class="small mt-16"><a href="#/login">Return to login</a></p></div></section>`;
   return { title:'Reset password — TAJ COMMUNICATION', html, mount(root) {
