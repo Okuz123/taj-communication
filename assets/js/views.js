@@ -1282,49 +1282,23 @@ Views.contact = function () {
 
 /* TAJ V56 — premium customer authentication presentation. Existing Supabase auth calls are preserved. */
 window.TajAuthVisual = function () {
-  return `<aside class="taj-auth-visual" aria-label="TAJ illuminated lamp illustration">
-    <div class="taj-auth-glow"></div>
-    <svg class="taj-auth-lamp" viewBox="0 0 360 440" role="img" aria-label="A warm illuminated desk lamp">
-      <defs>
-        <linearGradient id="tajLampMetal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#080a0e"/><stop offset=".25" stop-color="#777f8c"/><stop offset=".5" stop-color="#1b2029"/><stop offset=".78" stop-color="#555e6a"/><stop offset="1" stop-color="#080a0e"/></linearGradient>
-        <linearGradient id="tajLampShade" x1="0" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#65707d"/><stop offset=".5" stop-color="#242a34"/><stop offset="1" stop-color="#07090e"/></linearGradient>
-        <linearGradient id="tajLampGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1b7"/><stop offset=".5" stop-color="#e8b451"/><stop offset="1" stop-color="#80501b"/></linearGradient>
-        <radialGradient id="tajLampBulb"><stop offset="0" stop-color="#fffbe7"/><stop offset=".45" stop-color="#ffe3a0"/><stop offset="1" stop-color="#d98b25"/></radialGradient>
-        <filter id="tajLampBlur"><feGaussianBlur stdDeviation="18"/></filter>
-      </defs>
-      <ellipse cx="157" cy="405" rx="120" ry="17" fill="#000" opacity=".6"/>
-      <ellipse cx="176" cy="200" rx="100" ry="95" fill="#ffbb45" opacity=".28" filter="url(#tajLampBlur)"/>
-      <path d="M112 145 L25 380 Q155 425 300 380 L240 145Z" fill="#ffbd54" opacity=".11"/>
-      <ellipse cx="150" cy="395" rx="102" ry="23" fill="#080a0e" stroke="#333944" stroke-width="4"/>
-      <ellipse cx="150" cy="390" rx="91" ry="17" fill="url(#tajLampMetal)" stroke="#737a84" stroke-width="2"/>
-      <path d="M143 382 L111 244" stroke="url(#tajLampMetal)" stroke-width="17" stroke-linecap="round"/>
-      <circle cx="111" cy="244" r="18" fill="#11151b" stroke="#59616d" stroke-width="4"/><circle cx="111" cy="244" r="10" fill="url(#tajLampGold)"/>
-      <path d="M111 244 L173 119" stroke="url(#tajLampMetal)" stroke-width="16" stroke-linecap="round"/>
-      <circle cx="173" cy="119" r="17" fill="#10141b" stroke="#525a65" stroke-width="3"/><circle cx="173" cy="119" r="9" fill="url(#tajLampGold)"/>
-      <path d="M105 112 C110 62 143 29 183 30 C222 31 247 65 252 113 L231 153 Q178 177 126 151Z" fill="url(#tajLampShade)" stroke="#626c79" stroke-width="2"/>
-      <path d="M105 112 Q178 154 252 113 L231 153 Q178 177 126 151Z" fill="#080a0e"/>
-      <ellipse cx="178" cy="131" rx="74" ry="25" fill="url(#tajLampGold)"/><ellipse cx="178" cy="129" rx="65" ry="19" fill="#191918"/>
-      <ellipse cx="178" cy="130" rx="23" ry="11" fill="url(#tajLampBulb)"/>
-      <path d="M178 135 L180 231" stroke="#d7a846" stroke-width="2.5" stroke-linecap="round"/><path d="M180 231 L180 288" stroke="#d7a846" stroke-width="3.5" stroke-linecap="round"/><circle cx="180" cy="298" r="10" fill="url(#tajLampGold)" stroke="#fff0bd" stroke-width="2"/>
-      <circle cx="180" cy="244" r="15" fill="#080a0e" stroke="#454b55" stroke-width="3"/><circle cx="180" cy="244" r="9" fill="none" stroke="url(#tajLampGold)" stroke-width="4"/>
-    </svg>
-    <button class="taj-auth-rope-pull" type="button" data-taj-pull-rope aria-expanded="false"><span class="taj-auth-rope-label">PULL THE ROPE</span><span class="taj-auth-rope-knob">↓</span></button><div class="taj-auth-visual-caption"><span class="taj-auth-status-dot"></span> SECURE CONNECTION <span>✦</span></div>
-    <p>YOUR SHOPPING, YOUR SPACE.</p>
-  </aside>`;
+  return `<section class="taj-auth-visual">
+    <div class="taj-auth-brand">taj<span>.</span></div>
+    <div class="taj-auth-lamp-stage"><div class="taj-auth-lamp" id="taj-auth-lamp" aria-label="Desk lamp">
+      <div class="taj-auth-lamp-glow"></div><div class="taj-auth-lamp-shade"></div><div class="taj-auth-lamp-collar"></div>
+      <div class="taj-auth-lamp-stem"></div><div class="taj-auth-lamp-base"></div><div class="taj-auth-lamp-pull"></div>
+    </div></div>
+    <div class="taj-auth-visual-copy"><div class="taj-auth-eyebrow">A brighter space</div><h1>Good to see<br>you again.</h1><p>Your TAJ Communication account is ready. Sign in and pick up where you left off.</p></div>
+    <button class="taj-auth-lamp-toggle" id="taj-auth-lamp-toggle" type="button" aria-pressed="false">Turn lamp on ↗</button>
+  </section>`;
 };
 document.addEventListener("click", function(event){
-  const pull=event.target.closest("[data-taj-pull-rope]");
-  if(pull){
-    const stage=pull.closest(".taj-auth-stage");
-    if(stage){
-      stage.classList.add("taj-auth-awake");
-      pull.setAttribute("aria-expanded","true");
-      pull.querySelector(".taj-auth-rope-label").textContent="LAMP SWITCHED ON";
-      const reveal=stage.querySelector("[data-taj-reveal]");
-      if(reveal){reveal.hidden=false;reveal.setAttribute("aria-hidden","false");}
-      const form=stage.querySelector("[data-taj-form]");
-      if(form){form.hidden=false;form.setAttribute("aria-hidden","false");}
-    }
+  const lampToggle=event.target.closest("#taj-auth-lamp-toggle");
+  if(lampToggle){
+    const lamp=document.getElementById("taj-auth-lamp");
+    const on=lamp?.classList.toggle("on")||false;
+    lampToggle.textContent=on?"Turn lamp off ↗":"Turn lamp on ↗";
+    lampToggle.setAttribute("aria-pressed",String(on));
     return;
   }
   const toggle=event.target.closest("[data-password-toggle]");
@@ -1340,40 +1314,34 @@ document.addEventListener("click", function(event){
 function tajAuthPageMarkup(mode){
   const signup=mode==="signup";
   const form=signup?`<form id="taj-register-form" class="taj-auth-form">
-    <div class="taj-auth-field"><label for="taj-reg-name">FULL NAME</label><input id="taj-reg-name" name="name" autocomplete="name" required maxlength="80" placeholder="Your full name"></div>
-    <div class="taj-auth-field"><label for="taj-reg-phone">MOBILE NUMBER</label><div class="taj-auth-phone"><span>+91</span><input id="taj-reg-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" required minlength="10" maxlength="10" pattern="[6-9][0-9]{9}" placeholder="10-digit mobile number"></div></div>
-    <div class="taj-auth-field"><label for="taj-reg-email">EMAIL ADDRESS</label><input id="taj-reg-email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com"></div>
-    <div class="taj-auth-field"><label for="taj-reg-password">CREATE PASSWORD</label><div class="taj-auth-password"><input id="taj-reg-password" name="password" type="password" autocomplete="new-password" required minlength="10" placeholder="Create a strong password"><button type="button" data-password-toggle="taj-reg-password" aria-label="Show password" aria-pressed="false">◎</button></div><small>10+ characters with uppercase, lowercase, number and symbol.</small></div>
-    <div class="taj-auth-field"><label for="taj-reg-confirm">CONFIRM PASSWORD</label><div class="taj-auth-password"><input id="taj-reg-confirm" name="confirm" type="password" autocomplete="new-password" required minlength="10" placeholder="Enter password again"><button type="button" data-password-toggle="taj-reg-confirm" aria-label="Show password" aria-pressed="false">◎</button></div></div>
+    <div class="taj-auth-field"><label for="taj-reg-name">Full name</label><input id="taj-reg-name" name="name" autocomplete="name" required maxlength="80" placeholder="Your full name"></div>
+    <div class="taj-auth-field"><label for="taj-reg-phone">Mobile number</label><div class="taj-auth-phone"><span>+91</span><input id="taj-reg-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" required minlength="10" maxlength="10" pattern="[6-9][0-9]{9}" placeholder="10-digit mobile number"></div></div>
+    <div class="taj-auth-field"><label for="taj-reg-email">Email address</label><input id="taj-reg-email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com"></div>
+    <div class="taj-auth-field"><label for="taj-reg-password">Password</label><div class="taj-auth-password"><input id="taj-reg-password" name="password" type="password" autocomplete="new-password" required minlength="10" placeholder="Create a strong password"><button type="button" data-password-toggle="taj-reg-password" aria-label="Show password" aria-pressed="false">SHOW</button></div><small>Use 10+ characters with uppercase, lowercase, number and symbol.</small></div>
+    <div class="taj-auth-field"><label for="taj-reg-confirm">Confirm password</label><div class="taj-auth-password"><input id="taj-reg-confirm" name="confirm" type="password" autocomplete="new-password" required minlength="10" placeholder="Enter password again"><button type="button" data-password-toggle="taj-reg-confirm" aria-label="Show password" aria-pressed="false">SHOW</button></div></div>
     <label class="taj-auth-check"><input name="terms" type="checkbox" required><span>I agree to the website terms and privacy notice.</span></label>
-    <button class="taj-auth-submit" type="submit"><span id="taj-register-submit-text">Create account</span><span>↗</span></button>
+    <button class="taj-auth-submit" type="submit"><span>Create my account</span><span>↗</span></button>
     <div id="taj-register-notice" class="taj-auth-notice" role="status" aria-live="polite"></div>
   </form>`:`<form id="taj-login-form" class="taj-auth-form">
-    <div class="taj-auth-field"><label for="taj-login-email">EMAIL ADDRESS</label><input id="taj-login-email" name="email" type="email" autocomplete="username" required maxlength="254" placeholder="you@example.com"></div>
-    <div class="taj-auth-field"><label for="taj-login-password">PASSWORD</label><div class="taj-auth-password"><input id="taj-login-password" name="password" type="password" autocomplete="current-password" required placeholder="Enter your password"><button type="button" data-password-toggle="taj-login-password" aria-label="Show password" aria-pressed="false">◎</button></div></div>
+    <div class="taj-auth-field"><label for="taj-login-email">Email address</label><input id="taj-login-email" name="email" type="email" autocomplete="username" required maxlength="254" placeholder="you@example.com"></div>
+    <div class="taj-auth-field"><label for="taj-login-password">Password</label><div class="taj-auth-password"><input id="taj-login-password" name="password" type="password" autocomplete="current-password" required placeholder="Enter your password"><button type="button" data-password-toggle="taj-login-password" aria-label="Show password" aria-pressed="false">SHOW</button></div></div>
     <div class="taj-auth-options"><span>Secure customer sign-in</span><a href="#" id="taj-customer-forgot">Forgot password?</a></div>
-    <button class="taj-auth-submit" type="submit"><span>Sign in</span><span>↗</span></button>
+    <button class="taj-auth-submit" type="submit"><span>Log in</span><span>↗</span></button>
     <div id="taj-login-notice" class="taj-auth-notice" role="status" aria-live="polite"></div>
   </form>`;
-  return `<section class="taj-auth-stage"><div class="taj-auth-frame">
-    <div class="taj-auth-topbar"><a class="taj-auth-brand" href="#/home"><span>✳</span> TAJ COMMUNICATION<span class="taj-auth-brand-dot">.</span></a><span>YOUR CONNECTION, YOUR WAY</span></div>
-    <div class="taj-auth-layout">${window.TajAuthVisual()}
-      <section class="taj-auth-panel">
-        <div class="taj-auth-eyebrow"><i></i> CUSTOMER ACCOUNT</div><p class="taj-auth-pull-hint">Pull the lamp rope to reveal your secure sign-in options.</p>
-        <h1>${signup?"Create your":"Welcome back to"}<br><span>${signup?"TAJ account.":"TAJ COMMUNICATION."}</span></h1>
-        <p class="taj-auth-subtitle">${signup?"Create your account to keep your requests and order updates together.":"Sign in securely to view your orders and manage your TAJ account."}</p>
-        <div class="taj-auth-choice" data-taj-reveal hidden aria-hidden="true"><p>Choose the access you need</p><a href="#/login">Customer login</a><a href="#/register">Create account</a><a href="#/admin">Admin login</a></div><div data-taj-form hidden aria-hidden="true"><div class="taj-auth-tabs"><a class="${signup?"":"active"}" href="#/login">Sign in</a><a class="${signup?"active":""}" href="#/register">Create account</a></div>
-        ${form}
-        <p class="taj-auth-bottom">${signup?'Already have an account? <a href="#/login">Sign in</a>.':'New to TAJ? <a href="#/register">Create an account</a>.'} <a href="#/home">Browse shop</a></p>
-        <p class="taj-auth-admin-link"><a href="#/admin">Admin sign in</a></p>
-        <p class="taj-auth-privacy">◇ YOUR PASSWORD IS PRIVATE · NEVER SHARE IT WITH ANYONE</p></div>
-      </section>
-    </div>
-    <footer class="taj-auth-footer"><span>© 2026 TAJ COMMUNICATION</span><span>SECURE CUSTOMER ACCESS ✦</span></footer>
-  </div></section>`;
+  return `<section class="taj-auth-stage"><main class="taj-auth-frame">
+    ${window.TajAuthVisual()}
+    <section class="taj-auth-panel">
+      <div class="taj-auth-eyebrow">Welcome to TAJ</div>
+      <h2>${signup?"Create account":"Log in"}</h2>
+      <p class="taj-auth-subtitle">${signup?"Create your account to get started.":"Enter your details to access your account."}</p>
+      <div class="taj-auth-tabs" role="tablist" aria-label="Account access"><a class="${signup?"":"active"}" href="#/login" role="tab" aria-selected="${!signup}">Log in</a><a class="${signup?"active":""}" href="#/register" role="tab" aria-selected="${signup}">Create account</a></div>
+      ${form}
+      <p class="taj-auth-bottom">${signup?'Already have an account? <a href="#/login">Log in</a>':'New to TAJ? <a href="#/register">Create an account</a>'}</p>
+      <p class="taj-auth-privacy">YOUR ACCOUNT · YOUR CONNECTION</p>
+    </section>
+  </main></section>`;
 }
-
-
 Views.register = function () {
   const signedIn=TajAccounts.current();
   if(signedIn)return {title:"Account already signed in — TAJ COMMUNICATION",html:`<section class="taj-auth-stage"><div class="taj-auth-card"><h1>You are already signed in</h1><p>Your TAJ account is active on this device.</p><a class="taj-auth-submit" href="#/account">Go to My Account</a><button class="btn btn-ghost btn-block mt-8" id="taj-register-logout" type="button">Logout</button></div></section>`,mount(root){root.querySelector("#taj-register-logout")?.addEventListener("click",async e=>{const b=e.currentTarget;b.disabled=true;try{await TajAccounts.logout();location.hash="#/register";}catch(error){toast(error.message||"Logout failed.","err");b.disabled=false;}})}};
