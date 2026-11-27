@@ -1,0 +1,92 @@
+/* TAJ V62 — strict monochrome admin order-detail readability.
+   White information surfaces with black text; dark workspace remains dark.
+   Presentation-only: no event handlers, data, auth, order or notification changes. */
+.taj-admin-v18 #ad-panel-v27 .v27-detail,
+.taj-admin-v18 #ad-panel-v27 .v27-detail .v27-panel-head,
+.taj-admin-v18 #ad-panel-v27 .v27-detail .v27-profile-strip,
+.taj-admin-v18 #ad-panel-v27 .v27-detail .v27-detail-grid>div,
+.taj-admin-v18 #ad-panel-v27 .v27-detail .v27-order-history,
+.taj-admin-v18 #ad-panel-v27 .v27-detail .v27-order-extra,
+.taj-admin-v18 #ad-panel-v27 .v27-detail .v27-order-extra .v27-detail-grid>div,
+.taj-admin-v18 #ad-panel-v27 .v27-detail .v27-order-items>div,
+.taj-admin-v18 #ad-panel-v27 .v27-detail .v27-order-extra pre,
+.taj-admin-v18 #ad-panel-v27 .v27-detail .v27-thread,
+.taj-admin-v18 #ad-panel-v27 .v27-detail .v27-message,
+.taj-admin-v18 #ad-panel-v27 .v27-detail .v27-history-row,
+.taj-admin-v18 #ad-panel-v27 .v27-detail .v27-form{
+  background:#fff!important;
+  color:#111!important;
+  border-color:#d5d5d5!important;
+  box-shadow:none!important;
+}
+.taj-admin-v18 #ad-panel-v27 .v27-detail h3,
+.taj-admin-v18 #ad-panel-v27 .v27-detail h4,
+.taj-admin-v18 #ad-panel-v27 .v27-detail b,
+.taj-admin-v18 #ad-panel-v27 .v27-detail strong,
+.taj-admin-v18 #ad-panel-v27 .v27-detail label,
+.taj-admin-v18 #ad-panel-v27 .v27-detail p,
+.taj-admin-v18 #ad-panel-v27 .v27-detail small,
+.taj-admin-v18 #ad-panel-v27 .v27-detail .v27-kicker,
+.taj-admin-v18 #ad-panel-v27 .v27-detail .v27-help,
+.taj-admin-v18 #ad-panel-v27 .v27-detail .v27-history-row *,
+.taj-admin-v18 #ad-panel-v27 .v27-detail .v27-order-extra *,
+.taj-admin-v18 #ad-panel-v27 .v27-detail .v27-profile-strip *,
+.taj-admin-v18 #ad-panel-v27 .v27-detail .v27-detail-grid *{
+  color:#111!important;
+  -webkit-text-fill-color:#111!important;
+  opacity:1!important;
+  text-shadow:none!important;
+}
+.taj-admin-v18 #ad-panel-v27 .v27-detail .v27-avatar{
+  color:#fff!important;-webkit-text-fill-color:#fff!important;
+}
+.taj-admin-v18 #ad-panel-v27 .v27-detail input,
+.taj-admin-v18 #ad-panel-v27 .v27-detail select,
+.taj-admin-v18 #ad-panel-v27 .v27-detail textarea,
+.taj-admin-v18 #ad-panel-v27 .v27-detail .v27-input{
+  background:#fff!important;color:#111!important;
+  -webkit-text-fill-color:#111!important;
+  border:1px solid #777!important;box-shadow:none!important;
+}
+.taj-admin-v18 #ad-panel-v27 .v27-detail input::placeholder,
+.taj-admin-v18 #ad-panel-v27 .v27-detail textarea::placeholder{
+  color:#555!important;-webkit-text-fill-color:#555!important;opacity:1!important;
+}
+.taj-admin-v18 #ad-panel-v27 .v27-detail select option{
+  background:#fff!important;color:#111!important;
+}
+.taj-admin-v18 #ad-panel-v27 .v27-detail .v27-icon-btn,
+.taj-admin-v18 #ad-panel-v27 .v27-detail .v27-btn.secondary,
+.taj-admin-v18 #ad-panel-v27 .v27-detail button:not(.v27-btn):not(.v27-icon-btn){
+  background:#111!important;color:#fff!important;
+  -webkit-text-fill-color:#fff!important;border:1px solid #111!important;
+}
+.taj-admin-v18 #ad-panel-v27 .v27-detail .v27-btn.primary,
+.taj-admin-v18 #ad-panel-v27 .v27-detail button[type=submit]{
+  background:#fff!important;color:#111!important;
+  -webkit-text-fill-color:#111!important;border:2px solid #111!important;
+}
+.taj-admin-v18 #ad-panel-v27 .v27-detail .v27-btn.danger{
+  background:#111!important;color:#fff!important;
+  -webkit-text-fill-color:#fff!important;border:1px solid #111!important;
+}
+.taj-admin-v18 #ad-panel-v27 .v27-detail .v27-message.admin,
+.taj-admin-v18 #ad-panel-v27 .v27-detail .v27-message.customer{
+  background:#fff!important;color:#111!important;border:1px solid #ccc!important;
+}
+.taj-admin-v18 #ad-panel-v27 .v27-detail .v27-status{
+  color:#111!important;-webkit-text-fill-color:#111!important;
+  background:#eee!important;border:1px solid #777!important;
+}
+.taj-admin-v18 #ad-panel-v27 .v27-detail .v27-order-extra{
+  border:1px solid #aaa!important;border-radius:12px!important;
+}
+.taj-admin-v18 #ad-panel-v27 .v27-detail .v27-detail-grid>div,
+.taj-admin-v18 #ad-panel-v27 .v27-detail .v27-order-extra .v27-detail-grid>div{
+  min-width:0;overflow-wrap:anywhere;border:1px solid #ddd!important;
+  border-radius:10px!important;padding:12px!important;
+}
+@media(max-width:620px){
+  .taj-admin-v18 #ad-panel-v27 .v27-detail .v27-detail-grid>div{padding:10px!important}
+  .taj-admin-v18 #ad-panel-v27 .v27-detail .v27-form button{min-height:44px!important}
+}
