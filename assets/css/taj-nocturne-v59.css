@@ -46,3 +46,71 @@ a{color:#f0c777}a:hover{color:#ffe4a2}::selection{background:rgba(232,180,81,.35
 .taj-auth-admin-panel .taj-auth-form{display:grid!important}
 @media(max-width:820px){.taj-auth-visual{min-height:310px!important;max-height:310px!important}.taj-auth-lamp-stage{inset:0 0 0 36%!important;place-items:center!important}.taj-luma-lamp{transform:scale(.68)!important}.taj-auth-visual-copy{left:20px!important;bottom:22px!important;width:52%!important}.taj-auth-visual-copy h2{font-size:25px!important}.taj-auth-visual-copy p{font-size:10px!important}.taj-auth-visual-caption{display:none!important}}
 @media(max-width:480px){.taj-auth-visual{min-height:250px!important;max-height:250px!important;padding:18px!important}.taj-auth-lamp-stage{inset:0 0 0 42%!important}.taj-luma-lamp{transform:scale(.53)!important}.taj-auth-rope-pull{transform:scale(.94)!important;transform-origin:top left!important}.taj-auth-visual-copy{left:17px!important;bottom:17px!important;width:54%!important}.taj-auth-visual-copy h2{font-size:22px!important;margin:7px 0!important}.taj-auth-visual-copy p{font-size:9px!important;line-height:1.45!important}.taj-auth-visual-eyebrow{font-size:8px!important;letter-spacing:1.4px!important}}
+
+/* V60 corrective layer — unify storefront surfaces and restore contrast */
+:root{color-scheme:dark!important;--bg:#0b0e15!important;--surface:#121a26!important;--surface-2:#182231!important;--text:#f4f1e9!important;--text-2:#c5cbd4!important;--muted:#aab5c4!important;--primary:#e8b451!important;--primary-ink:#f4ce83!important}
+html,body{background:#0b0e15!important;color:#f4f1e9!important}
+#view{background:transparent!important;color:#f4f1e9!important}
+header#header,.header{background:rgba(12,16,24,.97)!important;color:#f4f1e9!important;border-bottom:1px solid #303947!important;box-shadow:0 8px 26px rgba(0,0,0,.24)!important}
+#header .logo-name,#header .logo-sub,#header .nav a,#header .hdr-call,#header .menu-btn{color:#f4f1e9!important}
+#header .logo-sub{color:#aeb9c7!important}
+#header .nav a.active,#header .nav a:hover{color:#ffda91!important;background:rgba(232,180,81,.14)!important}
+#header .menu-btn,#header .hdr-call{background:#151d29!important;border-color:#3a4657!important}
+.brand-section,.quick-links,.taj-promo-strip,#view .section,#view .section.wrap,#view .brand-section,#view .quick-links,#view .taj-promo-strip{background:transparent!important;color:#e8edf3!important}
+#view .brand-heading,#view .brand-heading h2,#view .section-head h2,#view .section-head h3,#view .section-head .h2,#view .premium-heading h1,#view .premium-heading .h1,#view .section h2,#view .section h3{color:#f2d18f!important;text-shadow:none!important}
+#view .brand-heading p,#view .section-head p,#view .section-head .sub,#view .brand-section p,#view .quick-links p{color:#bdc7d3!important}
+#view .brand-logo,#view .quick-links article,#view .quick-links a,#view .taj-promo-strip>*{background:#121a26!important;color:#f0f2f5!important;border-color:#354254!important}
+#view .brand-logo{box-shadow:0 10px 25px rgba(0,0,0,.2)!important}
+#view .brand-logo *{color:#f0f2f5!important}
+#view .shop-hero{background:radial-gradient(ellipse at 80% 10%,rgba(232,180,81,.15),transparent 38%),linear-gradient(135deg,#101722,#0c111a 68%,#151b25)!important}
+#view .shop-hero h1,#view .shop-hero h2{color:#f7f3ea!important}
+#view .shop-hero p{color:#c2cbd6!important}
+#view .shop-kicker{background:#182334!important;color:#f3d08b!important;border-color:#46546a!important}
+#view .shop-hero-art{background:#121a26!important;border-color:#344052!important}
+#view .shop-hero-meta,#view .shop-hero-meta span{color:#bdc7d3!important}
+#view .premium-page,#view .premium-card,#view .form-layout>*{background:#121a26!important;color:#edf1f5!important;border-color:#344052!important}
+#view .premium-heading .h1{color:#f2d18f!important}
+#view .premium-heading p{color:#c1cad6!important}
+#view .eyebrow{color:#e7b66c!important}
+#view .section .svc,#view .section .phone,#view .section .plan{background:#121a26!important;color:#f0f2f5!important}
+#view .svc h3,#view .phone-name,#view .plan-name,#view .step h4{color:#f7f3ea!important}
+#view .svc p,#view .svc li,#view .phone-spec,#view .plan-perks li,#view .step p{color:#bdc7d3!important}
+#footer,.footer{background:#090d14!important;color:#aeb8c6!important;border-top:1px solid #303947!important}
+.taj-auth-panel[hidden],.taj-auth-light-prompt[hidden]{display:none!important}
+.taj-auth-stage:not(.taj-auth-awake) .taj-auth-panel{display:none!important}
+.taj-auth-stage:not(.taj-auth-awake) .taj-auth-layout{grid-template-columns:minmax(0,1fr)!important}
+.taj-auth-stage:not(.taj-auth-awake) .taj-auth-visual{min-height:560px!important}
+.taj-auth-light-prompt{position:absolute!important;z-index:5!important;left:50%!important;bottom:22px!important;transform:translateX(-50%)!important;width:max-content!important;max-width:90%!important;text-align:center!important;color:#ffe0a0!important;font-size:10px!important;font-weight:850!important;letter-spacing:1.2px!important;line-height:1.8!important}
+.taj-auth-light-prompt span{font-size:8px!important;color:#b9c0ca!important;letter-spacing:1px!important}
+.taj-auth-stage:not(.taj-auth-awake) .taj-auth-visual-copy{bottom:76px!important}
+.taj-auth-stage:not(.taj-auth-awake) .taj-auth-lamp-stage{inset:20px 0 80px!important}
+.taj-auth-stage:not(.taj-auth-awake) .taj-auth-visual-caption{display:none!important}
+.taj-auth-stage.taj-auth-awake .taj-auth-light-prompt{display:none!important}
+.taj-auth-stage.taj-auth-awake .taj-auth-layout{grid-template-columns:minmax(0,1fr) minmax(360px,.9fr)!important}
+.taj-auth-stage.taj-auth-awake .taj-auth-visual{min-height:470px!important}
+.taj-auth-stage.taj-auth-awake .taj-auth-light-prompt{display:none!important}
+.taj-auth-rope-pull{z-index:12!important;touch-action:none!important}
+.taj-auth-rope-pull:focus-visible{outline:2px solid #ffe0a0!important;outline-offset:5px!important}
+.taj-auth-visual-copy{max-width:calc(100% - 44px)!important}
+@media(max-width:820px){
+ .taj-auth-stage:not(.taj-auth-awake) .taj-auth-visual{min-height:390px!important;max-height:390px!important}
+ .taj-auth-stage:not(.taj-auth-awake) .taj-auth-layout{padding:16px!important}
+ .taj-auth-stage.taj-auth-awake .taj-auth-layout{grid-template-columns:1fr!important}
+ .taj-auth-stage.taj-auth-awake .taj-auth-visual{min-height:310px!important;max-height:310px!important}
+ .taj-auth-stage.taj-auth-awake .taj-auth-panel{display:block!important}
+}
+@media(max-width:480px){
+ .taj-auth-stage:not(.taj-auth-awake) .taj-auth-visual{min-height:350px!important;max-height:350px!important}
+ .taj-auth-stage:not(.taj-auth-awake) .taj-luma-lamp{transform:scale(.67)!important}
+ .taj-auth-stage.taj-auth-awake .taj-auth-visual{min-height:250px!important;max-height:250px!important}
+ .taj-auth-stage.taj-auth-awake .taj-auth-visual-copy{width:54%!important}
+ #view .brand-logos{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ #view .brand-logo{min-width:0!important;padding:12px 6px!important;font-size:12px!important}
+}
+
+/* Keep authentication fields bright like the supplied reference, with readable text */
+.taj-auth-field input,.taj-auth-field input.input,.taj-auth-password input,.taj-auth-phone input{background:#fff!important;color:#182233!important;-webkit-text-fill-color:#182233!important;border:1px solid #c7d0dc!important}
+.taj-auth-field input::placeholder,.taj-auth-password input::placeholder,.taj-auth-phone input::placeholder{color:#647286!important;-webkit-text-fill-color:#647286!important;opacity:1!important}
+.taj-auth-password button{background:#111a27!important;color:#f2ca7b!important;border:1px solid #3c495c!important}
+.taj-auth-field small{color:#b9c4d1!important}
+.taj-auth-check{color:#dce3eb!important}
