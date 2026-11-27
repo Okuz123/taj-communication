@@ -1294,8 +1294,8 @@ window.TajAuthVisual = function () {
       </div>
     </div>
     <div class="taj-auth-visual-copy"><div class="taj-auth-visual-eyebrow">A BRIGHTER SPACE</div><h2>Good to see<br>you again.</h2><p>Your TAJ account is ready. Sign in and pick up where you left off.</p></div>
-    <button class="taj-auth-rope-pull" type="button" data-taj-pull-rope aria-expanded="false"><span class="taj-auth-rope-label">PULL THE ROPE</span><span class="taj-auth-rope-knob">↓</span></button><div class="taj-auth-visual-caption"><span class="taj-auth-status-dot"></span> SECURE CONNECTION <span>✦</span></div>
-    <p>YOUR SHOPPING, YOUR SPACE.</p>
+    <div class="taj-auth-light-prompt" role="status">PULL THE CORD TO SWITCH ON<br><span>YOUR SECURE ACCOUNT WILL APPEAR</span></div>
+    <div class="taj-auth-visual-caption"><span class="taj-auth-status-dot"></span> SECURE CONNECTION <span>✦</span></div>
   </aside>`;
 };
 document.addEventListener("click", function(event){
