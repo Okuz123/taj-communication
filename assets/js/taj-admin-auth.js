@@ -40,10 +40,10 @@
         <div class="taj-auth-topbar"><a class="taj-auth-brand" href="#/home"><span>✳</span> TAJ COMMUNICATION<span class="taj-auth-brand-dot">.</span></a><span>OWNER ACCESS · PROTECTED</span></div>
         <div class="taj-auth-layout">${window.TajAuthVisual ? window.TajAuthVisual() : '<aside class="taj-auth-visual"><div class="taj-auth-glow"></div><div class="taj-auth-visual-caption">SECURE CONNECTION</div></aside>'}
           <section class="taj-auth-panel taj-auth-admin-panel">
-            <div class="taj-auth-eyebrow"><i></i> ADMINISTRATOR ACCESS</div>
+            <div class="taj-auth-eyebrow"><i></i> ADMINISTRATOR ACCESS</div><p class="taj-auth-pull-hint">Pull the lamp rope to reveal the secure administrator sign-in.</p>
             <h1>Welcome back<br><span>Shop owner.</span></h1>
             <p class="taj-auth-subtitle">Sign in with your authorised TAJ account. Access is verified securely against the server-side admin role.</p>
-            <form id="taj-admin-login" class="taj-auth-form">
+            <form id="taj-admin-login" class="taj-auth-form" data-taj-form hidden aria-hidden="true">
               <div class="taj-auth-field"><label for="taj-admin-email">OWNER EMAIL</label><input class="input" id="taj-admin-email" name="email" type="email" autocomplete="username" required maxlength="254" placeholder="Owner email address"></div>
               <div class="taj-auth-field"><label for="taj-admin-password">PASSWORD</label><div class="taj-auth-password"><input class="input" id="taj-admin-password" name="password" type="password" autocomplete="current-password" required placeholder="Enter admin password"><button type="button" data-password-toggle="taj-admin-password" aria-label="Show password" aria-pressed="false">◎</button></div></div>
               <p id="taj-admin-error" class="taj-auth-notice" role="alert" aria-live="polite"></p>
