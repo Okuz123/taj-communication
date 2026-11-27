@@ -36,20 +36,25 @@
   Admin.lockScreen = function () {
     return {
       title: "Secure admin login — TAJ COMMUNICATION",
-      html: `<section class="section wrap"><div class="card" style="max-width:520px;margin:28px auto">
-        <div class="info-ico" style="margin:0 auto 16px;width:58px;height:58px">${icon("shield")}</div>
-        <h2 class="h2" style="text-align:center">Admin sign in</h2>
-        <p class="small mt-8" style="text-align:center">Sign in with your authorised TAJ Supabase account. Access is checked against the server-side admin role.</p>
-        <form id="taj-admin-login" class="mt-20">
-          <label class="field-label" for="taj-admin-email">Owner email</label>
-          <input class="input" id="taj-admin-email" name="email" type="email" autocomplete="username" required maxlength="254">
-          <label class="field-label mt-12" for="taj-admin-password">Password</label>
-          <input class="input" id="taj-admin-password" name="password" type="password" autocomplete="current-password" required>
-          <p id="taj-admin-error" class="small mt-12" role="alert" style="color:#b42318"></p>
-          <p class="small mt-8"><a href="#/reset-password" id="taj-admin-forgot">Forgot admin password?</a></p>
-          <button class="btn btn-primary mt-16" id="taj-admin-submit" type="submit" style="width:100%">Sign in securely</button>
-        </form>
-        <p class="small mt-16" style="text-align:center"><a href="#/home">Return to storefront</a></p>
+      html: `<section class="taj-auth-stage taj-auth-admin-stage"><div class="taj-auth-frame">
+        <div class="taj-auth-topbar"><a class="taj-auth-brand" href="#/home"><span>✳</span> TAJ COMMUNICATION<span class="taj-auth-brand-dot">.</span></a><span>OWNER ACCESS · PROTECTED</span></div>
+        <div class="taj-auth-layout">${window.TajAuthVisual ? window.TajAuthVisual() : '<aside class="taj-auth-visual"><div class="taj-auth-glow"></div><div class="taj-auth-visual-caption">SECURE CONNECTION</div></aside>'}
+          <section class="taj-auth-panel taj-auth-admin-panel">
+            <div class="taj-auth-eyebrow"><i></i> ADMINISTRATOR ACCESS</div>
+            <h1>Welcome back<br><span>Shop owner.</span></h1>
+            <p class="taj-auth-subtitle">Sign in with your authorised TAJ account. Access is verified securely against the server-side admin role.</p>
+            <form id="taj-admin-login" class="taj-auth-form">
+              <div class="taj-auth-field"><label for="taj-admin-email">OWNER EMAIL</label><input class="input" id="taj-admin-email" name="email" type="email" autocomplete="username" required maxlength="254" placeholder="Owner email address"></div>
+              <div class="taj-auth-field"><label for="taj-admin-password">PASSWORD</label><div class="taj-auth-password"><input class="input" id="taj-admin-password" name="password" type="password" autocomplete="current-password" required placeholder="Enter admin password"><button type="button" data-password-toggle="taj-admin-password" aria-label="Show password" aria-pressed="false">◎</button></div></div>
+              <p id="taj-admin-error" class="taj-auth-notice" role="alert" aria-live="polite"></p>
+              <div class="taj-auth-options"><a href="#" id="taj-admin-forgot">Forgot admin password?</a><span>Protected admin area</span></div>
+              <button class="taj-auth-submit" id="taj-admin-submit" type="submit"><span>Sign in securely</span><span>↗</span></button>
+            </form>
+            <p class="taj-auth-bottom"><a href="#/login">Customer sign in</a> · <a href="#/home">Return to storefront</a></p>
+            <p class="taj-auth-privacy">◇ ADMIN ACCESS IS ROLE-VERIFIED · CUSTOMER ACCOUNTS CANNOT ENTER</p>
+          </section>
+        </div>
+        <footer class="taj-auth-footer"><span>© 2026 TAJ COMMUNICATION</span><span>ADMIN SECURITY ✦</span></footer>
       </div></section>`
     };
   };
