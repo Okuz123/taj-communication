@@ -7,7 +7,7 @@ const db=()=>window.TAJ_DB;
 const money=n=>"₹"+Number(n||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
 const fmt=d=>d?new Date(d).toLocaleString("en-IN"):"—";
 const toast=(m,t)=>window.toast?window.toast(m,t||""):alert(m);
-const statusLabel={submitted:"Submitted",under_review:"Under review",paid:"Paid · verified",rejected:"Rejected",cancelled:"Cancelled"};
+const statusLabel={submitted:"Submitted",under_review:"Under review",paid:"Paid · verified",rejected:"Not paid / rejected",cancelled:"Cancelled"};
 const statusClass={submitted:"submitted",under_review:"review",paid:"paid",rejected:"rejected",cancelled:"cancelled"};
 async function paymentConfig(){const r=await db().from("site_settings").select("setting_value").eq("setting_key","payment_config").maybeSingle();if(r.error)throw r.error;return r.data?.setting_value||{}}
 function paymentCard(o,sub,cfg){
