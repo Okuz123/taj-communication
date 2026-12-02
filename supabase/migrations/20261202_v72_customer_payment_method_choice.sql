@@ -1,12 +1,33 @@
 -- V72: let an authenticated customer choose UPI or pay-at-counter for their own order.
 -- This RPC cannot mark an order paid; only the admin verification flow can do that.
+-- Customers may update only the payment_method field on their own active orders.
+-- The admin RPCs and payment-verification trigger retain privileged order updates.
+revoke update on table public.shop_orders from authenticated;
+grant update (payment_method) on table public.shop_orders to authenticated;
+
+drop policy if exists "customers choose own order payment method" on public.shop_orders;
+create policy "customers choose own order payment method"
+on public.shop_orders for update to authenticated
+using (
+  customer_user_id = (select auth.uid())
+  and deleted_at is null
+  and archived_at is null
+  and lower(coalesce(status,'')) <> 'cancelled'
+)
+with check (
+  customer_user_id = (select auth.uid())
+  and deleted_at is null
+  and archived_at is null
+  and lower(coalesce(status,'')) <> 'cancelled'
+);
+
 create or replace function public.taj_customer_choose_order_payment_method(
   p_order_id uuid,
   p_method text
 )
 returns jsonb
 language plpgsql
-security definer
+security invoker
 set search_path = public, auth, pg_temp
 as $$
 declare
@@ -49,21 +70,13 @@ begin
   end if;
 
   update public.shop_orders
-  set payment_method = p_method,
-      payment_status = case
-        when payment_status = 'not_applicable' then 'unpaid'
-        else payment_status
-      end,
-      updated_at = now()
+  set payment_method = p_method
   where id = v_order.id;
 
   return jsonb_build_object(
     'order_id', v_order.id,
     'payment_method', p_method,
-    'payment_status', case
-      when v_order.payment_status = 'not_applicable' then 'unpaid'
-      else v_order.payment_status
-    end
+    'payment_status', v_order.payment_status
   );
 end;
 $$;
