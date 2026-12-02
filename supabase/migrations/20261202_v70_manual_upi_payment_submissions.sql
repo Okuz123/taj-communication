@@ -154,7 +154,7 @@ begin
          when 'cancelled' then 'The submitted payment record was cancelled by the shop.'
          when 'under_review' then 'Your UPI payment proof is under review.'
          else 'Your UPI payment submission status was updated.'
-       end,'payment_update',auth.uid());
+       end,'order_update',auth.uid());
    end if;
    insert into public.admin_audit_logs(actor_user_id,action,target_type,target_id,details)
    values(auth.uid(),'payment_submission_'||new.status,'payment_submission',new.id::text,
