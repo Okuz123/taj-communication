@@ -41,7 +41,7 @@ create policy "customers submit own payment proof" on public.payment_submissions
        and o.deleted_at is null and o.archived_at is null
        and coalesce(o.amount,0) > 0
        and abs(o.amount - amount_paid) < 0.01
-       and coalesce(o.payment_status,'unpaid') not in ('paid_upi','paid_at_counter','refunded')
+       and o.status <> 'cancelled'\n       and coalesce(o.payment_status,'unpaid') not in ('paid_upi','paid_at_counter','refunded')
    )
  );
 drop policy if exists "admins update payment submissions" on public.payment_submissions;
