@@ -13,12 +13,15 @@ using (
   and deleted_at is null
   and archived_at is null
   and lower(coalesce(status,'')) <> 'cancelled'
+  and coalesce(payment_status,'not_applicable') not in ('paid_upi','paid_at_counter','refunded')
 )
 with check (
   customer_user_id = (select auth.uid())
   and deleted_at is null
   and archived_at is null
   and lower(coalesce(status,'')) <> 'cancelled'
+  and coalesce(payment_status,'not_applicable') not in ('paid_upi','paid_at_counter','refunded')
+  and payment_method in ('upi','cash')
 );
 
 create or replace function public.taj_customer_choose_order_payment_method(
