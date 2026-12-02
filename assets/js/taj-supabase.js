@@ -150,9 +150,60 @@
     }
     return builder;
   }
+  // Minimal Supabase Storage REST adapter used by the payment module.
+  // Keep it on the same authenticated client as database and Auth requests.
+  const storage={
+    from(bucket){
+      const bucketName=String(bucket||"").trim();
+      if(!bucketName) throw new Error("Storage bucket name is required.");
+      const objectPath=path=>String(path||"").split("/").filter(Boolean).map(encodeURIComponent).join("/");
+      async function storageRequest(path,options={}){
+        const current=await refreshIfNeeded();
+        const headers={apikey:key,Authorization:"Bearer "+(current?.access_token||key),...(options.headers||{})};
+        const response=await fetch(url+"/storage/v1"+path,{...options,headers});
+        const body=await response.json().catch(()=>({}));
+        if(!response.ok) throw new Error(body.message||body.error||body.error_description||("Supabase Storage request failed ("+response.status+")."));
+        return body;
+      }
+      return {
+        async upload(path,file,options={}){
+          try{
+            if(!(file instanceof Blob)) throw new Error("Storage upload requires a File or Blob.");
+            const clean=objectPath(path);if(!clean)throw new Error("Storage file path is required.");
+            const data=await storageRequest("/object/"+encodeURIComponent(bucketName)+"/"+clean,{
+              method:"POST",
+              headers:{"Content-Type":options.contentType||file.type||"application/octet-stream","cache-control":"max-age="+String(options.cacheControl||"3600"),"x-upsert":String(!!options.upsert)},
+              body:file
+            });
+            return {data:{path:String(path),fullPath:data.Key||bucketName+"/"+String(path),id:data.Id||null},error:null};
+          }catch(error){return {data:null,error};}
+        },
+        async remove(paths){
+          try{
+            const prefixes=(Array.isArray(paths)?paths:[paths]).map(x=>String(x||"")).filter(Boolean);
+            if(!prefixes.length)return {data:[],error:null};
+            const data=await storageRequest("/object/"+encodeURIComponent(bucketName),{method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({prefixes})});
+            return {data,error:null};
+          }catch(error){return {data:null,error};}
+        },
+        async createSignedUrl(path,expiresIn=60){
+          try{
+            const data=await storageRequest("/object/sign/"+encodeURIComponent(bucketName)+"/"+objectPath(path),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({expiresIn:Number(expiresIn)||60})});
+            const signed=data.signedURL||data.signedUrl||"";
+            return {data:{signedUrl:signed.startsWith("http")?signed:url+"/storage/v1"+signed},error:null};
+          }catch(error){return {data:null,error};}
+        },
+        getPublicUrl(path){
+          const publicUrl=url+"/storage/v1/object/public/"+encodeURIComponent(bucketName)+"/"+objectPath(path);
+          return {data:{publicUrl}};
+        }
+      };
+    }
+  };
   const db={
     auth,
     from:query,
+    storage,
     async rpc(name,args={}) {
       const current=await refreshIfNeeded();
       try { const data=await request("/rest/v1/rpc/"+encodeURIComponent(name),{method:"POST",headers:authHeaders(current?.access_token),body:JSON.stringify(args)});return {data,error:null}; }
