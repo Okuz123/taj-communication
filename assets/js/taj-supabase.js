@@ -127,6 +127,7 @@
       update(value){method="PATCH";body=value;return builder;},
       eq(column,value){params.append(column,"eq."+value);return builder;},
       is(column,value){params.append(column,"is."+value);return builder;},
+      in(column,values){if(!Array.isArray(values)||!values.length)return builder;const list=values.map(value=>{const s=String(value);return '"' + s.replace(/\\/g,"\\\\").replace(/"/g,'\\"') + '"' }).join(",");params.append(column,"in.("+list+")");return builder;},
       not(column,operator,value){params.append(column,"not."+operator+"."+value);return builder;},
       order(column,opts={}){params.append("order",column+"."+(opts.ascending===false?"desc":"asc"));return builder;},
       limit(value){params.set("limit",String(value));return builder;},
