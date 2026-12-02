@@ -1,19 +1,3 @@
-/* V71 payment console navigation, readable ledger and customer CTA */
-.v70-admin-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0;padding:8px;border:1px solid #ead0d5;border-radius:14px;background:#fff}
-.v70-admin-tabs button{border:1px solid #e3cbd0;background:#fff;color:#222;border-radius:10px;padding:10px 13px;font:700 13px inherit;cursor:pointer}
-.v70-admin-tabs button.active{background:#c8102e;border-color:#c8102e;color:#fff}
-.v70-admin-tabs button b{display:inline-grid;place-items:center;margin-left:5px;min-width:20px;height:20px;border-radius:20px;background:#fff;color:#a20d2b}
-.v70-admin-panel{display:none;background:#fff;border:1px solid #eadde0;border-radius:15px;padding:16px;margin:12px 0}
-.v70-admin-panel.active{display:block}
-.v70-admin-panel>h3{margin:2px 0 14px;font-size:19px;color:#262024}
-.v70-ledger-wrap{overflow:auto;width:100%}.v70-ledger{width:100%;border-collapse:collapse;min-width:540px;font-size:13px}
-.v70-ledger th{background:#fff0f2;color:#8d1028;text-align:left;padding:12px}
-.v70-ledger td{padding:12px;border-bottom:1px solid #eee;vertical-align:middle}
-.v70-ledger tr:hover td{background:#fffafb}
-.taj-pay-entry{border:1px solid #c8102e!important;color:#a20d2b!important}
-.taj-pay-entry span{display:inline-grid;place-items:center;border-radius:50%;background:#c8102e;color:white;width:22px;height:22px;margin-left:5px}
-@media(max-width:640px){.v70-admin-tabs{display:grid;grid-template-columns:1fr 1fr}.v70-admin-tabs button{min-height:46px}.v70-admin-panel{padding:12px}}
-
 /* V72 customer payment-choice cards */
 .v70-payment-choice{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-top:14px;padding:13px;border:1px solid #f0c8cf;border-radius:12px;background:#fff8f9}
 .v70-payment-choice p{width:100%;margin:0 0 2px;color:#282024}
