@@ -196,6 +196,7 @@ Views.home = function () {
         <div class="shop-hero-actions">
           <a class="shop-primary" href="#/phones">Explore smartphones <span>↗</span></a>
           <a class="shop-secondary" href="#/contact">Visit our store</a>
+          <a class="shop-secondary taj-pay-entry" href="#/orders">Pay an order <span aria-hidden="true">₹</span></a>
         </div>
         <div class="shop-hero-meta"><span>✦ Six leading brands</span><span>✦ Friendly local assistance</span><span>✦ Enquire on WhatsApp</span></div>
       </div>
