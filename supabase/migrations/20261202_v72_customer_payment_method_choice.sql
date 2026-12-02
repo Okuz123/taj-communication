@@ -16,7 +16,7 @@ begin
     raise exception 'Please sign in before choosing a payment method';
   end if;
 
-  if p_method not in ('upi','cash') then
+  if p_method is null or p_method not in ('upi','cash') then
     raise exception 'Choose online UPI or pay at the shop counter';
   end if;
 
