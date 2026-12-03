@@ -1,0 +1,58 @@
+/* TAJ V74 order workflow centre and truthful animated customer progress. */
+.taj-progress-rail{position:relative;grid-column:1/-1;height:4px;margin:0 9% -2px;border-radius:99px;background:#f2d7dc;overflow:hidden;z-index:0}
+.taj-progress-rail span{display:block;height:100%;max-width:100%;border-radius:inherit;background:linear-gradient(90deg,#c8102e,#ef536e);position:relative;transition:width .7s ease}
+.taj-progress-rail span:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.9),transparent);background-size:200% 100%;animation:tajV74ProgressShine 2.2s linear infinite}
+.taj-history-progress{position:relative}
+.taj-history-progress .taj-progress-step{position:relative;z-index:1}
+@keyframes tajV74ProgressShine{from{background-position:100% 0}to{background-position:-100% 0}}
+.taj-v74-workflow{display:grid;gap:16px;color:#20212a}
+.taj-v74-head{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:22px;border:1px solid #f0c4cc;border-top:4px solid #c8102e;border-radius:18px;background:linear-gradient(135deg,#fff 0%,#fff7f8 100%)}
+.taj-v74-kicker{display:block;color:#9d1730;font-size:10px;font-weight:800;letter-spacing:.16em}
+.taj-v74-head h2{margin:6px 0;font-size:clamp(22px,3vw,30px);color:#8f0d24}
+.taj-v74-head p,.taj-v74-list-head p{margin:0;color:#6e6265;font-size:13px}
+.taj-v74-clock{min-width:170px;padding:14px;border-radius:14px;background:#191a20;color:#fff;display:grid;gap:4px;text-align:right}
+.taj-v74-clock small{font-size:9px;letter-spacing:.12em;color:#ffcbd3}
+.taj-v74-clock strong{font:700 25px ui-monospace,monospace}
+.taj-v74-clock span{font-size:10px;color:#f4dfe3}
+.taj-v74-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.taj-v74-metric{display:grid;gap:7px;text-align:left;padding:14px;border:1px solid #eadde0;border-top:3px solid #c8102e;border-radius:13px;background:#fff;color:#28212a;cursor:pointer;box-shadow:0 4px 16px #5a10200a}
+.taj-v74-metric span{font-size:11px;font-weight:700;color:#6f555c}
+.taj-v74-metric strong{font-size:25px;color:#a20f2b}
+.taj-v74-metric.is-selected{background:#c8102e;border-color:#c8102e;color:#fff}
+.taj-v74-metric.is-selected span,.taj-v74-metric.is-selected strong{color:#fff}
+.taj-v74-reminders,.taj-v74-list-head{padding:17px;border:1px solid #eadde0;border-radius:16px;background:#fff}
+.taj-v74-reminders h3,.taj-v74-list-head h3{margin:5px 0;color:#25212a}
+.taj-v74-reminders h3 b{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:20px;background:#c8102e;color:white;font-size:12px}
+.taj-v74-alert-list{display:grid;gap:8px;margin-top:12px}
+.taj-v74-alert{display:flex;align-items:center;gap:10px;padding:10px;border-radius:11px;background:#fff4f5;border:1px solid #f4d1d7}
+.taj-v74-alert-dot{width:9px;height:9px;flex:none;border-radius:50%;background:#c8102e}
+.taj-v74-alert div{flex:1;min-width:0}
+.taj-v74-alert b{font-size:12px;color:#8f0d24}
+.taj-v74-alert p{margin:3px 0;font-size:12px;color:#463a3d}
+.taj-v74-alert small{font-size:10px;color:#806d72}
+.taj-v74-alert button{border:1px solid #e2aab4;border-radius:8px;padding:7px 9px;background:#fff;color:#8f0d24;font-size:10px;font-weight:700}
+.taj-v74-list-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.taj-v74-orders{display:grid;gap:11px}
+.taj-v74-order{padding:16px;border:1px solid #eadde0;border-left:4px solid #c8102e;border-radius:15px;background:#fff;box-shadow:0 5px 20px #3b11100a}
+.taj-v74-order-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.taj-v74-order-top small{font-size:10px;color:#75696c}
+.taj-v74-order-top h4{margin:4px 0;font-size:16px;color:#8f0d24}
+.taj-v74-order-top p{margin:0;font-size:12px;color:#6d6063}
+.taj-v74-status{display:inline-flex;align-items:center;white-space:nowrap;padding:6px 10px;border-radius:99px;font-size:10px;font-weight:800;background:#fff1d7;color:#875500}
+.taj-v74-status.is-under_review{background:#fff1d7;color:#875500}
+.taj-v74-status.is-processing{background:#e8f1ff;color:#1d4f91}
+.taj-v74-status.is-ready{background:#e9f7f0;color:#167247}
+.taj-v74-status.is-completed,.taj-v74-status.is-success,.taj-v74-status.is-delivered{background:#e6f6ed;color:#147344}
+.taj-v74-status.is-cancelled,.taj-v74-status.is-failed{background:#ffeaec;color:#b21d32}
+.taj-v74-item{margin:12px 0;font-size:13px;font-weight:700}
+.taj-v74-order-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px;border-radius:11px;background:#faf7f8}
+.taj-v74-order-meta span{display:grid;gap:3px;min-width:0}
+.taj-v74-order-meta small{font-size:9px;color:#7b6b70}
+.taj-v74-order-meta b{font-size:11px;overflow-wrap:anywhere}
+.taj-v74-due{margin:10px 0;color:#7a303f;font-size:11px}
+.taj-v74-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.taj-v74-locked{font-size:11px;color:#766a6d;font-weight:700}
+.taj-v74-empty{padding:20px;border:1px dashed #e3c3ca;border-radius:12px;text-align:center;color:#75696c;font-size:12px}
+.taj-v74-footnote{margin:0;padding:12px 14px;border-radius:11px;background:#fff4f5;color:#73555d;font-size:11px;line-height:1.6}
+@media(max-width:760px){.taj-v74-head{align-items:stretch;flex-direction:column}.taj-v74-clock{text-align:left;min-width:0}.taj-v74-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.taj-v74-list-head{align-items:flex-start;flex-direction:column}.taj-v74-order-meta{grid-template-columns:repeat(2,minmax(0,1fr))}.taj-v74-alert{align-items:flex-start}.taj-v74-alert button{white-space:nowrap}}
+@media(prefers-reduced-motion:reduce){.taj-progress-rail span:after{animation:none}}
