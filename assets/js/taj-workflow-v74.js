@@ -14,7 +14,7 @@ const remaining=ms=>{const m=Math.max(0,Math.ceil(ms/60000));return m<60?m+" min
 const status=o=>String(o.status||"pending").toLowerCase();
 const active=o=>!terminal.includes(status(o));
 const isOverdue=o=>!!o.workflow_overdue_notified_at;
-const reviewed=o=>!["pending"].includes(status(o));
+const reviewed=o=>!!o.workflow_last_admin_update_at;
 function nextAction(o){
  const s=status(o);
  if(s==="pending")return ["under_review","Start review"];
