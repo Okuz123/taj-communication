@@ -1,0 +1,39 @@
+/* TAJ V75 — bright, readable analogue clocks for the complete admin workspace. */
+.taj-v75-global-clock{
+ display:flex!important;align-items:center;gap:15px;width:100%;box-sizing:border-box;
+ position:sticky;top:0;z-index:35;margin:10px 0 14px;padding:11px 15px;
+ border:1px solid #edc2ca;border-left:5px solid #c8102e;border-radius:16px;
+ background:linear-gradient(105deg,#fff 0%,#fff7f8 58%,#fff 100%)!important;
+ color:#28232a!important;box-shadow:0 6px 20px rgba(91,14,31,.09);
+}
+.taj-v75-clock-art{width:82px;height:82px;flex:0 0 82px;display:grid;place-items:center;border-radius:50%;background:#fff;box-shadow:0 3px 12px rgba(75,20,35,.12)}
+.taj-v75-dial{display:block;width:100%;height:100%;filter:drop-shadow(0 1px 1px rgba(0,0,0,.08))}
+.taj-v75-clock-copy,.taj-v75-reminder-copy{display:grid;gap:3px;min-width:0}
+.taj-v75-eyebrow,.taj-v75-reminder-copy>span{font-size:9px;font-weight:900;letter-spacing:.13em;color:#a1122e!important}
+.taj-v75-clock-copy strong{font-size:17px;line-height:1.2;color:#28232a!important}
+.taj-v75-clock-copy>span:not(.taj-v75-eyebrow){font-size:11px;font-weight:700;color:#51434a!important}
+.taj-v75-clock-copy small,.taj-v75-reminder-copy small{font-size:10px;color:#76666c!important}
+.taj-v75-reminder-copy{margin-left:auto;padding-left:15px;border-left:1px solid #edcbd1;max-width:250px}
+.taj-v75-reminder-copy strong{font-size:12px;line-height:1.4;color:#34232a!important;overflow-wrap:anywhere}
+.taj-v75-open-orders{flex:0 0 auto;border:0;border-radius:10px;padding:10px 13px;background:#c8102e!important;color:#fff!important;font-size:11px;font-weight:800;cursor:pointer}
+.taj-v75-workflow-clock{display:flex;align-items:center;gap:12px;padding:10px 13px;border:1px solid #edc2ca;border-radius:14px;background:#fff!important;color:#28232a!important;box-shadow:0 3px 12px rgba(91,14,31,.08)}
+.taj-v75-workflow-clock .taj-v75-dial{width:74px;height:74px;flex:0 0 74px}
+.taj-v75-workflow-clock>div{display:grid;gap:3px}
+.taj-v75-workflow-clock small{font-size:9px;letter-spacing:.12em;font-weight:900;color:#a1122e!important}
+.taj-v75-workflow-clock strong{font-size:14px;color:#28232a!important}
+.taj-v75-workflow-clock span{font-size:10px;color:#76666c!important}
+.taj-v74-clock{min-width:0!important;padding:0!important;border:0!important;background:transparent!important;color:#28232a!important;text-align:left!important;display:block!important}
+.taj-v74-clock>*:not(.taj-v75-workflow-clock){display:none!important}
+.taj-v74-head{background:linear-gradient(135deg,#fff 0%,#fff7f8 100%)!important}
+.taj-v74-head h2,.taj-v74-head p{color:#30252a!important}
+@media(max-width:700px){
+ .taj-v75-global-clock{position:sticky;top:0;gap:9px;padding:9px;flex-wrap:wrap}
+ .taj-v75-clock-art{width:66px;height:66px;flex-basis:66px}
+ .taj-v75-clock-copy{flex:1}
+ .taj-v75-clock-copy strong{font-size:14px}
+ .taj-v75-reminder-copy{margin-left:0;padding-left:9px;max-width:none;flex:1}
+ .taj-v75-reminder-copy strong{font-size:11px}
+ .taj-v75-open-orders{width:100%}
+ .taj-v75-workflow-clock .taj-v75-dial{width:64px;height:64px;flex-basis:64px}
+}
+@media(prefers-reduced-motion:reduce){.taj-v75-dial *{transition:none!important}}
