@@ -42,7 +42,7 @@ function dueText(o){
 }
 function render(){
  const host=state.root?.querySelector("#ad-panel-v27");if(!host)return;
- const rows=state.orders.filter(o=>state.filter==="all"||(state.filter==="reviewed"?reviewed(o):state.filter==="overdue"?isOverdue(o):state.filter==="completed"?["completed","success","delivered"].includes(status(o)):status(o)===state.filter));
+ const rows=state.orders.filter(o=>state.filter==="all"||(state.filter==="received"?status(o)==="pending":state.filter==="reviewed"?reviewed(o):state.filter==="overdue"?isOverdue(o):state.filter==="completed"?["completed","success","delivered"].includes(status(o)):status(o)===state.filter));
  const counts={
   all:state.orders.length,
   received:state.orders.filter(o=>status(o)==="pending").length,
