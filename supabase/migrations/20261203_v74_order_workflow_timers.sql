@@ -31,6 +31,13 @@ update public.shop_orders set workflow_ready_at = coalesce(workflow_ready_at, up
 where status = 'ready' and workflow_ready_at is null;
 update public.shop_orders set workflow_completed_at = coalesce(workflow_completed_at, updated_at)
 where status in ('completed', 'success', 'delivered') and workflow_completed_at is null;
+update public.shop_orders o
+set workflow_last_admin_update_at = (
+  select max(h.created_at) from public.order_status_history h
+  where h.order_id = o.id and h.changed_by is not null
+)
+where o.workflow_last_admin_update_at is null
+  and exists (select 1 from public.order_status_history h where h.order_id = o.id and h.changed_by is not null);
 
 create index if not exists shop_orders_workflow_due_idx
   on public.shop_orders(status, created_at)
