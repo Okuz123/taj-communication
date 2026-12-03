@@ -33,13 +33,13 @@ async function fetchSecurityReports(){const r=await db().from("security_reports"
 async function fetchMessages(){const r=await db().from("order_messages").select("id,order_id,sender_role,message,created_at,read_at").order("created_at",{ascending:false}).limit(1000);if(r.error)throw r.error;state.messages=r.data||[];return state.messages}
 async function fetchOrderHistory(orderId){const r=await db().from("order_status_history").select("id,order_id,old_status,new_status,note,created_at").eq("order_id",orderId).order("created_at",{ascending:true});if(r.error)throw r.error;state.history=r.data||[];return state.history}
 function profileFor(id){return state.profiles.find(x=>x.user_id===id)||null}
-function statusOptions(current){const list=["pending","processing","approved","ready","success","completed","failed","cancelled","shipped","delivered"];return list.map(x=>'<option value="'+x+'" '+(current===x?"selected":"")+'>'+x.replace(/_/g," ").toUpperCase()+'</option>').join("")}
+function statusOptions(current){const list=["pending","under_review","processing","approved","ready","success","completed","failed","cancelled","shipped","delivered"];return list.map(x=>'<option value="'+x+'" '+(current===x?"selected":"")+'>'+x.replace(/_/g," ").toUpperCase()+'</option>').join("")}
 function pageHead(kicker,title,desc,actions=""){return '<div class="v27-page-head"><div><div class="v27-kicker">'+esc(kicker)+'</div><h2>'+esc(title)+'</h2><p>'+esc(desc)+'</p></div><div class="v27-head-actions">'+actions+'</div></div>'}
 function button(label,action,kind=""){return '<button type="button" class="v27-btn '+kind+'" data-act="'+esc(action)+'">'+esc(label)+'</button>'}
 function overviewHtml(){
  const orders=state.orders||[],profiles=state.profiles||[],products=state.products||[],alerts=state.alerts||[];
  const completed=orders.filter(o=>["completed","success","delivered"].includes(o.status));
- const pending=orders.filter(o=>["pending","processing"].includes(o.status)).length;
+ const pending=orders.filter(o=>["pending","under_review"].includes(o.status)).length;
  const totalValue=completed.reduce((n,o)=>n+Number(o.amount||0),0);
  const moneyFmt=n=>"₹"+Number(n||0).toLocaleString("en-IN",{maximumFractionDigits:0});
  const dayKey=d=>d.toISOString().slice(0,10);
