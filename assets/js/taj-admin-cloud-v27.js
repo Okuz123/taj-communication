@@ -39,7 +39,7 @@ function button(label,action,kind=""){return '<button type="button" class="v27-b
 function overviewHtml(){
  const orders=state.orders||[],profiles=state.profiles||[],products=state.products||[],alerts=state.alerts||[];
  const completed=orders.filter(o=>["completed","success","delivered"].includes(o.status));
- const pending=orders.filter(o=>["pending","under_review","processing","ready"].includes(o.status)).length;
+ const pending=orders.filter(o=>["pending","under_review"].includes(o.status)).length;
  const totalValue=completed.reduce((n,o)=>n+Number(o.amount||0),0);
  const moneyFmt=n=>"₹"+Number(n||0).toLocaleString("en-IN",{maximumFractionDigits:0});
  const dayKey=d=>d.toISOString().slice(0,10);
