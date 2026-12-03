@@ -10,6 +10,7 @@ const labels={pending:"Received",under_review:"Under review",reviewing:"Under re
 const state={orders:[],alerts:[],filter:"all",busy:false,root:null,open:false,clock:null,poll:null};
 const fmt=d=>d?new Date(d).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"}):"—";
 const age=d=>{const n=Math.max(0,Date.now()-new Date(d||Date.now()).getTime()),m=Math.floor(n/60000);return m<60?m+" min":Math.floor(m/60)+"h "+(m%60)+"m"};
+const remaining=ms=>{const m=Math.max(0,Math.ceil(ms/60000));return m<60?m+" min":Math.floor(m/60)+"h "+(m%60)+"m"};
 const status=o=>String(o.status||"pending").toLowerCase();
 const active=o=>!terminal.includes(status(o));
 const isOverdue=o=>!!o.workflow_overdue_notified_at;
@@ -32,9 +33,9 @@ async function loadData(){
 }
 function dueText(o){
  const s=status(o),now=Date.now();
- if(s==="pending"){const due=new Date(o.workflow_received_at||o.created_at).getTime()+25*60000;return due>now?"Review stage in "+age(new Date(due-now)):"Review timer passed · waiting for workflow tick";}
- if(s==="under_review"){const due=new Date(o.workflow_review_started_at||o.created_at).getTime()+25*60000;return due>now?"Review stage · "+age(new Date(due-now))+" remaining":"Ready to enter in progress";}
- if(s==="processing"){const due=new Date(o.workflow_processing_started_at||o.created_at).getTime()+4*60*60000;return due>now?"Work target · "+age(new Date(due-now))+" remaining":"Four-hour target reached · admin confirmation needed";}
+ if(s==="pending"){const due=new Date(o.workflow_received_at||o.created_at).getTime()+25*60000;return due>now?"Review stage in "+remaining(due-now):"Review timer passed · waiting for workflow tick";}
+ if(s==="under_review"){const due=new Date(o.workflow_review_started_at||o.created_at).getTime()+25*60000;return due>now?"Review stage · "+remaining(due-now)+" remaining":"Ready to enter in progress";}
+ if(s==="processing"){const due=new Date(o.workflow_processing_started_at||o.created_at).getTime()+4*60*60000;return due>now?"Work target · "+remaining(due-now)+" remaining":"Four-hour target reached · admin confirmation needed";}
  if(s==="ready")return "Awaiting admin completion confirmation";
  if(terminal.includes(s))return "No automatic changes";
  return "Staff update required";
@@ -60,13 +61,13 @@ function render(){
  host.innerHTML='<section class="taj-v74-workflow" id="taj-v74-workflow">'+
  '<header class="taj-v74-head"><div><span class="taj-v74-kicker">TAJ COMMUNICATION · OPERATIONS</span><h2>Order workflow centre</h2><p>Automatic progress timers, staff reminders and clear completion controls. Only an admin can complete an order.</p></div><div class="taj-v74-clock"><small>SHOP LOCAL TIME</small><strong id="taj-v74-clock">--:--:--</strong><span>'+esc(new Date().toLocaleDateString("en-IN",{weekday:"long",day:"2-digit",month:"short",year:"numeric"}))+'</span></div></header>'+
  '<div class="taj-v74-metrics">'+cards.map(([id,label,n])=>'<button type="button" class="taj-v74-metric '+(state.filter===id?"is-selected":"")+'" data-v74-filter="'+id+'"><span>'+label+'</span><strong>'+n+'</strong></button>').join("")+'</div>'+
- '<section class="taj-v74-reminders"><div><span class="taj-v74-kicker">ADMIN NOTIFICATION PAD</span><h3>Shop alerts <b>'+state.alerts.length+'</b></h3></div><div class="taj-v74-alert-list">'+(state.alerts.slice(0,6).map(a=>'<article class="taj-v74-alert"><span class="taj-v74-alert-dot"></span><div><b>'+esc(a.title)+'</b><p>'+esc(a.message)+'</p><small>'+fmt(a.created_at)+'</small></div><button type="button" data-act="read-alert" data-id="'+esc(a.id)+'">Mark read</button></article>').join("")||'<p class="taj-v74-empty">No unread shop alerts.</p>')+'</div></section>'+
+ '<section class="taj-v74-reminders"><div><span class="taj-v74-kicker">ADMIN NOTIFICATION PAD</span><h3>Shop alerts <b>'+state.alerts.length+'</b></h3></div><div class="taj-v74-alert-list">'+(state.alerts.slice(0,6).map(a=>'<article class="taj-v74-alert"><span class="taj-v74-alert-dot"></span><div><b>'+esc(a.title)+'</b><p>'+esc(a.message)+'</p><small>'+fmt(a.created_at)+'</small></div><button type="button" data-v74-read="'+esc(a.id)+'">Mark read</button></article>').join("")||'<p class="taj-v74-empty">No unread shop alerts.</p>')+'</div></section>'+
  '<div class="taj-v74-list-head"><div><span class="taj-v74-kicker">LIVE ORDER QUEUE</span><h3>'+(state.filter==="all"?"All orders":labels[state.filter]||state.filter)+'</h3><p>Refreshes automatically while this page is open.</p></div><button type="button" class="v27-btn secondary" data-v74-refresh>↻ Refresh queue</button></div>'+
  '<div class="taj-v74-orders">'+(rows.map(o=>{
   const s=status(o),action=nextAction(o),last=o.workflow_last_admin_update_at||"";
   return '<article class="taj-v74-order"><div class="taj-v74-order-top"><div><small>'+esc(o.order_type||"Service")+' · '+fmt(o.created_at)+'</small><h4>'+esc(o.public_reference||o.id)+'</h4><p>'+esc(o.customer_name||"Customer")+' · '+esc(o.customer_phone||"")+'</p></div><span class="taj-v74-status is-'+esc(s)+'">'+esc(labels[s]||s)+'</span></div><p class="taj-v74-item">'+esc(o.item_summary||"Service request")+'</p><div class="taj-v74-order-meta"><span><small>Amount</small><b>₹'+Number(o.amount||0).toLocaleString("en-IN")+'</b></span><span><small>Order age</small><b>'+age(o.workflow_received_at||o.created_at)+'</b></span><span><small>Last admin update</small><b>'+fmt(last)+'</b></span></div><p class="taj-v74-due">'+(isOverdue(o)?'<b>⚠ Admin reminder sent</b> · ':'')+esc(dueText(o))+'</p><div class="taj-v74-actions"><button type="button" class="v27-btn secondary" data-act="view-order" data-id="'+esc(o.id)+'">View full order</button>'+(action?'<button type="button" class="v27-btn '+(action[0]==="completed"?"primary":"secondary")+'" data-v74-set="'+action[0]+'" data-id="'+esc(o.id)+'">'+esc(action[1])+'</button>':(terminal.includes(s)?'<span class="taj-v74-locked">Final status</span>':'<span class="taj-v74-locked">Admin update required</span>'))+'</div></article>';
  }).join("")||'<div class="taj-v74-empty">No orders in this section.</div>')+'</div>'+
- '<p class="taj-v74-footnote">Timing guide: Received → Under review after 25 minutes → In progress after a further 25 minutes → Ready after up to 4 hours in progress. Completion is never automatic. Admin reminders are created after one hour without a staff update.</p></section>';
+ '<p class="taj-v74-footnote">Timing guide: Received → Under review after 25 minutes → In progress after a further 25 minutes → Ready after up to 4 hours in progress. Completion is never automatic. Admin reminders are created after one hour without a staff update.</p><div id="v27-order-detail"></div></section>';
  updateClock();
 }
 function updateClock(){const el=state.root?.querySelector("#taj-v74-clock");if(el)el.textContent=new Date().toLocaleTimeString("en-IN",{hour12:false});}
@@ -102,6 +103,8 @@ function install(){
     if(filter){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();state.filter=filter.dataset.v74Filter;render();return;}
     const refresh=e.target.closest("[data-v74-refresh]");
     if(refresh){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();try{await loadData();render()}catch(err){if(window.toast)window.toast(err.message,"err")}return;}
+    const read=e.target.closest("[data-v74-read]");
+    if(read){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();try{const session=await window.TAJ_AUTH.session();const r=await db().from("admin_alerts").update({read_at:new Date().toISOString(),read_by:session.user.id}).eq("id",read.dataset.v74Read);if(r.error)throw r.error;await loadData();render()}catch(err){if(window.toast)window.toast(err.message,"err")}return;}
     const set=e.target.closest("[data-v74-set]");
     if(set){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();try{await setStatus(set.dataset.id,set.dataset.v74Set)}catch(err){if(window.toast)window.toast(err.message||"Could not update order.","err");set.disabled=false;}}
    },true);
