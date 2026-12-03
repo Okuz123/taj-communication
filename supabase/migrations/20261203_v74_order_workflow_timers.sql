@@ -22,6 +22,16 @@ where workflow_received_at is null;
 alter table public.shop_orders
   alter column workflow_received_at set default now();
 
+-- Existing active stages get a fresh stage clock; do not instantly mark old work ready.
+update public.shop_orders set workflow_review_started_at = now()
+where status = 'under_review' and workflow_review_started_at is null;
+update public.shop_orders set workflow_processing_started_at = now()
+where status = 'processing' and workflow_processing_started_at is null;
+update public.shop_orders set workflow_ready_at = coalesce(workflow_ready_at, updated_at)
+where status = 'ready' and workflow_ready_at is null;
+update public.shop_orders set workflow_completed_at = coalesce(workflow_completed_at, updated_at)
+where status in ('completed', 'success', 'delivered') and workflow_completed_at is null;
+
 create index if not exists shop_orders_workflow_due_idx
   on public.shop_orders(status, created_at)
   where deleted_at is null and archived_at is null;
