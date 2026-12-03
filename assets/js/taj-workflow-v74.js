@@ -25,7 +25,7 @@ function nextAction(o){
 }
 async function loadData(){
  const [orders,alerts]=await Promise.all([
-  db().from("shop_orders").select("id,public_reference,order_type,status,customer_name,customer_phone,item_summary,amount,created_at,updated_at,tracking_code,admin_notes,workflow_received_at,workflow_review_started_at,workflow_processing_started_at,workflow_ready_at,workflow_completed_at,workflow_last_admin_update_at,workflow_overdue_notified_at").is("deleted_at","null").is("archived_at","null").order("created_at",{ascending:false}).limit(500),
+  db().from("shop_orders").select("id,public_reference,order_type,status,customer_name,customer_phone,item_summary,amount,created_at,updated_at,tracking_code,admin_notes,workflow_received_at,workflow_review_started_at,workflow_processing_started_at,workflow_ready_at,workflow_completed_at,workflow_last_admin_update_at,workflow_overdue_notified_at").is("deleted_at",null).is("archived_at",null).order("created_at",{ascending:false}).limit(500),
   db().from("admin_alerts").select("id,alert_type,order_id,title,message,created_at,read_at").is("read_at","null").order("created_at",{ascending:false}).limit(30)
  ]);
  if(orders.error)throw orders.error;if(alerts.error)throw alerts.error;
@@ -42,7 +42,7 @@ function dueText(o){
 }
 function render(){
  const host=state.root?.querySelector("#ad-panel-v27");if(!host)return;
- const rows=state.orders.filter(o=>state.filter==="all"||(state.filter==="reviewed"?reviewed(o):state.filter==="overdue"?isOverdue(o):state.filter==="completed"?["completed","success","delivered"].includes(status(o)):status(o)===state.filter));
+ const rows=state.orders.filter(o=>state.filter==="all"||(state.filter==="received"?status(o)==="pending":state.filter==="reviewed"?reviewed(o):state.filter==="overdue"?isOverdue(o):state.filter==="completed"?["completed","success","delivered"].includes(status(o)):status(o)===state.filter));
  const counts={
   all:state.orders.length,
   received:state.orders.filter(o=>status(o)==="pending").length,
@@ -70,7 +70,8 @@ function render(){
  '<p class="taj-v74-footnote">Timing guide: Received → Under review after 25 minutes → In progress after a further 25 minutes → Ready after up to 4 hours in progress. Completion is never automatic. Admin reminders are created after one hour without a staff update.</p><div id="v27-order-detail"></div></section>';
  updateClock();
 }
-function updateClock(){const el=state.root?.querySelector("#taj-v74-clock");if(el)el.textContent=new Date().toLocaleTimeString("en-IN",{hour12:false});}
+function updateClock(){const now=new Date();const value=now.toLocaleTimeString("en-IN",{hour12:false});const el=state.root?.querySelector("#taj-v74-clock");if(el)el.textContent=value;const global=state.root?.querySelector("#taj-v74-global-clock");if(global)global.textContent=value;updateGlobalSummary();}
+function updateGlobalSummary(){const el=state.root?.querySelector("#taj-v74-global-summary");if(!el)return;const open=state.orders.filter(active).length;el.textContent=open+" active · "+state.alerts.length+" unread alert"+(state.alerts.length===1?"":"s");}
 async function setStatus(id,next){
  const order=state.orders.find(o=>o.id===id);if(!order)return;
  if(next==="completed"&&!confirm("Confirm that this order is actually finished? This will notify the customer."))return;
@@ -91,9 +92,11 @@ function install(){
  window.Admin.view=function(...args){
   const result=original.apply(this,args);if(!result||!result.html)return result;
   result.html=result.html.replace(/(<button type="button" data-tab-v27="orders"[^>]*>[\s\S]*?<\/button>)/,'$1<button type="button" data-tab-v27="workflow"><span class="taj-admin-tab-icon">◷</span>Order workflow</button>');
+  result.html=result.html.replace('</div><button type="button" class="th-admin-backdrop"','</div><div class="taj-v74-globalbar"><div><small>SHOP TIME · INDIA</small><strong id="taj-v74-global-clock">--:--:--</strong></div><span id="taj-v74-global-summary">Loading order reminders…</span><button type="button" data-tab-v27="workflow">Open order desk ↗</button></div><button type="button" class="th-admin-backdrop"');
   const oldMount=result.mount;
   result.mount=function(root){
    if(typeof oldMount==="function")oldMount.call(this,root);
+   state.root=root;loadData().then(()=>{updateGlobalSummary();updateClock()}).catch(e=>{const el=root.querySelector("#taj-v74-global-summary");if(el)el.textContent="Order reminders unavailable · "+e.message});
    root.addEventListener("click",async e=>{
     const nav=e.target.closest('[data-tab-v27="workflow"]');
     if(nav){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();openWorkflow(root);return;}
@@ -110,7 +113,7 @@ function install(){
    },true);
    if(state.clock)clearInterval(state.clock);if(state.poll)clearInterval(state.poll);
    state.clock=setInterval(()=>{if(root.isConnected)updateClock();else clearInterval(state.clock)},1000);
-   state.poll=setInterval(async()=>{if(!root.isConnected){clearInterval(state.poll);clearInterval(state.clock);return;}if(state.open&&!state.busy&&document.visibilityState==="visible"){state.busy=true;try{await loadData();render()}catch(e){console.warn("TAJ workflow refresh:",e.message)}finally{state.busy=false}}},30000);
+   state.poll=setInterval(async()=>{if(!root.isConnected){clearInterval(state.poll);clearInterval(state.clock);return;}if(!state.busy&&document.visibilityState==="visible"){state.busy=true;try{await loadData();if(state.open)render();else updateGlobalSummary()}catch(e){console.warn("TAJ workflow refresh:",e.message)}finally{state.busy=false}}},30000);
   };
   return result;
  };

@@ -56,3 +56,13 @@
 .taj-v74-footnote{margin:0;padding:12px 14px;border-radius:11px;background:#fff4f5;color:#73555d;font-size:11px;line-height:1.6}
 @media(max-width:760px){.taj-v74-head{align-items:stretch;flex-direction:column}.taj-v74-clock{text-align:left;min-width:0}.taj-v74-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.taj-v74-list-head{align-items:flex-start;flex-direction:column}.taj-v74-order-meta{grid-template-columns:repeat(2,minmax(0,1fr))}.taj-v74-alert{align-items:flex-start}.taj-v74-alert button{white-space:nowrap}}
 @media(prefers-reduced-motion:reduce){.taj-progress-rail span:after{animation:none}}
+
+
+/* Persistent admin time and order-reminder strip, visible on every admin section. */
+.taj-v74-globalbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:10px 0 14px;padding:11px 14px;border:1px solid #efc5cd;border-left:4px solid #c8102e;border-radius:12px;background:linear-gradient(100deg,#fff7f8,#fff);color:#6c2535}
+.taj-v74-globalbar>div{display:grid;gap:2px;min-width:118px}
+.taj-v74-globalbar small{font-size:9px;letter-spacing:.13em;font-weight:800;color:#9d1730}
+.taj-v74-globalbar strong{font:700 18px ui-monospace,monospace;color:#242027}
+.taj-v74-globalbar>span{flex:1;font-size:12px;font-weight:700}
+.taj-v74-globalbar button{border:0;border-radius:9px;padding:9px 12px;background:#c8102e;color:#fff;font-size:11px;font-weight:800;cursor:pointer}
+@media(max-width:600px){.taj-v74-globalbar{flex-wrap:wrap;gap:8px}.taj-v74-globalbar>div{min-width:100px}.taj-v74-globalbar>span{flex-basis:calc(100% - 120px);font-size:11px}.taj-v74-globalbar button{width:100%}}
