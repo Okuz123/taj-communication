@@ -110,7 +110,7 @@ function install(){
    },true);
    if(state.clock)clearInterval(state.clock);if(state.poll)clearInterval(state.poll);
    state.clock=setInterval(()=>{if(root.isConnected)updateClock();else clearInterval(state.clock)},1000);
-   state.poll=setInterval(async()=>{if(root.isConnected&&state.open&&!state.busy&&document.visibilityState==="visible"){state.busy=true;try{await loadData();render()}catch(e){console.warn("TAJ workflow refresh:",e.message)}finally{state.busy=false}}},30000);
+   state.poll=setInterval(async()=>{if(!root.isConnected){clearInterval(state.poll);clearInterval(state.clock);return;}if(state.open&&!state.busy&&document.visibilityState==="visible"){state.busy=true;try{await loadData();render()}catch(e){console.warn("TAJ workflow refresh:",e.message)}finally{state.busy=false}}},30000);
   };
   return result;
  };
