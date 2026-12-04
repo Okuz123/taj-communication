@@ -163,6 +163,7 @@ Admin.view=function(){
  return {
   title:"TAJ COMMUNICATION · Shop control panel",
   html:'<section class="section wrap taj-admin-v18">'+
+   '<div class="taj-v76-bismillah-banner" role="note" aria-label="In the name of Allah"><span>IN THE NAME OF ALLAH</span><span lang="ar" dir="rtl">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</span></div>'+
    '<div class="admin-bar"><div class="th-admin-title-wrap"><button type="button" class="th-menu-toggle" id="th-admin-menu" aria-label="Open navigation" aria-expanded="false">☰</button><div><h3>TAJ COMMUNICATION</h3><div class="small taj-admin-subtitle">Shop administration</div></div></div><div class="row taj-admin-head-actions"><button class="btn btn-sm btn-ghost" id="v27-export">Export orders</button><button class="btn btn-sm btn-ghost" id="v27-refresh">Refresh</button><button class="btn btn-sm btn-ghost" id="v27-logout">Log out</button></div></div><button type="button" class="th-admin-backdrop" id="th-admin-backdrop" aria-label="Close navigation"></button>'+
    '<div class="stat-grid taj-admin-stats"><div class="stat"><div class="k">Cloud orders</div><div class="v" id="v31-stat-orders">—</div><div class="n">Shared customer requests</div></div><div class="stat"><div class="k">Pending requests</div><div class="v" id="v31-stat-pending">—</div><div class="n">Awaiting shop action</div></div><div class="stat"><div class="k">Customers</div><div class="v" id="v31-stat-customers">—</div><div class="n">Registered accounts</div></div><div class="stat"><div class="k">Phone / EMI</div><div class="v" id="v31-stat-phones">—</div><div class="n">Phone enquiries and finance</div></div><div class="stat"><div class="k">SIM / recharge</div><div class="v" id="v31-stat-services">—</div><div class="n">Service requests</div></div></div>'+
    '<div class="tabbar taj-admin-tabs" id="v31-admin-tabs">'+navGroups.map(([group,items])=>'<div class="th-nav-group-block"><button type="button" class="th-nav-group" data-nav-group aria-expanded="true">'+group+'</button><div class="th-nav-group-items">'+items.map(([id,label,ico])=>'<button type="button" data-tab-v27="'+id+'" class="'+(id==="overview"?"active":"")+'"><span class="taj-admin-tab-icon">'+ico+'</span>'+label+'</button>').join("")+'</div></div>').join("")+'</div>'+
@@ -183,10 +184,12 @@ Admin.view=function(){
    const load=async()=>{
     panel.innerHTML='<div class="v27-loading">Loading shared shop records…</div>';
     try{
+     // Render the essential dashboard as soon as orders, profiles and alerts arrive.
      await Promise.all([fetchOrders(),fetchProfiles(),fetchAlerts()]);
-     await fetchVisitors().catch(()=>{});
-     await fetchProducts().catch(()=>{});
      render();updateStats();updateAlerts();
+     // Secondary datasets must never hold the whole admin dashboard behind a spinner.
+     fetchVisitors().then(()=>{if(root.isConnected&&state.tab==="overview")render();}).catch(e=>console.warn("TAJ visitor analytics unavailable:",e.message));
+     fetchProducts().then(()=>{if(root.isConnected&&state.tab==="overview")render();}).catch(e=>console.warn("TAJ product catalogue unavailable:",e.message));
     }catch(e){
      panel.innerHTML='<div class="v27-error"><b>Cloud data could not be loaded.</b><p>'+esc(e.message)+'</p><small>Your saved records have not been deleted. Check the admin role, network connection and database permissions.</small><p><button type="button" class="v27-btn primary" data-act="refresh">Try again</button></p></div>';
     }
