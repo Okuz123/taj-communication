@@ -8,7 +8,7 @@ const money=v=>"₹"+Number(v||0).toLocaleString("en-IN");
 const date=v=>v?new Date(v).toLocaleString("en-IN"):"—";
 const db=()=>{if(!window.TAJ_DB||!window.TAJ_AUTH)throw Error("Supabase is unavailable. Check the project URL and publishable key.");return window.TAJ_DB};
 const state={settings:{},orders:[],profiles:[],messages:[],history:[],products:[],visitors:[],archivedOrders:[],guestEnquiries:[],alerts:[],securityReports:[],selected:null,tab:"overview",poll:null,lastAlertIds:new Set()};
-const defaults={popup:{enabled:false,title:"TAJ COMMUNICATION announcement",body:"",buttonText:"Contact us",buttonUrl:"",imageUrl:"",titleColor:"#173b56",bodyColor:"#35465a",accentColor:"#2563eb",backgroundColor:"#ffffff",design:"classic",frequency:"every_visit",audience:"all"},broadcast:{enabled:false,message:"",icon:"📢"},design:{primary:"#c8102e",dark:"#8f0d24",border:"#e7a6b1",surface:"#ffffff",radius:"16",logoUrl:""}};
+const defaults={popup:{enabled:false,title:"TAJ COMMUNICATION announcement",body:"",buttonText:"Contact us",buttonUrl:"",imageUrl:"",titleColor:"#173b56",bodyColor:"#35465a",accentColor:"#2563eb",backgroundColor:"#ffffff",design:"classic",frequency:"every_visit",audience:"all"},broadcast:{enabled:false,message:"",icon:"📢"},design:{primary:"#c8102e",dark:"#8f0d24",border:"#e7a6b1",surface:"#ffffff",radius:"16",logoUrl:""},maintenance:{enabled:false,title:"Website under maintenance",message:"We are making improvements. Please check back soon.",contactName:"",contactEmail:"",contactPhone:""}};
 function toastSafe(message,type){if(window.toast)window.toast(message,type||"");else console.log(message)}
 function readLocalBroadcast(){try{const v=JSON.parse(localStorage.getItem("taj.broadcast.v1")||"null");return v&&typeof v==="object"?v:null}catch(_){return null}}
 async function getSettings(){const r=await db().from("site_settings").select("setting_key,setting_value");if(r.error)throw r.error;state.settings={};(r.data||[]).forEach(x=>state.settings[x.setting_key]=x.setting_value||{});for(const k of Object.keys(defaults))state.settings[k]={...defaults[k],...(state.settings[k]||{})};if(!(r.data||[]).some(x=>x.setting_key==="broadcast")){const local=readLocalBroadcast();if(local)state.settings.broadcast={...defaults.broadcast,...local}}return state.settings}
@@ -184,9 +184,10 @@ Admin.view=function(){
     panel.innerHTML='<div class="v27-loading">Loading shared shop records…</div>';
     try{
      await Promise.all([fetchOrders(),fetchProfiles(),fetchAlerts()]);
-     await fetchVisitors().catch(()=>{});
-     await fetchProducts().catch(()=>{});
+     // Draw the dashboard as soon as its essential records arrive. Optional
+     // analytics/catalogue requests must never keep the whole admin panel on a spinner.
      render();updateStats();updateAlerts();
+     Promise.allSettled([fetchVisitors(),fetchProducts()]).then(()=>{if(panel.isConnected&&state.tab==="overview"){render();updateStats();updateAlerts();}});
     }catch(e){
      panel.innerHTML='<div class="v27-error"><b>Cloud data could not be loaded.</b><p>'+esc(e.message)+'</p><small>Your saved records have not been deleted. Check the admin role, network connection and database permissions.</small><p><button type="button" class="v27-btn primary" data-act="refresh">Try again</button></p></div>';
     }
