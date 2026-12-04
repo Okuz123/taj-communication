@@ -130,6 +130,11 @@ function paymentsHtml(){
  '<div class="v27-order-list">'+(rows.map(o=>'<article class="v27-order-card"><div class="v27-order-main"><span class="v27-order-type">'+esc(o.order_type.toUpperCase())+'</span><div class="v27-order-ref"><b>'+esc(o.public_reference||o.id)+'</b><small>'+date(o.created_at)+'</small></div><div class="v27-order-customer"><b>'+esc(o.customer_name||"Customer")+'</b><small>'+esc(o.customer_email||"")+'</small></div><div class="v27-order-summary">'+esc(o.item_summary||"")+'</div><strong>'+money(o.amount)+'</strong><span class="v27-status">'+esc(o.payment_status||"not_applicable")+'</span><button class="v27-btn primary" data-act="view-order" data-id="'+esc(o.id)+'">Record / view payment</button></div></article>').join("")||'<div class="v27-empty">No cloud orders to record payments for yet.</div>')+'</div>';
 }
 
+if(!window.__tajNetworkErrorCapture){
+ window.__tajNetworkErrorCapture=true;window.__tajNetworkErrors=[];
+ window.addEventListener("error",event=>{window.__tajNetworkErrors.push({type:"JavaScript error",message:String(event.message||"Script error"),file:String(event.filename||"").split("/").pop()});if(window.__tajNetworkErrors.length>8)window.__tajNetworkErrors.shift()});
+ window.addEventListener("unhandledrejection",event=>{const reason=event.reason;window.__tajNetworkErrors.push({type:"Unhandled promise",message:String(reason?.message||reason||"Unhandled rejection"),file:""});if(window.__tajNetworkErrors.length>8)window.__tajNetworkErrors.shift()});
+}
 function networkHtml(){
  return pageHead("DIAGNOSTICS","Network analysis","Check the TAJ website, its admin script, Supabase authentication and admin-visible record endpoints. These are HTTP response-time checks, not ICMP ping or scans of other networks.",'<button type="button" class="v27-btn primary" data-act="run-network-analysis">Run network analysis</button>')+
  '<section class="taj-network-card"><div class="taj-network-summary"><b>Browser connection</b><span id="taj-network-online">Checking browser connection…</span></div><p>Only TAJ COMMUNICATION and its connected Supabase project are tested. No customer names, phone numbers, order details or passwords are collected.</p><div id="taj-network-results" class="taj-network-results" aria-live="polite"><div class="v27-loading">Press “Run network analysis” to test the connection.</div></div><small class="taj-network-footnote">A browser cannot send ICMP ping. The tool measures HTTP round-trip time from this device and reports server response codes.</small></section>';
@@ -166,13 +171,13 @@ async function runNetworkAnalysis(root){
   try{const auth=await window.TAJ_DB.auth.getSession();session=auth?.data?.session||null;}catch(error){results.push({name:"Admin session",ok:false,status:"AUTH ERROR",ms:null,detail:String(error.message||"Could not read the session")});}
   if(session?.access_token){
    results.push(await check("Admin session validation",base+"/auth/v1/user",{headers:{apikey:key,Authorization:"Bearer "+session.access_token}}));
-   const headers={apikey:key,Authorization:"Bearer "+session.access_token,Prefer:"count=exact",Range:"0-0"};
+   const headers={apikey:key,Authorization:"Bearer "+session.access_token,Prefer:"count=exact"};
    const tables=[
-    ["Orders visibility","shop_orders?select=id&deleted_at=is.null&archived_at=is.null"],
-    ["Customer visibility","customer_profiles?select=user_id"],
-    ["Unread alerts visibility","admin_alerts?select=id&read_at=is.null"]
+    ["Orders visibility","shop_orders?select=id&deleted_at=is.null&archived_at=is.null&limit=1"],
+    ["Customer visibility","customer_profiles?select=user_id&limit=1"],
+    ["Unread alerts visibility","admin_alerts?select=id&read_at=is.null&limit=1"]
    ];
-   for(const [label,path] of tables)results.push(await check(label,base+"/rest/v1/"+path,{method:"HEAD",headers}));
+   for(const [label,path] of tables)results.push(await check(label,base+"/rest/v1/"+path,{method:"GET",headers}));
   }else{
    results.push({name:"Admin session validation",ok:false,status:"NO SESSION",ms:null,detail:"No active Supabase admin session is available in this browser."});
    for(const label of ["Orders visibility","Customer visibility","Unread alerts visibility"])results.push({name:label,ok:false,status:"SKIPPED",ms:null,detail:"Sign in to the admin panel to test row-level access."});
