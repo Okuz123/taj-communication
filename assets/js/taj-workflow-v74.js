@@ -24,12 +24,19 @@ function nextAction(o){
  return null;
 }
 async function loadData(){
- const [orders,alerts]=await Promise.all([
+ const requests=[
   db().from("shop_orders").select("id,public_reference,order_type,status,customer_name,customer_phone,item_summary,amount,created_at,updated_at,tracking_code,admin_notes,workflow_received_at,workflow_review_started_at,workflow_processing_started_at,workflow_ready_at,workflow_completed_at,workflow_last_admin_update_at,workflow_overdue_notified_at").is("deleted_at",null).is("archived_at",null).order("created_at",{ascending:false}).limit(500),
   db().from("admin_alerts").select("id,alert_type,order_id,title,message,created_at,read_at").is("read_at","null").order("created_at",{ascending:false}).limit(30)
- ]);
- if(orders.error)throw orders.error;if(alerts.error)throw alerts.error;
- state.orders=orders.data||[];state.alerts=alerts.data||[];
+ ];
+ const names=["orders","alerts"];
+ const results=await Promise.all(requests.map((request,i)=>Promise.race([
+  request,
+  new Promise((_,reject)=>setTimeout(()=>reject(new Error(names[i]+" request timed out after 12 seconds")),12000))
+ ]).catch(error=>({error}))));
+ if(results[0]?.error)throw results[0].error;
+ if(results[1]?.error)throw results[1].error;
+ if(results[0].error)throw results[0].error;if(results[1].error)throw results[1].error;
+ state.orders=results[0].data||[];state.alerts=results[1].data||[];
 }
 function dueText(o){
  const s=status(o),now=Date.now();
