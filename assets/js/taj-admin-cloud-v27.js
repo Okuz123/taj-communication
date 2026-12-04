@@ -181,40 +181,40 @@ Admin.view=function(){
     set("v31-stat-services",orders.filter(o=>["sim","recharge"].includes(o.order_type)).length);
    };
    const load=()=>{
-    panel.innerHTML='<div class="v27-loading">Connecting to shop records…</div>';
     // Render the shell immediately; never make the whole dashboard wait for
     // every backend request to finish.
     render();updateStats();updateAlerts();
-    const tasks=[
-     ["orders",fetchOrders],
-     ["customers",fetchProfiles],
-     ["alerts",fetchAlerts]
-    ];
+    const tasks=[["orders",fetchOrders],["customers",fetchProfiles],["alerts",fetchAlerts]];
     const pending=new Set(tasks.map(x=>x[0]));
+    let statusText="Loading orders, customers and alerts…";
     const paint=()=>{
      if(!panel.isConnected||state.tab!=="overview")return;
      render();updateStats();updateAlerts();
-     const el=$("#v27-load-status",panel);
-     if(el)el.textContent=pending.size
-      ? "Still loading: "+Array.from(pending).join(", ")+". Available records are shown."
-      : "All essential shop records loaded.";
+     let status=$("#v27-load-status",panel);
+     if(!status){
+      panel.insertAdjacentHTML("afterbegin",'<div class="v27-loading" id="v27-load-status" role="status"></div>');
+      status=$("#v27-load-status",panel);
+     }
+     if(status)status.textContent=statusText;
     };
-    panel.insertAdjacentHTML("afterbegin",'<div class="v27-loading" id="v27-load-status" role="status">Loading orders, customers and alerts…</div>');
+    paint();
     tasks.forEach(([name,fn])=>{
      let settled=false;
      const timer=setTimeout(()=>{
       if(settled)return;
       pending.delete(name);
-      const status=$("#v27-load-status",panel);
-      if(status)status.textContent="Timed out: "+name+". Other available dashboard data remains visible; use Refresh to retry.";
+      statusText="Timed out: "+name+". Available records remain visible; use Refresh to retry.";
       paint();
      },10000);
      Promise.resolve().then(fn).then(()=>{
-      settled=true;clearTimeout(timer);pending.delete(name);paint();
+      settled=true;clearTimeout(timer);pending.delete(name);
+      statusText=pending.size
+       ?"Loaded "+name+". Still waiting for: "+Array.from(pending).join(", ")+"."
+       :"All essential shop records loaded.";
+      paint();
      }).catch(error=>{
       settled=true;clearTimeout(timer);pending.delete(name);
-      const status=$("#v27-load-status",panel);
-      if(status)status.textContent=name+" could not load: "+(error?.message||"Unknown error")+". Other dashboard data remains visible.";
+      statusText=name+" could not load: "+(error?.message||"Unknown error")+". Other dashboard data remains visible.";
       paint();
      });
     });
