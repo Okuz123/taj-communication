@@ -183,6 +183,8 @@ async function runNetworkAnalysis(root){
    for(const label of ["Orders visibility","Customer visibility","Unread alerts visibility"])results.push({name:label,ok:false,status:"SKIPPED",ms:null,detail:"Sign in to the admin panel to test row-level access."});
   }
  }
+ const runtimeErrors=(window.__tajNetworkErrors||[]).slice(-5);
+ results.push({name:"Browser runtime errors",ok:runtimeErrors.length===0,status:runtimeErrors.length?runtimeErrors.length+" recorded":"NONE",ms:null,detail:runtimeErrors.length?runtimeErrors.map(x=>x.type+": "+x.message+(x.file?" ("+x.file+")":"")).join(" · "):"No JavaScript errors captured since the admin page loaded."});
  const duration=results.reduce((n,x)=>n+(x.ms||0),0);
  window.__tajNetworkLastRun={at:new Date().toISOString(),results};
  host.innerHTML='<div class="taj-network-summary"><b>Analysis completed</b><span>'+results.filter(x=>x.ok).length+' / '+results.length+' checks passed · '+duration+' ms combined request time</span></div><div class="taj-network-table">'+results.map(x=>'<div class="taj-network-row"><b>'+esc(x.name)+'</b><span class="'+(x.ok?"is-ok":"is-error")+'">'+esc(x.status)+(x.ms===null?"":" · "+x.ms+" ms")+'</span><small>'+esc(x.detail)+'</small></div>').join("")+'</div><p class="taj-network-footnote">Run this check again when the dashboard is slow. “Visible rows” is the count returned under this signed-in admin session, not a database-wide count.</p>';
