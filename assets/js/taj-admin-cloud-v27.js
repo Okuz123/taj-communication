@@ -283,6 +283,42 @@ Admin.view=function(){
      if(panel.isConnected&&state.tab==="overview"){render();updateStats();updateAlerts();}
     });
    };
+   // V80: capture admin controls before legacy bubbling handlers so taps stay responsive.
+   const shellV80=root.querySelector(".taj-admin-v18")||root;
+   const menuBtnV80=$("#th-admin-menu",root);
+   const closeAdminMenuV80=()=>{shellV80.classList.remove("th-sidebar-open","th-sidebar-collapsed");menuBtnV80?.setAttribute("aria-expanded","false");menuBtnV80?.setAttribute("aria-label","Open navigation")};
+   root.addEventListener("click",event=>{
+    const target=event.target instanceof Element?event.target:null;if(!target)return;
+    const menu=target.closest("#th-admin-menu");
+    if(menu){event.preventDefault();event.stopImmediatePropagation();const compact=window.matchMedia("(max-width: 760px), (pointer: coarse) and (max-width: 1200px)").matches;const cls=compact?"th-sidebar-open":"th-sidebar-collapsed";const opened=shellV80.classList.toggle(cls);menu.setAttribute("aria-expanded",String(opened));menu.setAttribute("aria-label",opened?"Close navigation":"Open navigation");return;}
+    if(target.closest("#th-admin-backdrop")){event.preventDefault();event.stopImmediatePropagation();closeAdminMenuV80();return;}
+    const tabButton=target.closest("[data-tab-v27]");
+    if(tabButton&&tabButton.dataset.tabV27!=="workflow"){
+     event.preventDefault();event.stopImmediatePropagation();
+     const selectedTab=tabButton.dataset.tabV27;state.tab=selectedTab;
+     $("[data-tab-v27]",root).forEach(button=>button.classList.toggle("active",button===tabButton));
+     closeAdminMenuV80();render();updateStats();
+     if(selectedTab==="network-analysis")return;
+     const jobs=[["orders",()=>selectedTab==="recycle"?fetchOrders(true):fetchOrders()]];
+     if(selectedTab==="customers")jobs.push(["archived orders",fetchArchivedOrders]);
+     if(selectedTab==="accounts")jobs.push(["customers",fetchProfiles]);
+     if(selectedTab==="products"||selectedTab==="catalogue")jobs.push(["products",fetchProducts]);
+     if(selectedTab==="visitors")jobs.push(["visitors",fetchVisitors]);
+     if(selectedTab==="site-security")jobs.push(["security reports",fetchSecurityReports]);
+     if(selectedTab==="support")jobs.push(["support requests",fetchGuestEnquiries]);
+     if(selectedTab==="inbox")jobs.push(["customers",fetchProfiles],["messages",fetchMessages]);
+     Promise.allSettled(jobs.map(([,fn])=>Promise.resolve().then(fn))).then(results=>{
+      if(!root.isConnected||state.tab!==selectedTab)return;
+      render();updateStats();updateAlerts();
+      const failed=results.map((result,index)=>({result,name:jobs[index][0]})).filter(x=>x.result.status==="rejected");
+      if(failed.length)$("#ad-panel-v27",root)?.insertAdjacentHTML("afterbegin",'<div class="v27-error" role="status"><b>Some data could not be refreshed.</b><p>'+esc(failed.map(x=>x.name+": "+(x.result.reason?.message||"Request failed")).join(" · "))+'</p></div>');
+     });
+     return;
+    }
+    if(target.closest("#v27-refresh")){event.preventDefault();event.stopImmediatePropagation();load();return;}
+    if(target.closest("#v27-logout")){event.preventDefault();event.stopImmediatePropagation();Promise.resolve(Admin.lock()).catch(error=>console.error("Admin logout:",error));return;}
+    if(target.closest("#v27-export")){event.preventDefault();event.stopImmediatePropagation();csvDownload("taj-cloud-orders.csv",[["Reference","Type","Name","Email","Phone","Item","Amount","Status","Created"],...state.orders.map(o=>[o.public_reference,o.order_type,o.customer_name,o.customer_email,o.customer_phone,o.item_summary,o.amount,o.status,o.created_at])]);return;}
+   },true);
    root.addEventListener("click",async e=>{const navBtn=e.target.closest("[data-tab-v27]");if(navBtn){
  state.tab=navBtn.dataset.tabV27;const selectedTab=state.tab;
  $$("[data-tab-v27]",root).forEach(b=>b.classList.toggle("active",b===navBtn));
