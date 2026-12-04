@@ -3,8 +3,9 @@
 (function(){
 "use strict";
 const esc=v=>window.esc?window.esc(String(v??"")):String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let liveOverride=null;
 const db=()=>{if(!window.TAJ_DB||!window.TAJ_AUTH)throw new Error("Admin database connection is unavailable.");return window.TAJ_DB;};
-const current=()=>({...{enabled:false,title:"Website under maintenance",message:"We are making improvements. Please check back soon.",contactName:"",contactEmail:"",contactPhone:""},...(window.TAJ_CLOUD_V27?.getPublicSettings?.().maintenance||{})});
+const current=()=>({...{enabled:false,title:"Website under maintenance",message:"We are making improvements. Please check back soon.",contactName:"",contactEmail:"",contactPhone:""},...(liveOverride||window.TAJ_CLOUD_V27?.getPublicSettings?.().maintenance||{})});
 function maintenanceHtml(cfg){
  const email=String(cfg.contactEmail||"").trim(),phone=String(cfg.contactPhone||"").replace(/[^+0-9]/g,"");
  return '<main class="taj-maintenance-screen"><section class="taj-maintenance-card"><div class="taj-maintenance-mark">TAJ</div><span class="taj-maintenance-kicker">TAJ COMMUNICATION</span><h1>'+esc(cfg.title||"Website under maintenance")+'</h1><p>'+esc(cfg.message||"We are making improvements. Please check back soon.")+'</p><div class="taj-maintenance-line"></div>'+(cfg.contactName?'<p class="taj-maintenance-contact-name">Maintained by '+esc(cfg.contactName)+'</p>':"")+(email?'<a href="mailto:'+esc(email)+'">Email: '+esc(email)+'</a>':"")+(phone?'<a href="tel:'+esc(phone)+'">Phone: '+esc(phone)+'</a>':"")+'<small>Our website will be available again as soon as maintenance is complete.</small></section></main>';
@@ -33,7 +34,7 @@ function installAdmin(){
      if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){form.elements.contactEmail.focus();return;}
      const next={enabled:form.elements.enabled.checked,title:String(data.get("title")||"").trim()||"Website under maintenance",message:String(data.get("message")||"").trim()||"We are making improvements. Please check back soon.",contactName:String(data.get("contactName")||"").trim(),contactEmail:email,contactPhone:String(data.get("contactPhone")||"").trim()};
      const save=form.querySelector('button[type="submit"]'),status=form.querySelector("#taj-maintenance-save-status");save.disabled=true;status.textContent="Saving…";
-     try{const session=await window.TAJ_AUTH.session();if(!session)throw new Error("Admin session expired. Sign in again.");const result=await db().from("site_settings").upsert({setting_key:"maintenance",setting_value:next,updated_by:session.user.id,updated_at:new Date().toISOString()},{onConflict:"setting_key"});if(result.error)throw result.error;status.textContent="Saved. Public website setting updated.";if(window.TAJ_CLOUD_V27?.getPublicSettings)window.dispatchEvent(new CustomEvent("taj:maintenance-updated",{detail:next}));}
+     try{const session=await window.TAJ_AUTH.session();if(!session)throw new Error("Admin session expired. Sign in again.");const result=await db().from("site_settings").upsert({setting_key:"maintenance",setting_value:next,updated_by:session.user.id,updated_at:new Date().toISOString()},{onConflict:"setting_key"});if(result.error)throw result.error;liveOverride=next;status.textContent="Saved. Public website setting updated.";if(window.TAJ_CLOUD_V27?.getPublicSettings)window.dispatchEvent(new CustomEvent("taj:maintenance-updated",{detail:next}));}
      catch(err){status.textContent="Could not save: "+err.message;}finally{save.disabled=false;}
     });
    },true);
