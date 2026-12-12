@@ -296,7 +296,7 @@ Admin.view=function(){
     if(tabButton&&tabButton.dataset.tabV27!=="workflow"){
      event.preventDefault();event.stopImmediatePropagation();
      const selectedTab=tabButton.dataset.tabV27;state.tab=selectedTab;
-     $("[data-tab-v27]",root).forEach(button=>button.classList.toggle("active",button===tabButton));
+     $$("[data-tab-v27]",root).forEach(button=>button.classList.toggle("active",button===tabButton));
      closeAdminMenuV80();render();updateStats();
      if(selectedTab==="network-analysis")return;
      const jobs=[["orders",()=>selectedTab==="recycle"?fetchOrders(true):fetchOrders()]];
