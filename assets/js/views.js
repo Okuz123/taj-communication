@@ -188,6 +188,7 @@ Views.home = function () {
         <span class="shop-kicker"><span class="live-dot"></span> ${esc(s.name)} · MIRBAZAR</span>
         <h1>Upgrade your<br><em>everyday tech.</em></h1>
         <p>Explore the latest smartphones from the brands you love. Get friendly advice, local support and easy enquiries — all in one place.</p>
+        <p class="taj-digital-tagline" style="font-weight:800;letter-spacing:.04em;color:#c8102e;margin-top:12px">A SIMPLE STEP TOWARDS ONLINE WORLD 🌍</p>
         <form class="taj-search" id="home-phone-search" role="search">
           <span aria-hidden="true">⌕</span>
           <input id="home-phone-query" type="search" placeholder="Search phones or brands..." aria-label="Search phones or brands">
@@ -208,16 +209,6 @@ Views.home = function () {
         <div class="hero-note note-bottom"><b>SMARTER CHOICES</b><small>Start with TAJ ✦</small></div>
       </div>
     </div>
-  </section>
-
-  <section class="section wrap taj-showcase-video" aria-labelledby="taj-showcase-title">
-    <div class="section-head">
-      <div><span class="eyebrow">Phone collection video</span><h2 class="h2 mt-8" id="taj-showcase-title">Explore a collection of 28 smartphones</h2><p class="sub lead">Watch a creator showcase a collection of 28 smartphones. Video hosted by its original creator.</p></div>
-    </div>
-    <div class="taj-video-frame">
-      <iframe src="https://www.youtube-nocookie.com/embed/xFwZehvSAFI?autoplay=1&amp;mute=1&amp;loop=1&amp;playlist=xFwZehvSAFI&amp;controls=1&amp;playsinline=1&amp;rel=0" title="My Phone Collection 2025 — 28 smartphones" loading="eager" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe>
-    </div>
-    <p class="taj-video-source-note">Video credit: Julia’s Tech Spot · <a href="https://www.youtube.com/watch?v=xFwZehvSAFI" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a></p>
   </section>
 
   <section class="taj-promo-strip wrap" aria-label="Shop benefits">
