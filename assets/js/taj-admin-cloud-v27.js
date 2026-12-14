@@ -162,7 +162,7 @@ async function runNetworkAnalysis(root){
  };
  const results=[];
  results.push(await check("TAJ website",location.origin+"/?taj_network_check="+Date.now(),{method:"HEAD",credentials:"same-origin"}));
- results.push(await check("Admin JavaScript asset",new URL("assets/js/taj-admin-cloud-v27.js?v=79",location.href).href,{method:"HEAD",credentials:"same-origin"}));
+ results.push(await check("Admin JavaScript asset",new URL("assets/js/taj-admin-cloud-v27.js?v=82",location.href).href,{method:"HEAD",credentials:"same-origin"}));
  if(!base||!key){
   results.push({name:"Supabase configuration",ok:false,status:"MISSING",ms:null,detail:"Project URL or publishable key is missing."});
  }else{
