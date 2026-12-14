@@ -25,7 +25,7 @@ function installAdmin(){
    const panel=root.querySelector("#ad-panel-v27");
    root.addEventListener("click",async e=>{
     const open=e.target.closest("[data-maintenance-open]");if(!open)return;
-    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+    e.preventDefault();
     const cfg=current();
     panel.innerHTML='<div class="v27-page-head"><div><div class="v27-kicker">PUBLIC WEBSITE CONTROL</div><h2>Maintenance mode</h2><p>The admin panel stays available while all public website pages show your maintenance notice.</p></div></div><form id="taj-maintenance-form" class="taj-maintenance-admin-form"><label class="taj-maintenance-toggle"><input type="checkbox" name="enabled" '+(cfg.enabled?'checked':'')+'><span><b>Website under maintenance</b><small>Turn ON to temporarily hide the public storefront. Admin access remains enabled.</small></span></label><label>Notice heading<input name="title" maxlength="100" value="'+esc(cfg.title)+'"></label><label>Message shown to visitors<textarea name="message" rows="4" maxlength="1200">'+esc(cfg.message)+'</textarea></label><label>Maintainer / contact name (optional)<input name="contactName" maxlength="100" value="'+esc(cfg.contactName)+'"></label><label>Contact email (optional)<input name="contactEmail" type="email" maxlength="254" value="'+esc(cfg.contactEmail)+'"></label><label>Contact phone (optional)<input name="contactPhone" type="tel" maxlength="30" value="'+esc(cfg.contactPhone)+'"></label><div class="taj-maintenance-admin-actions"><button class="v27-btn primary" type="submit">Save maintenance settings</button><span id="taj-maintenance-save-status" role="status"></span></div></form>';
     const form=panel.querySelector("#taj-maintenance-form");
@@ -37,7 +37,7 @@ function installAdmin(){
      try{const session=await window.TAJ_AUTH.session();if(!session)throw new Error("Admin session expired. Sign in again.");const result=await db().from("site_settings").upsert({setting_key:"maintenance",setting_value:next,updated_by:session.user.id,updated_at:new Date().toISOString()},{onConflict:"setting_key"});if(result.error)throw result.error;liveOverride=next;status.textContent="Saved. Public website setting updated.";if(window.TAJ_CLOUD_V27?.getPublicSettings)window.dispatchEvent(new CustomEvent("taj:maintenance-updated",{detail:next}));}
      catch(err){status.textContent="Could not save: "+err.message;}finally{save.disabled=false;}
     });
-   },true);
+   });
   };
   return view;
  };
