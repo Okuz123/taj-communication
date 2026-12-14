@@ -190,6 +190,12 @@ async function runNetworkAnalysis(root){
  host.innerHTML='<div class="taj-network-summary"><b>Analysis completed</b><span>'+results.filter(x=>x.ok).length+' / '+results.length+' checks passed · '+duration+' ms combined request time</span></div><div class="taj-network-table">'+results.map(x=>'<div class="taj-network-row"><b>'+esc(x.name)+'</b><span class="'+(x.ok?"is-ok":"is-error")+'">'+esc(x.status)+(x.ms===null?"":" · "+x.ms+" ms")+'</span><small>'+esc(x.detail)+'</small></div>').join("")+'</div><p class="taj-network-footnote">Run this check again when the dashboard is slow. “Visible rows” is the count returned under this signed-in admin session, not a database-wide count.</p>';
 }
 
+function showcaseVideoHtml(){
+ const videoId="jg5iolEMaRY";
+ const embed="https://www.youtube-nocookie.com/embed/"+videoId+"?rel=0";
+ return pageHead("TAJ SHOWCASE","Mobile shop showcase","A mobile-shop tour video from an external YouTube creator. The same video is displayed on the public home page.")+
+ '<section class="taj-video-admin-card"><div class="taj-video-frame"><iframe src="'+embed+'" title="Indian mobile shop tour and mobile showroom design" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div><p class="v27-muted">This is third-party video content. Playback is controlled by the video host and may depend on your connection or the creator allowing embeds.</p><a href="https://www.youtube.com/watch?v='+videoId+'" target="_blank" rel="noopener noreferrer">Open original video on YouTube ↗</a></section>';
+}
 function render(){
  const root=$("#ad-panel-v27");if(!root)return;
  const t=state.tab,legacy=legacyTabHtml(t);
@@ -209,7 +215,7 @@ function render(){
   t==="site-security"?securityHtml():
   t==="recycle"?recycleHtml():
   t==="reports"?reportsHtml():
-  t==="backup"?backupHtml():t==="support"?supportHtml():t==="payments"?paymentsHtml():t==="network-analysis"?networkHtml():
+  t==="backup"?backupHtml():t==="support"?supportHtml():t==="payments"?paymentsHtml():t==="network-analysis"?networkHtml():t==="shop-video"?showcaseVideoHtml():
   t==="legacy"?legacyHtml():
   (t==="emi"||t==="sim")?ordersHtml(t==="emi"?"emi":"sim"):
   pageHead("MODULE","Section unavailable","This section is not part of the original TAJ control panel.");
@@ -217,7 +223,7 @@ function render(){
  if(t==="accounts")Admin.loadCloudCustomerProfiles(root);
  $$("[data-tab-v27]").forEach(b=>b.classList.toggle("active",b.dataset.tabV27===t));
 }
-const nav=[["overview","Overview","⌂"],["orders","Orders","▤"],["inbox","Customer inbox","✉"],["customers","Customers","♙"],["accounts","Accounts","♙"],["data-export","Data PDF","▤"],["broadcast","Live broadcast","◉"],["notifications","Customer updates","♧"],["design","Design studio","✧"],["promotion","Popup designer","▣"],["marketing","Offers & consent","✓"],["visitors","Visitors","◌"],["catalogue","Products","▣"],["recycle","Recycle Bin","↺"],["shop","Shop details","⚙"],["reports","Reports","▥"],["privacy","Users & privacy","◉"],["site-security","Site security","⛨"],["network-analysis","Network analysis","⌁"],["backup","Backup & reset","⬇"],["legacy","Legacy orders","◫"],["emi","EMI applications","◷"],["sim","SIM & recharge","◉"],["payments","Payments","₹"],["support","Support tickets","?"]];
+const nav=[["overview","Overview","⌂"],["orders","Orders","▤"],["inbox","Customer inbox","✉"],["customers","Customers","♙"],["accounts","Accounts","♙"],["data-export","Data PDF","▤"],["broadcast","Live broadcast","◉"],["notifications","Customer updates","♧"],["design","Design studio","✧"],["promotion","Popup designer","▣"],["marketing","Offers & consent","✓"],["visitors","Visitors","◌"],["catalogue","Products","▣"],["shop-video","Shop video","▶"],["recycle","Recycle Bin","↺"],["shop","Shop details","⚙"],["reports","Reports","▥"],["privacy","Users & privacy","◉"],["site-security","Site security","⛨"],["network-analysis","Network analysis","⌁"],["backup","Backup & reset","⬇"],["legacy","Legacy orders","◫"],["emi","EMI applications","◷"],["sim","SIM & recharge","◉"],["payments","Payments","₹"],["support","Support tickets","?"]];
 const navGroups=[["Overview",nav.slice(0,1)],["Orders & customers",nav.slice(1,5)],["Communication",nav.slice(5,8)],["Store tools",nav.slice(8,15)],["Reports & security",nav.slice(15,20)],["Services & legacy",nav.slice(20)]];
 Admin.view=function(){
  if(!Admin.unlocked())return Admin.lockScreen();
@@ -296,7 +302,7 @@ Admin.view=function(){
     if(tabButton&&tabButton.dataset.tabV27!=="workflow"){
      event.preventDefault();event.stopImmediatePropagation();
      const selectedTab=tabButton.dataset.tabV27;state.tab=selectedTab;
-     $("[data-tab-v27]",root).forEach(button=>button.classList.toggle("active",button===tabButton));
+     $$("[data-tab-v27]",root).forEach(button=>button.classList.toggle("active",button===tabButton));
      closeAdminMenuV80();render();updateStats();
      if(selectedTab==="network-analysis")return;
      const jobs=[["orders",()=>selectedTab==="recycle"?fetchOrders(true):fetchOrders()]];
