@@ -109,3 +109,10 @@
  .taj-admin-v18.v104-admin .v104-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
  .taj-admin-v18.v104-admin .v104-stat{padding:10px!important}
 }
+
+/* Preserve the four-row shell order when the navigation becomes a mobile drawer. */
+@media(max-width:1200px),(pointer:coarse){
+ .taj-admin-v18.v104-admin>.taj-v75-global-clock{grid-column:1!important;grid-row:2!important;width:100%!important}
+ .taj-admin-v18.v104-admin .v104-summary{grid-column:1!important;grid-row:3!important}
+ .taj-admin-v18.v104-admin .v104-main{grid-column:1!important;grid-row:4!important}
+}
