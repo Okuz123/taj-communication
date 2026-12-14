@@ -6,7 +6,7 @@
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=v=>"₹"+Number(v||0).toLocaleString("en-IN",{maximumFractionDigits:2});
 const date=v=>v?new Date(v).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"}):"—";
-const $=(s,r=document)=>r.querySelector(s);
+const $=(s,r=document)=>r.querySelector(s),$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const db=()=>{if(!window.TAJ_DB)throw Error("Database client is unavailable. Refresh and sign in again.");return window.TAJ_DB};
 const state={tab:"overview",orders:[],customers:[],payments:[],products:[],alerts:[],settings:{},busy:false,controller:null,root:null};
 const tabs=[["overview","Overview","⌂"],["orders","Orders","▤"],["payments","Payments","₹"],["customers","Customers","♙"],["products","Products","▣"],["settings","Store settings","⚙"],["alerts","Alerts","◉"]];
@@ -30,7 +30,7 @@ async function loadAll(){
   catch(error){return [name,{error}]}
  }));
  const failed=[];
- for(const [name,data] of settled){if(data&&data.error){failed.push(name+": "+data.error.message);continue;}state[name]=data}
+ for(const [name,data] of settled){if(data&&data.error){failed.push(name+": "+data.error.message);continue;}if(name==="settings"){state.settings={};(data||[]).forEach(row=>state.settings[row.setting_key]=row.setting_value||{});}else state[name]=data;}
  const status=$("#v91-status",state.root);
  if(status){status.textContent=failed.length?"Some sections need attention: "+failed.join(" · "):"Connected · shop records loaded successfully.";status.dataset.kind=failed.length?"error":"ok"}
  render();
