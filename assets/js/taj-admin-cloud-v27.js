@@ -304,7 +304,7 @@ Admin.view=function(){
      const block=groupButton.closest(".th-nav-group-block");
      const items=block?.querySelector(".th-nav-group-items");
      if(items){
-      const expanded=groupButton.getAttribute("aria-expanded")==="true";
+      const expanded=!items.hidden;
       groupButton.setAttribute("aria-expanded",String(!expanded));
       items.hidden=expanded;
       items.style.display=expanded?"none":"grid";
