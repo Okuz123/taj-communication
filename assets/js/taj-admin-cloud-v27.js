@@ -305,14 +305,18 @@ Admin.view=function(){
      $$("[data-tab-v27]",root).forEach(button=>button.classList.toggle("active",button===tabButton));
      closeAdminMenuV80();render();updateStats();
      if(selectedTab==="network-analysis")return;
-     const jobs=[["orders",()=>selectedTab==="recycle"?fetchOrders(true):fetchOrders()]];
-     if(selectedTab==="customers")jobs.push(["archived orders",fetchArchivedOrders]);
+     const jobs=[];
+     if(selectedTab==="overview")jobs.push(["orders",fetchOrders],["customers",fetchProfiles],["alerts",fetchAlerts]);
+     if(selectedTab==="orders"||selectedTab==="emi"||selectedTab==="sim"||selectedTab==="payments")jobs.push(["orders",()=>fetchOrders()]);
+     if(selectedTab==="recycle")jobs.push(["recycle bin",()=>fetchOrders(true)]);
+     if(selectedTab==="customers")jobs.push(["customers",fetchProfiles],["archived orders",fetchArchivedOrders]);
      if(selectedTab==="accounts")jobs.push(["customers",fetchProfiles]);
      if(selectedTab==="products"||selectedTab==="catalogue")jobs.push(["products",fetchProducts]);
      if(selectedTab==="visitors")jobs.push(["visitors",fetchVisitors]);
      if(selectedTab==="site-security")jobs.push(["security reports",fetchSecurityReports]);
      if(selectedTab==="support")jobs.push(["support requests",fetchGuestEnquiries]);
      if(selectedTab==="inbox")jobs.push(["customers",fetchProfiles],["messages",fetchMessages]);
+     if(selectedTab==="reports")jobs.push(["orders",fetchOrders],["customers",fetchProfiles]);
      Promise.allSettled(jobs.map(([,fn])=>Promise.resolve().then(fn))).then(results=>{
       if(!root.isConnected||state.tab!==selectedTab)return;
       render();updateStats();updateAlerts();
