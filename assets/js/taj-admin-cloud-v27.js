@@ -352,8 +352,11 @@ Admin.view=function(){
     if(tabButton&&tabButton.dataset.tabV27!=="workflow"){
      event.preventDefault();
      const selectedTab=tabButton.dataset.tabV27;state.tab=selectedTab;
-     $$("[data-tab-v27]",root).forEach(button=>button.classList.toggle("active",button===tabButton));
-     closeAdminMenuV80();render();updateStats();
+     $("[data-tab-v27]",root).forEach(button=>button.classList.toggle("active",button===tabButton));
+     closeAdminMenuV80();
+     // The payment module owns its data view; do not render over its panel or race its fetch.
+     if(selectedTab==="payments")return;
+     render();updateStats();
      if(selectedTab==="network-analysis")return;
      const jobs=[];
      if(selectedTab==="overview")jobs.push(["orders",fetchOrders],["customers",fetchProfiles],["alerts",fetchAlerts]);
