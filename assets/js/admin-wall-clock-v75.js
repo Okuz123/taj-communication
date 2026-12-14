@@ -1,9 +1,15 @@
-/* TAJ V75 — persistent analogue wall clocks for every admin section. */
+/* TAJ V103 — admin wall clock without a self-triggering MutationObserver.
+   The clock is installed once per admin mount. It updates only its own hands/date;
+   it does not observe the admin subtree, so ordinary button renders cannot create
+   an observer feedback loop that starves the browser main thread. */
 (function(){
 "use strict";
 const NS="http://www.w3.org/2000/svg";
-let timer=null,observer=null;
-const parts=()=>Object.fromEntries(new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).filter(x=>x.type!=="literal").map(x=>[x.type,Number(x.value)]));
+let timer=null;
+const dateFormatter=new Intl.DateTimeFormat("en-IN",{timeZone:"Asia/Kolkata",weekday:"short",day:"2-digit",month:"short",year:"numeric"});
+function parts(){
+ return Object.fromEntries(new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).filter(x=>x.type!=="literal").map(x=>[x.type,Number(x.value)]));
+}
 function face(){
  let ticks="";
  for(let i=0;i<60;i++){
@@ -20,7 +26,8 @@ function updateFaces(root=document){
   if(minute)minute.setAttribute("transform","rotate("+(m*6+s*.1)+" 50 50)");
   if(second)second.setAttribute("transform","rotate("+(s*6)+" 50 50)");
  });
- root.querySelectorAll("[data-taj-v75-date]").forEach(el=>el.textContent=new Intl.DateTimeFormat("en-IN",{timeZone:"Asia/Kolkata",weekday:"short",day:"2-digit",month:"short",year:"numeric"}).format(new Date()));
+ const dateText=dateFormatter.format(new Date());
+ root.querySelectorAll("[data-taj-v75-date]").forEach(el=>{if(el.textContent!==dateText)el.textContent=dateText;});
 }
 function globalMarkup(){
  return '<div class="taj-v75-global-clock" role="region" aria-label="Shop time and order reminders"><div class="taj-v75-clock-art">'+face()+'</div><div class="taj-v75-clock-copy"><span class="taj-v75-eyebrow">TAJ COMMUNICATION · MIRBAZAR</span><strong>Shop wall clock</strong><span data-taj-v75-date></span><small>India Standard Time · IST</small></div><div class="taj-v75-reminder-copy"><span>ORDER DESK</span><strong id="taj-v74-global-summary">Loading order reminders…</strong><small>Live queue and unread shop alerts</small></div><button type="button" data-tab-v27="workflow" class="taj-v75-open-orders">Open order desk ↗</button></div>';
@@ -28,12 +35,13 @@ function globalMarkup(){
 function installInRoot(root){
  const shell=root.querySelector(".taj-admin-v18");if(!shell)return;
  let bar=shell.querySelector(".taj-v75-global-clock");
- if(!bar){bar=document.createElement("div");bar.className="taj-v75-global-clock";bar.innerHTML=globalMarkup().replace(/^<div class="taj-v75-global-clock"[^>]*>|<\/div>$/g,"");}
+ if(!bar){
+  bar=document.createElement("div");bar.className="taj-v75-global-clock";
+  bar.innerHTML=globalMarkup().replace(/^<div class="taj-v75-global-clock"[^>]*>|<\/div>$/g,"");
+ }
  const adminBar=shell.querySelector(".admin-bar");
  if(adminBar&&bar.previousElementSibling!==adminBar)adminBar.insertAdjacentElement("afterend",bar);
- // The earlier V74 digital strip is deliberately replaced, not duplicated.
  const legacy=shell.querySelector(".taj-v74-globalbar");if(legacy&&legacy!==bar)legacy.remove();
- // Keep the order-workflow clock analogue too; MutationObserver reapplies it after queue refreshes.
  shell.querySelectorAll(".taj-v74-clock").forEach(el=>{
   if(el.dataset.wallClockReady==="yes")return;
   el.dataset.wallClockReady="yes";
@@ -43,19 +51,17 @@ function installInRoot(root){
 }
 function mount(result){
  if(!result||!result.html||typeof result.mount!=="function")return result;
- const old=result.mount;
- const oldUnmount=result.unmount;
+ const oldMount=result.mount,oldUnmount=result.unmount;
  result.mount=function(root){
-  if(observer)observer.disconnect();
-  if(timer)clearInterval(timer);
-  old.call(this,root);
+  if(timer){clearInterval(timer);timer=null;}
+  if(typeof oldMount==="function")oldMount.call(this,root);
   installInRoot(root);
-  observer=new MutationObserver(()=>installInRoot(root));
-  const shell=root.querySelector(".taj-admin-v18");if(shell)observer.observe(shell,{childList:true,subtree:true});
-  timer=setInterval(()=>{if(!root.isConnected){clearInterval(timer);timer=null;if(observer)observer.disconnect();observer=null;return;}installInRoot(root);updateFaces(root)},1000);
+  timer=setInterval(()=>{
+   if(!root.isConnected){clearInterval(timer);timer=null;return;}
+   updateFaces(root);
+  },1000);
  };
  result.unmount=function(){
-  if(observer){observer.disconnect();observer=null;}
   if(timer){clearInterval(timer);timer=null;}
   if(typeof oldUnmount==="function")oldUnmount.call(this);
  };
@@ -63,11 +69,10 @@ function mount(result){
 }
 function install(){
  if(!window.Admin||typeof window.Admin.view!=="function"){setTimeout(install,100);return;}
- const original=window.Admin.view;
- if(original.__tajV75Wrapped)return;
+ const original=window.Admin.view;if(original.__tajV75Wrapped)return;
  const wrapped=function(...args){return mount(original.apply(this,args));};
  wrapped.__tajV75Wrapped=true;window.Admin.view=wrapped;
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install,{once:true});else install();
-console.info("TAJ V75 analogue admin wall clock loaded.");
+console.info("TAJ V103 admin wall clock loaded without subtree observer.");
 })();
