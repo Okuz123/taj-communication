@@ -7,7 +7,8 @@ const esc=v=>window.esc(String(v??""));
 const db=()=>{if(!window.TAJ_DB)throw Error("Supabase is unavailable.");return window.TAJ_DB};
 const terminal=["completed","success","delivered","cancelled","failed"];
 const labels={pending:"Received",under_review:"Under review",reviewing:"Under review",processing:"In progress",ready:"Ready",completed:"Completed",success:"Completed",delivered:"Completed",cancelled:"Cancelled",failed:"Failed",approved:"Approved",shipped:"Shipped"};
-const state={orders:[],alerts:[],filter:"all",busy:false,root:null,open:false,clock:null,poll:null,mountController:null};
+const state={orders:[],alerts:[],filter:"all",busy:false,root:null,open:false,clock:null,poll:null};
+let workflowMountController=null;
 const fmt=d=>d?new Date(d).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"}):"—";
 const age=d=>{const n=Math.max(0,Date.now()-new Date(d||Date.now()).getTime()),m=Math.floor(n/60000);return m<60?m+" min":Math.floor(m/60)+"h "+(m%60)+"m"};
 const remaining=ms=>{const m=Math.max(0,Math.ceil(ms/60000));return m<60?m+" min":Math.floor(m/60)+"h "+(m%60)+"m"};
@@ -103,31 +104,31 @@ function install(){
   const oldMount=result.mount;
   const oldUnmount=result.unmount;
   result.mount=function(root){
-   if(state.mountController)state.mountController.abort();
-   state.mountController=new AbortController();
-   const mountSignal=state.mountController.signal;
+   if(workflowMountController)workflowMountController.abort();
+   workflowMountController=new AbortController();
+   const mountSignal=workflowMountController.signal;
    if(typeof oldMount==="function")oldMount.call(this,root);
    state.root=root;loadData().then(()=>{updateGlobalSummary();updateClock()}).catch(e=>{const el=root.querySelector("#taj-v74-global-summary");if(el)el.textContent="Order reminders unavailable · "+e.message});
    root.addEventListener("click",async e=>{
     const nav=e.target.closest('[data-tab-v27="workflow"]');
-    if(nav){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();openWorkflow(root);return;}
+    if(nav){e.preventDefault();openWorkflow(root);return;}
     const other=e.target.closest("[data-tab-v27]");
     if(other){state.open=false;return;}
     const filter=e.target.closest("[data-v74-filter]");
-    if(filter){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();state.filter=filter.dataset.v74Filter;render();return;}
+    if(filter){e.preventDefault();state.filter=filter.dataset.v74Filter;render();return;}
     const refresh=e.target.closest("[data-v74-refresh]");
-    if(refresh){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();try{await loadData();render()}catch(err){if(window.toast)window.toast(err.message,"err")}return;}
+    if(refresh){e.preventDefault();try{await loadData();render()}catch(err){if(window.toast)window.toast(err.message,"err")}return;}
     const read=e.target.closest("[data-v74-read]");
-    if(read){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();try{const session=await window.TAJ_AUTH.session();const r=await db().from("admin_alerts").update({read_at:new Date().toISOString(),read_by:session.user.id}).eq("id",read.dataset.v74Read);if(r.error)throw r.error;await loadData();render()}catch(err){if(window.toast)window.toast(err.message,"err")}return;}
+    if(read){e.preventDefault();try{const session=await window.TAJ_AUTH.session();const r=await db().from("admin_alerts").update({read_at:new Date().toISOString(),read_by:session.user.id}).eq("id",read.dataset.v74Read);if(r.error)throw r.error;await loadData();render()}catch(err){if(window.toast)window.toast(err.message,"err")}return;}
     const set=e.target.closest("[data-v74-set]");
-    if(set){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();try{await setStatus(set.dataset.id,set.dataset.v74Set)}catch(err){if(window.toast)window.toast(err.message||"Could not update order.","err");set.disabled=false;}}
-   },{capture:true,signal:mountSignal});
+    if(set){e.preventDefault();try{await setStatus(set.dataset.id,set.dataset.v74Set)}catch(err){if(window.toast)window.toast(err.message||"Could not update order.","err");set.disabled=false;}}
+   },{signal:mountSignal});
    if(state.clock)clearInterval(state.clock);if(state.poll)clearInterval(state.poll);
    state.clock=setInterval(()=>{if(root.isConnected)updateClock();else clearInterval(state.clock)},1000);
    state.poll=setInterval(async()=>{if(!root.isConnected){clearInterval(state.poll);clearInterval(state.clock);return;}if(!state.busy&&document.visibilityState==="visible"){state.busy=true;try{await loadData();if(state.open)render();else updateGlobalSummary()}catch(e){console.warn("TAJ workflow refresh:",e.message)}finally{state.busy=false}}},30000);
   };
   result.unmount=function(){
-   if(state.mountController){state.mountController.abort();state.mountController=null;}
+   if(workflowMountController){workflowMountController.abort();workflowMountController=null;}
    if(state.clock){clearInterval(state.clock);state.clock=null;}
    if(state.poll){clearInterval(state.poll);state.poll=null;}
    state.open=false;state.root=null;
