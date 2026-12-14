@@ -298,6 +298,20 @@ Admin.view=function(){
     const menu=target.closest("#th-admin-menu");
     if(menu){event.preventDefault();event.stopImmediatePropagation();const compact=window.matchMedia("(max-width: 760px), (pointer: coarse) and (max-width: 1200px)").matches;const cls=compact?"th-sidebar-open":"th-sidebar-collapsed";const opened=shellV80.classList.toggle(cls);menu.setAttribute("aria-expanded",String(opened));menu.setAttribute("aria-label",opened?"Close navigation":"Open navigation");return;}
     if(target.closest("#th-admin-backdrop")){event.preventDefault();event.stopImmediatePropagation();closeAdminMenuV80();return;}
+    const groupButton=target.closest("[data-nav-group]");
+    if(groupButton){
+     event.preventDefault();event.stopImmediatePropagation();
+     const block=groupButton.closest(".th-nav-group-block");
+     const items=block?.querySelector(".th-nav-group-items");
+     if(items){
+      const expanded=groupButton.getAttribute("aria-expanded")==="true";
+      groupButton.setAttribute("aria-expanded",String(!expanded));
+      items.hidden=expanded;
+      items.style.display=expanded?"none":"grid";
+      groupButton.classList.toggle("is-collapsed",expanded);
+     }
+     return;
+    }
     const tabButton=target.closest("[data-tab-v27]");
     if(tabButton&&tabButton.dataset.tabV27!=="workflow"){
      event.preventDefault();event.stopImmediatePropagation();
