@@ -101,7 +101,7 @@ window.TajNotifications={
   publish(title,message){const t=String(title||'').trim().slice(0,90),m=String(message||'').trim().slice(0,1200);if(!t||!m)return false;const rows=this.all();rows.unshift({id:'NTF-'+Date.now().toString(36).toUpperCase(),title:t,message:m,createdAt:Date.now(),audience:'all'});localStorage.setItem(this.KEY,JSON.stringify(rows.slice(0,500)));return true;}
 };
 
-window.TajBroadcast={bar(){let b={};try{b=JSON.parse(localStorage.getItem('taj.broadcast.v1')||'{}')}catch(e){}if(!b.enabled||!b.message)return '';return `<div class="taj-live-broadcast" role="status"><span>${window.esc(b.icon||'📢')}</span><div class="taj-broadcast-track"><span>${window.esc(b.message)}　 •　 ${window.esc(b.message)}　 •　</span></div><a href="#/contact" aria-label="Contact shop">Contact</a></div>`;}};
+window.TajBroadcast={bar(){let b={};try{b=JSON.parse(localStorage.getItem('taj.broadcast.v1')||'{}')}catch(e){}if(!b.enabled||!b.message)return '';const message=window.esc(b.message)+'　 •　';return `<div class="taj-live-broadcast" role="status"><span>${window.esc(b.icon||'📢')}</span><div class="taj-broadcast-track"><div class="taj-broadcast-marquee"><span>${message}</span><span aria-hidden="true">${message}</span></div></div><a href="#/contact" aria-label="Contact shop">Contact</a></div>`;}};
 
 window.App = (function () {
   const ROUTES = {
