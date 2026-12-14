@@ -99,8 +99,8 @@ function install(){
  const original=window.Admin?.view;if(typeof original!=="function")return;
  window.Admin.view=function(...args){
   const result=original.apply(this,args);if(!result||!result.html)return result;
-  result.html=result.html.replace(/(<button type="button" data-tab-v27="orders"[^>]*>[\s\S]*?<\/button>)/,'$1<button type="button" data-tab-v27="workflow"><span class="taj-admin-tab-icon">◷</span>Order workflow</button>');
-  result.html=result.html.replace('</div><button type="button" class="th-admin-backdrop"','</div><div class="taj-v74-globalbar"><div><small>SHOP TIME · INDIA</small><strong id="taj-v74-global-clock">--:--:--</strong></div><span id="taj-v74-global-summary">Loading order reminders…</span><button type="button" data-tab-v27="workflow">Open order desk ↗</button></div><button type="button" class="th-admin-backdrop"');
+  if(!result.html.includes('data-tab-v27="workflow"'))result.html=result.html.replace(/(<button type="button" data-tab-v27="orders"[^>]*>[\s\S]*?<\/button>)/,'$1<button type="button" data-tab-v27="workflow"><span class="taj-admin-tab-icon">◷</span>Order workflow</button>');
+  if(!result.html.includes('taj-v74-globalbar'))result.html=result.html.replace('</div><button type="button" class="th-admin-backdrop"','</div><div class="taj-v74-globalbar"><div><small>SHOP TIME · INDIA</small><strong id="taj-v74-global-clock">--:--:--</strong></div><span id="taj-v74-global-summary">Loading order reminders…</span><button type="button" data-tab-v27="workflow">Open order desk ↗</button></div><button type="button" class="th-admin-backdrop"');
   const oldMount=result.mount;
   const oldUnmount=result.unmount;
   result.mount=function(root){
