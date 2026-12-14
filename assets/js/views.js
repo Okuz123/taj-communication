@@ -188,7 +188,7 @@ Views.home = function () {
         <span class="shop-kicker"><span class="live-dot"></span> ${esc(s.name)} · MIRBAZAR</span>
         <h1>Upgrade your<br><em>everyday tech.</em></h1>
         <p>Explore the latest smartphones from the brands you love. Get friendly advice, local support and easy enquiries — all in one place.</p>
-        <p class="taj-digital-tagline">A SIMPLE STEP TOWARDS ONLINE WORLD 🌍</p>
+        <p class="taj-digital-tagline" style="font-weight:800;letter-spacing:.04em;color:#c8102e;margin-top:12px">A SIMPLE STEP TOWARDS ONLINE WORLD 🌍</p>
         <form class="taj-search" id="home-phone-search" role="search">
           <span aria-hidden="true">⌕</span>
           <input id="home-phone-query" type="search" placeholder="Search phones or brands..." aria-label="Search phones or brands">
