@@ -7,7 +7,7 @@ const esc=v=>window.esc(String(v??""));
 const db=()=>{if(!window.TAJ_DB)throw Error("Supabase is unavailable.");return window.TAJ_DB};
 const terminal=["completed","success","delivered","cancelled","failed"];
 const labels={pending:"Received",under_review:"Under review",reviewing:"Under review",processing:"In progress",ready:"Ready",completed:"Completed",success:"Completed",delivered:"Completed",cancelled:"Cancelled",failed:"Failed",approved:"Approved",shipped:"Shipped"};
-const state={orders:[],alerts:[],filter:"all",busy:false,root:null,open:false,clock:null,poll:null};
+const state={orders:[],alerts:[],filter:"all",busy:false,root:null,open:false,clock:null,poll:null,mountController:null};
 const fmt=d=>d?new Date(d).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"}):"—";
 const age=d=>{const n=Math.max(0,Date.now()-new Date(d||Date.now()).getTime()),m=Math.floor(n/60000);return m<60?m+" min":Math.floor(m/60)+"h "+(m%60)+"m"};
 const remaining=ms=>{const m=Math.max(0,Math.ceil(ms/60000));return m<60?m+" min":Math.floor(m/60)+"h "+(m%60)+"m"};
@@ -101,7 +101,11 @@ function install(){
   result.html=result.html.replace(/(<button type="button" data-tab-v27="orders"[^>]*>[\s\S]*?<\/button>)/,'$1<button type="button" data-tab-v27="workflow"><span class="taj-admin-tab-icon">◷</span>Order workflow</button>');
   result.html=result.html.replace('</div><button type="button" class="th-admin-backdrop"','</div><div class="taj-v74-globalbar"><div><small>SHOP TIME · INDIA</small><strong id="taj-v74-global-clock">--:--:--</strong></div><span id="taj-v74-global-summary">Loading order reminders…</span><button type="button" data-tab-v27="workflow">Open order desk ↗</button></div><button type="button" class="th-admin-backdrop"');
   const oldMount=result.mount;
+  const oldUnmount=result.unmount;
   result.mount=function(root){
+   if(state.mountController)state.mountController.abort();
+   state.mountController=new AbortController();
+   const mountSignal=state.mountController.signal;
    if(typeof oldMount==="function")oldMount.call(this,root);
    state.root=root;loadData().then(()=>{updateGlobalSummary();updateClock()}).catch(e=>{const el=root.querySelector("#taj-v74-global-summary");if(el)el.textContent="Order reminders unavailable · "+e.message});
    root.addEventListener("click",async e=>{
@@ -117,10 +121,17 @@ function install(){
     if(read){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();try{const session=await window.TAJ_AUTH.session();const r=await db().from("admin_alerts").update({read_at:new Date().toISOString(),read_by:session.user.id}).eq("id",read.dataset.v74Read);if(r.error)throw r.error;await loadData();render()}catch(err){if(window.toast)window.toast(err.message,"err")}return;}
     const set=e.target.closest("[data-v74-set]");
     if(set){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();try{await setStatus(set.dataset.id,set.dataset.v74Set)}catch(err){if(window.toast)window.toast(err.message||"Could not update order.","err");set.disabled=false;}}
-   },true);
+   },{capture:true,signal:mountSignal});
    if(state.clock)clearInterval(state.clock);if(state.poll)clearInterval(state.poll);
    state.clock=setInterval(()=>{if(root.isConnected)updateClock();else clearInterval(state.clock)},1000);
    state.poll=setInterval(async()=>{if(!root.isConnected){clearInterval(state.poll);clearInterval(state.clock);return;}if(!state.busy&&document.visibilityState==="visible"){state.busy=true;try{await loadData();if(state.open)render();else updateGlobalSummary()}catch(e){console.warn("TAJ workflow refresh:",e.message)}finally{state.busy=false}}},30000);
+  };
+  result.unmount=function(){
+   if(state.mountController){state.mountController.abort();state.mountController=null;}
+   if(state.clock){clearInterval(state.clock);state.clock=null;}
+   if(state.poll){clearInterval(state.poll);state.poll=null;}
+   state.open=false;state.root=null;
+   if(typeof oldUnmount==="function")oldUnmount.call(this);
   };
   return result;
  };

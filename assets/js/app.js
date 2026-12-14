@@ -393,6 +393,7 @@ window.App = (function () {
   function render() {
     const viewEl = $("#view");
     try {
+    if (current && typeof current.unmount === "function") { try { current.unmount(); } catch (cleanupError) { console.warn("TAJ view cleanup failed:", cleanupError); } }
     const { name, param } = parse();
     let view = null;
 
@@ -445,11 +446,14 @@ window.App = (function () {
     Shop.load();
     installOrderLoginGuard();
     window.TajDesign?.apply();
+    // Draw the route immediately; authentication and shared data refresh in the background.
+    render();
+    if (!window.__TAJ_HASHCHANGE_INSTALLED) { window.__TAJ_HASHCHANGE_INSTALLED = true; window.addEventListener("hashchange", render); }
     // Resolve the real Supabase session before drawing account links.
     // This prevents a stale local cache from showing Login/Register to a
     // signed-in customer or My Account after the session has expired.
     try {
-      const session = window.TAJ_AUTH ? await window.TAJ_AUTH.session() : null;
+      const session = window.TAJ_AUTH ? await Promise.race([window.TAJ_AUTH.session(), new Promise((_, reject) => setTimeout(() => reject(new Error("Session check timed out after 7 seconds.")), 7000))]) : null;
       if (session && session.user) {
         const u = session.user;
         TajAccounts.setCurrent({
@@ -468,7 +472,7 @@ window.App = (function () {
     }
     // Load shared website settings before the first public render.
     try {
-      await window.TAJ_CLOUD_V27?.loadPublicSettings();
+      await Promise.race([window.TAJ_CLOUD_V27?.loadPublicSettings(), new Promise((_, reject) => setTimeout(() => reject(new Error("Shared settings timed out after 7 seconds.")), 7000))]);
     } catch (error) {
       console.warn("Shared site settings unavailable:", error);
     }
@@ -477,7 +481,6 @@ window.App = (function () {
     render();
     // Use the same shared publishing settings that the owner edits in the admin panel.
     if (parse().name !== "admin") window.TAJ_CLOUD_V27?.showPublicPopup?.();
-    window.addEventListener("hashchange", render);
   }
 
   return { render, init };
