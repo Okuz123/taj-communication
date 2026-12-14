@@ -52,3 +52,21 @@
 @media(max-width:1100px){#view .taj-admin-v18 .taj-admin-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}#view .taj-admin-v18 .taj-admin-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:700px){#view .taj-admin-v18{padding:12px 10px 30px}#view .taj-admin-v18 .admin-bar{align-items:flex-start;flex-direction:column;padding:16px;border-radius:17px}#view .taj-admin-v18 .taj-admin-head-actions{justify-content:flex-start;width:100%}#view .taj-admin-v18 .taj-admin-head-actions .btn{flex:1 1 auto}#view .taj-admin-v18 .taj-admin-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}#view .taj-admin-v18 .taj-admin-stats .stat{padding:13px 12px;border-radius:13px}#view .taj-admin-v18 .taj-admin-tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:8px;border-radius:14px}#view .taj-admin-v18 .th-nav-group{min-height:42px;padding:8px;font-size:9px}#view .taj-admin-v18 .th-nav-group-items{padding:5px}#view .taj-admin-v18 .taj-admin-tabs [data-tab-v27]{min-height:42px;padding:7px;font-size:11px}#view .taj-admin-v18 .v27-page-head{align-items:flex-start;flex-direction:column}#view .taj-admin-v18 .taj-v74-globalbar{align-items:flex-start;flex-wrap:wrap}#view .taj-admin-v18 .taj-v74-globalbar button{margin-left:0}}
 @media(max-width:390px){#view .taj-admin-v18 .taj-admin-tabs{grid-template-columns:1fr}#view .taj-admin-v18 .taj-admin-stats{grid-template-columns:1fr 1fr}}
+
+/* V90 navigation overrides: supersede the legacy red/white !important rules. */
+#view .taj-admin-v18>.taj-admin-tabs{background:#111f35!important;border:1px solid #263a56!important;box-shadow:0 12px 28px #12243b18!important}
+#view .taj-admin-v18 .th-nav-group-block{border-bottom-color:#2a3d57!important}
+#view .taj-admin-v18 .th-nav-group{background:#1b2d47!important;border:1px solid #314762!important;border-left:3px solid #0ea5a4!important;color:#dce8f7!important;-webkit-text-fill-color:#dce8f7!important}
+#view .taj-admin-v18 .th-nav-group:after{color:#6ee7dc!important}
+#view .taj-admin-v18 .th-nav-group[aria-expanded="true"]{background:#223a59!important;border-color:#3c5a7c!important}
+#view .taj-admin-v18 .th-nav-group-items{border-left-color:#31516e!important}
+#view .taj-admin-v18 .th-nav-group-items button{background:transparent!important;border-color:transparent!important;color:#c2d0e2!important;-webkit-text-fill-color:#c2d0e2!important}
+#view .taj-admin-v18 .th-nav-group-items button:hover{background:#263b57!important;border-color:#3b5676!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+#view .taj-admin-v18 .th-nav-group-items button.active{background:linear-gradient(100deg,#2463eb,#168c9c)!important;border-color:#4384ef!important;color:#fff!important;-webkit-text-fill-color:#fff!important;box-shadow:0 5px 16px #2463eb30!important}
+#view .taj-admin-v18 .th-nav-group-items button.active .taj-admin-tab-icon{background:#ffffff24!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+#view .taj-admin-v18 .taj-admin-tab-icon{background:#263b57!important;color:#a9c5e7!important}
+#view .taj-admin-v18.th-sidebar-collapsed>.taj-admin-tabs{background:#111f35!important}
+@media(max-width:760px),(pointer:coarse) and (max-width:1200px){
+ #view .taj-admin-v18>.taj-admin-tabs{background:#111f35!important;border-right:1px solid #314762!important}
+ #view .taj-admin-v18 .th-nav-group-block{border-bottom-color:#2a3d57!important}
+}
