@@ -446,6 +446,9 @@ window.App = (function () {
     Shop.load();
     installOrderLoginGuard();
     window.TajDesign?.apply();
+    // Draw the route immediately; authentication and shared data refresh in the background.
+    render();
+    if (!window.__TAJ_HASHCHANGE_INSTALLED) { window.__TAJ_HASHCHANGE_INSTALLED = true; window.addEventListener("hashchange", render); }
     // Resolve the real Supabase session before drawing account links.
     // This prevents a stale local cache from showing Login/Register to a
     // signed-in customer or My Account after the session has expired.
@@ -478,7 +481,6 @@ window.App = (function () {
     render();
     // Use the same shared publishing settings that the owner edits in the admin panel.
     if (parse().name !== "admin") window.TAJ_CLOUD_V27?.showPublicPopup?.();
-    window.addEventListener("hashchange", render);
   }
 
   return { render, init };
