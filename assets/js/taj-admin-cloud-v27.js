@@ -332,7 +332,7 @@ Admin.view=function(){
     if(releaseRow){event.preventDefault();state.versionPreviewPr=Number(releaseRow.dataset.v88Release);render();return;}
     if(target.closest("[data-v88-version-preview]")){event.preventDefault();state.versionPreviewPr=Number($("#v88-release-select",root)?.value||67);render();return;}
     const menu=target.closest("#th-admin-menu");
-    if(menu){event.preventDefault();const compact=window.matchMedia("(max-width: 760px), (pointer: coarse) and (max-width: 1200px)").matches;const cls=compact?"th-sidebar-open":"th-sidebar-collapsed";const opened=shellV80.classList.toggle(cls);menu.setAttribute("aria-expanded",String(opened));menu.setAttribute("aria-label",opened?"Close navigation":"Open navigation");return;}
+    if(menu){event.preventDefault();const compact=window.matchMedia("(max-width: 1200px), (pointer: coarse)").matches;const cls=compact?"th-sidebar-open":"th-sidebar-collapsed";const opened=shellV80.classList.toggle(cls);menu.setAttribute("aria-expanded",String(opened));menu.setAttribute("aria-label",opened?"Close navigation":"Open navigation");return;}
     if(target.closest("#th-admin-backdrop")){event.preventDefault();closeAdminMenuV80();return;}
     const groupButton=target.closest("[data-nav-group]");
     if(groupButton){
