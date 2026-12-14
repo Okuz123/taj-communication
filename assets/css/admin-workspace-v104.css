@@ -174,3 +174,23 @@
  .taj-admin-v18.v104-admin.th-sidebar-open .v104-backdrop{display:block !important;position:fixed !important;z-index:1199 !important;inset:0 !important;width:100vw !important;height:100dvh !important;background:#101b2d80 !important;pointer-events:auto !important}
  .taj-admin-v18.v104-admin .v104-menu{display:grid !important}
 }
+
+/* V105 final-cascade ticker rules: this stylesheet is loaded after broadcast-v52/v54/v55. */
+body:not(:has(.taj-admin-v18)) .taj-live-broadcast .taj-broadcast-track{overflow:hidden!important;white-space:nowrap!important}
+body:not(:has(.taj-admin-v18)) .taj-live-broadcast .taj-broadcast-marquee{
+ display:flex!important;align-items:center!important;width:max-content!important;max-width:none!important;
+ animation:tajV105Ticker 24s linear infinite!important;will-change:transform;
+}
+body:not(:has(.taj-admin-v18)) .taj-live-broadcast .taj-broadcast-marquee>span{
+ display:block!important;flex:0 0 auto!important;width:auto!important;max-width:none!important;
+ padding:0 2.5rem 0 0!important;white-space:nowrap!important;animation:none!important;
+}
+body:not(:has(.taj-admin-v18)) .taj-live-broadcast .taj-broadcast-track>span{
+ display:inline-block!important;width:max-content!important;max-width:none!important;
+ padding-left:100%!important;white-space:nowrap!important;
+ animation:tajV105TickerSingle 24s linear infinite!important;will-change:transform;
+}
+body:not(:has(.taj-admin-v18)) .taj-live-broadcast:hover .taj-broadcast-marquee,
+body:not(:has(.taj-admin-v18)) .taj-live-broadcast:hover .taj-broadcast-track>span{animation-play-state:running!important}
+@keyframes tajV105Ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes tajV105TickerSingle{from{transform:translateX(0)}to{transform:translateX(-50%)}}
