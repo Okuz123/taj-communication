@@ -8,7 +8,7 @@ const db=()=>{if(!window.TAJ_DB)throw Error("Supabase is unavailable.");return w
 const terminal=["completed","success","delivered","cancelled","failed"];
 const labels={pending:"Received",under_review:"Under review",reviewing:"Under review",processing:"In progress",ready:"Ready",completed:"Completed",success:"Completed",delivered:"Completed",cancelled:"Cancelled",failed:"Failed",approved:"Approved",shipped:"Shipped"};
 const state={orders:[],alerts:[],filter:"all",busy:false,root:null,open:false,clock:null,poll:null};
-let workflowMountController=null;
+let workflowController=null;
 const fmt=d=>d?new Date(d).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"}):"—";
 const age=d=>{const n=Math.max(0,Date.now()-new Date(d||Date.now()).getTime()),m=Math.floor(n/60000);return m<60?m+" min":Math.floor(m/60)+"h "+(m%60)+"m"};
 const remaining=ms=>{const m=Math.max(0,Math.ceil(ms/60000));return m<60?m+" min":Math.floor(m/60)+"h "+(m%60)+"m"};
@@ -99,14 +99,14 @@ function install(){
  const original=window.Admin?.view;if(typeof original!=="function")return;
  window.Admin.view=function(...args){
   const result=original.apply(this,args);if(!result||!result.html)return result;
-  result.html=result.html.replace(/(<button type="button" data-tab-v27="orders"[^>]*>[\s\S]*?<\/button>)/,'$1<button type="button" data-tab-v27="workflow"><span class="taj-admin-tab-icon">◷</span>Order workflow</button>');
-  result.html=result.html.replace('</div><button type="button" class="th-admin-backdrop"','</div><div class="taj-v74-globalbar"><div><small>SHOP TIME · INDIA</small><strong id="taj-v74-global-clock">--:--:--</strong></div><span id="taj-v74-global-summary">Loading order reminders…</span><button type="button" data-tab-v27="workflow">Open order desk ↗</button></div><button type="button" class="th-admin-backdrop"');
+  if(!result.html.includes('data-tab-v27="workflow"'))result.html=result.html.replace(/(<button type="button" data-tab-v27="orders"[^>]*>[\s\S]*?<\/button>)/,'$1<button type="button" data-tab-v27="workflow"><span class="taj-admin-tab-icon">◷</span>Order workflow</button>');
+  if(!result.html.includes('taj-v74-globalbar'))result.html=result.html.replace('</div><button type="button" class="th-admin-backdrop"','</div><div class="taj-v74-globalbar"><div><small>SHOP TIME · INDIA</small><strong id="taj-v74-global-clock">--:--:--</strong></div><span id="taj-v74-global-summary">Loading order reminders…</span><button type="button" data-tab-v27="workflow">Open order desk ↗</button></div><button type="button" class="th-admin-backdrop"');
   const oldMount=result.mount;
   const oldUnmount=result.unmount;
   result.mount=function(root){
-   if(workflowMountController)workflowMountController.abort();
-   workflowMountController=new AbortController();
-   const mountSignal=workflowMountController.signal;
+   if(workflowController)workflowController.abort();
+   workflowController=new AbortController();
+   const mountSignal=workflowController.signal;
    if(typeof oldMount==="function")oldMount.call(this,root);
    state.root=root;loadData().then(()=>{updateGlobalSummary();updateClock()}).catch(e=>{const el=root.querySelector("#taj-v74-global-summary");if(el)el.textContent="Order reminders unavailable · "+e.message});
    root.addEventListener("click",async e=>{
@@ -128,7 +128,7 @@ function install(){
    state.poll=setInterval(async()=>{if(!root.isConnected){clearInterval(state.poll);clearInterval(state.clock);return;}if(!state.busy&&document.visibilityState==="visible"){state.busy=true;try{await loadData();if(state.open)render();else updateGlobalSummary()}catch(e){console.warn("TAJ workflow refresh:",e.message)}finally{state.busy=false}}},30000);
   };
   result.unmount=function(){
-   if(workflowMountController){workflowMountController.abort();workflowMountController=null;}
+   if(workflowController){workflowController.abort();workflowController=null;}
    if(state.clock){clearInterval(state.clock);state.clock=null;}
    if(state.poll){clearInterval(state.poll);state.poll=null;}
    state.open=false;state.root=null;
