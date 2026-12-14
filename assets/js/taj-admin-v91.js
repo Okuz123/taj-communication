@@ -31,6 +31,7 @@ async function loadAll(){
  }));
  const failed=[];
  for(const [name,data] of settled){if(data&&data.error){failed.push(name+": "+data.error.message);continue;}if(name==="settings"){state.settings={};(data||[]).forEach(row=>state.settings[row.setting_key]=row.setting_value||{});}else state[name]=data;}
+ if(Array.isArray(state.payments)){state.payments=await Promise.all(state.payments.map(async p=>{try{const signed=await db().storage.from("payment-proofs").createSignedUrl(p.proof_path,300);return {...p,proof_url:signed.data?.signedUrl||""}}catch(_){return {...p,proof_url:""}}}));}
  const status=$("#v91-status",state.root);
  if(status){status.textContent=failed.length?"Some sections need attention: "+failed.join(" · "):"Connected · shop records loaded successfully.";status.dataset.kind=failed.length?"error":"ok"}
  render();
