@@ -225,12 +225,12 @@ Views.home = function () {
 
   <section class="section wrap taj-showcase-video" aria-labelledby="taj-showcase-title">
     <div class="section-head">
-      <div><span class="eyebrow">Inside a mobile showroom</span><h2 class="h2 mt-8" id="taj-showcase-title">Explore the mobile shop experience</h2><p class="sub lead">Take a look at a mobile shop and showroom tour. Video hosted by its original creator.</p></div>
+      <div><span class="eyebrow">Inside a mobile showroom</span><h2 class="h2 mt-8" id="taj-showcase-title">Explore a collection of 28 smartphones</h2><p class="sub lead">Watch a creator showcase a collection of 28 smartphones. Video hosted by its original creator.</p></div>
     </div>
     <div class="taj-video-frame">
-      <iframe src="https://www.youtube-nocookie.com/embed/jg5iolEMaRY?rel=0" title="Indian mobile shop tour and mobile showroom design" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+      <iframe src="https://www.youtube-nocookie.com/embed/xFwZehvSAFI?rel=0" title="My Phone Collection 2025 — 28 smartphones" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
     </div>
-    <p class="taj-video-source-note">Video credit: TOP TRAVEL VLOG · <a href="https://www.youtube.com/watch?v=jg5iolEMaRY" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a></p>
+    <p class="taj-video-source-note">Video credit: Julia’s Tech Spot · <a href="https://www.youtube.com/watch?v=xFwZehvSAFI" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a></p>
   </section>
 
   <section class="quick-links wrap">
