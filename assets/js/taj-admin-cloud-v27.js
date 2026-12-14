@@ -210,7 +210,7 @@ function v88ReleaseFeatures(title){
 function versionsHtml(){
  const selected=Number(state.versionPreviewPr||66);
  const release=v88ReleaseArchive.find(x=>x[0]===selected)||v88ReleaseArchive[v88ReleaseArchive.length-1];
- const versionMatch=release[1].match(/V\\d+/i);
+ const versionMatch=release[1].match(/V\d+/i);
  const version=versionMatch?versionMatch[0].toUpperCase():"PR "+release[0];
  const status=release[2]==="merged"?"Merged into main":release[2]==="open"?"Open pull request":"Closed without merge";
  return pageHead("VERSION LIBRARY","Admin version archive","Browse the full pull-request history and inspect the features associated with each release. Historical previews are read-only; they do not execute old production code.")+
