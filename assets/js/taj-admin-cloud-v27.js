@@ -162,7 +162,7 @@ async function runNetworkAnalysis(root){
  };
  const results=[];
  results.push(await check("TAJ website",location.origin+"/?taj_network_check="+Date.now(),{method:"HEAD",credentials:"same-origin"}));
- results.push(await check("Admin JavaScript asset",new URL("assets/js/taj-admin-cloud-v27.js?v=79",location.href).href,{method:"HEAD",credentials:"same-origin"}));
+ results.push(await check("Admin JavaScript asset",new URL("assets/js/taj-admin-cloud-v27.js?v=82",location.href).href,{method:"HEAD",credentials:"same-origin"}));
  if(!base||!key){
   results.push({name:"Supabase configuration",ok:false,status:"MISSING",ms:null,detail:"Project URL or publishable key is missing."});
  }else{
@@ -191,10 +191,10 @@ async function runNetworkAnalysis(root){
 }
 
 function showcaseVideoHtml(){
- const videoId="jg5iolEMaRY";
+ const videoId="xFwZehvSAFI";
  const embed="https://www.youtube-nocookie.com/embed/"+videoId+"?rel=0";
- return pageHead("TAJ SHOWCASE","Mobile shop showcase","A mobile-shop tour video from an external YouTube creator. The same video is displayed on the public home page.")+
- '<section class="taj-video-admin-card"><div class="taj-video-frame"><iframe src="'+embed+'" title="Indian mobile shop tour and mobile showroom design" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div><p class="v27-muted">This is third-party video content. Playback is controlled by the video host and may depend on your connection or the creator allowing embeds.</p><a href="https://www.youtube.com/watch?v='+videoId+'" target="_blank" rel="noopener noreferrer">Open original video on YouTube ↗</a></section>';
+ return pageHead("TAJ SHOWCASE","Phone collection video","A creator video showing a collection of 28 smartphones. The same video is displayed on the public home page.")+
+ '<section class="taj-video-admin-card"><div class="taj-video-frame"><iframe src="'+embed+'" title="My Phone Collection 2025 — 28 smartphones" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div><p class="v27-muted">This is third-party video content. Playback is controlled by the video host and may depend on your connection or the creator allowing embeds.</p><a href="https://www.youtube.com/watch?v='+videoId+'" target="_blank" rel="noopener noreferrer">Watch original phone collection video on YouTube ↗</a></section>';
 }
 function render(){
  const root=$("#ad-panel-v27");if(!root)return;
