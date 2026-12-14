@@ -215,7 +215,7 @@ Views.home = function () {
       <div><span class="eyebrow">Phone collection video</span><h2 class="h2 mt-8" id="taj-showcase-title">Explore a collection of 28 smartphones</h2><p class="sub lead">Watch a creator showcase a collection of 28 smartphones. Video hosted by its original creator.</p></div>
     </div>
     <div class="taj-video-frame">
-      <iframe src="https://www.youtube-nocookie.com/embed/xFwZehvSAFI?rel=0&amp;playsinline=1" title="My Phone Collection 2025 — 28 smartphones" loading="eager" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+      <iframe src="https://www.youtube-nocookie.com/embed/xFwZehvSAFI?autoplay=1&amp;mute=1&amp;loop=1&amp;playlist=xFwZehvSAFI&amp;controls=1&amp;playsinline=1&amp;rel=0" title="My Phone Collection 2025 — 28 smartphones" loading="eager" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe>
     </div>
     <p class="taj-video-source-note">Video credit: Julia’s Tech Spot · <a href="https://www.youtube.com/watch?v=xFwZehvSAFI" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a></p>
   </section>

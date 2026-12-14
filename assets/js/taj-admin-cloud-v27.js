@@ -192,9 +192,9 @@ async function runNetworkAnalysis(root){
 
 function showcaseVideoHtml(){
  const videoId="xFwZehvSAFI";
- const embed="https://www.youtube-nocookie.com/embed/"+videoId+"?rel=0";
+ const embed="https://www.youtube-nocookie.com/embed/"+videoId+"?autoplay=1&mute=1&loop=1&playlist="+videoId+"&controls=1&playsinline=1&rel=0";
  return pageHead("TAJ SHOWCASE","Phone collection video","A creator video showing a collection of 28 smartphones. The same video is displayed on the public home page.")+
- '<section class="taj-video-admin-card"><div class="taj-video-frame"><iframe src="'+embed+'" title="My Phone Collection 2025 — 28 smartphones" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div><p class="v27-muted">This is third-party video content. Playback is controlled by the video host and may depend on your connection or the creator allowing embeds.</p><a href="https://www.youtube.com/watch?v='+videoId+'" target="_blank" rel="noopener noreferrer">Watch original phone collection video on YouTube ↗</a></section>';
+ '<section class="taj-video-admin-card"><div class="taj-video-frame"><iframe src="'+embed+'" title="My Phone Collection 2025 — 28 smartphones" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe></div><p class="v27-muted">This is third-party video content. Playback is controlled by the video host and may depend on your connection or the creator allowing embeds.</p><a href="https://www.youtube.com/watch?v='+videoId+'" target="_blank" rel="noopener noreferrer">Watch original phone collection video on YouTube ↗</a></section>';
 }
 function render(){
  const root=$("#ad-panel-v27");if(!root)return;
@@ -296,6 +296,8 @@ Admin.view=function(){
    const shellV80=root.querySelector(".taj-admin-v18")||root;
    const menuBtnV80=$("#th-admin-menu",root);
    const closeAdminMenuV80=()=>{shellV80.classList.remove("th-sidebar-open","th-sidebar-collapsed");menuBtnV80?.setAttribute("aria-expanded","false");menuBtnV80?.setAttribute("aria-label","Open navigation")};
+   // Start every admin visit with the drawer closed so a stale mobile backdrop cannot block controls.
+   closeAdminMenuV80();
    root.addEventListener("click",event=>{
     const target=event.target instanceof Element?event.target:null;if(!target)return;
     const menu=target.closest("#th-admin-menu");
