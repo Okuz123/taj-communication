@@ -1,0 +1,38 @@
+/* V88 consolidated admin interaction and release archive. Loaded last to neutralize legacy cascade conflicts. */
+#view:has(.taj-admin-v18){position:relative!important;isolation:isolate!important;z-index:2!important;overflow:visible!important}
+#view .taj-admin-v18{position:relative!important;isolation:isolate!important;z-index:2!important;pointer-events:auto!important;overflow:visible!important}
+#view .taj-admin-v18 button,
+#view .taj-admin-v18 a,
+#view .taj-admin-v18 input,
+#view .taj-admin-v18 select,
+#view .taj-admin-v18 textarea{pointer-events:auto!important;touch-action:manipulation}
+#view .taj-admin-v18 .admin-bar{position:relative!important;z-index:30!important;pointer-events:auto!important}
+#view .taj-admin-v18 .taj-admin-head-actions{position:relative!important;z-index:31!important;pointer-events:auto!important}
+#view .taj-admin-v18 .taj-admin-tabs{pointer-events:auto!important;z-index:25!important}
+#view .taj-admin-v18 .th-admin-backdrop{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+#view .taj-admin-v18.th-sidebar-open .th-admin-backdrop{display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;z-index:20!important}
+#view .taj-admin-v18.th-sidebar-open .taj-admin-tabs{z-index:21!important}
+#view .taj-admin-v18 #ad-panel-v27{position:relative!important;z-index:2!important;pointer-events:auto!important}
+#view .taj-admin-v18 #ad-panel-v27 button,
+#view .taj-admin-v18 #ad-panel-v27 a{position:relative;z-index:3}
+.v88-version-shell{display:grid;gap:16px;min-width:0}
+.v88-version-toolbar,.v88-version-card,.v88-version-list{background:#fff;border:1px solid #eadde0;border-radius:15px;padding:14px;box-shadow:0 4px 18px rgba(35,15,20,.045)}
+.v88-version-toolbar{display:grid;gap:10px}
+.v88-version-toolbar label{font-weight:800;font-size:12px}
+.v88-version-toolbar select{width:100%;min-height:44px;border:1px solid #d8cbd0;border-radius:10px;padding:9px;background:#fff;color:#171717}
+.v88-version-toolbar button{min-height:42px}
+.v88-version-meta,.v88-version-tags{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.v88-version-meta{font-size:11px;color:#62575b}
+.v88-version-pill,.v88-version-tags span{border:1px solid #f0cbd2;background:#fff4f6;color:#9c1530;border-radius:999px;padding:6px 10px;font-size:11px;font-weight:800}
+.v88-version-card h3{font-size:20px;margin:12px 0 8px}
+.v88-version-card p,.v88-version-note p{font-size:12px;line-height:1.6;color:#655b5f}
+.v88-version-note{margin-top:14px;padding:12px;border-radius:11px;background:#fff7f8;border:1px solid #f0d5da}
+.v88-version-note b{font-size:12px}
+.v88-version-list{display:grid;gap:8px}
+.v88-version-list h3{font-size:15px;margin:0 0 5px}
+.v88-release-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;text-align:left;width:100%;border:1px solid #eee3e6;border-radius:10px;background:#fff;padding:11px;color:#21191b;cursor:pointer}
+.v88-release-row span{font-size:11px;line-height:1.45;min-width:0}
+.v88-release-row small{flex:0 0 auto;font-size:10px;color:#8b3448}
+.v88-release-row:focus-visible,.v88-version-toolbar button:focus-visible{outline:3px solid #e5a1b0;outline-offset:2px}
+@media(min-width:900px){.v88-version-toolbar{grid-template-columns:minmax(220px,.8fr) minmax(300px,2fr) auto;align-items:end}}
+@media(max-width:600px){.v88-release-row{display:grid;gap:5px}.v88-release-row small{font-size:10px}}
