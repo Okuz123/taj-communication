@@ -18,7 +18,7 @@ function installAdmin(){
   view.html=view.html.replace('id="v27-refresh"','id="v27-refresh"');
   view.html=view.html.replace('id="v27-export"','id="v27-export"');
   view.html=view.html.replace('id="v27-refresh">Refresh','id="v27-refresh">Refresh');
-  view.html=view.html.replace('id="v27-logout"','data-maintenance-open="1" class="btn btn-sm btn-ghost" type="button">Maintenance settings</button><button id="v27-logout"');
+  if(!view.html.includes('data-maintenance-open'))view.html=view.html.replace('id="v27-logout"','data-maintenance-open="1" class="btn btn-sm btn-ghost" type="button">Maintenance settings</button><button id="v27-logout"');
   const oldMount=view.mount;
   const oldUnmount=view.unmount;
   let maintenanceController=null;
