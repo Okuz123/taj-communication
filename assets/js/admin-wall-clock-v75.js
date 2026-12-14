@@ -44,14 +44,20 @@ function installInRoot(root){
 function mount(result){
  if(!result||!result.html||typeof result.mount!=="function")return result;
  const old=result.mount;
+ const oldUnmount=result.unmount;
  result.mount=function(root){
+  if(observer)observer.disconnect();
+  if(timer)clearInterval(timer);
   old.call(this,root);
   installInRoot(root);
-  if(observer)observer.disconnect();
   observer=new MutationObserver(()=>installInRoot(root));
   const shell=root.querySelector(".taj-admin-v18");if(shell)observer.observe(shell,{childList:true,subtree:true});
-  if(timer)clearInterval(timer);
-  timer=setInterval(()=>{if(!root.isConnected){clearInterval(timer);if(observer)observer.disconnect();return;}installInRoot(root);updateFaces(root)},1000);
+  timer=setInterval(()=>{if(!root.isConnected){clearInterval(timer);timer=null;if(observer)observer.disconnect();observer=null;return;}installInRoot(root);updateFaces(root)},1000);
+ };
+ result.unmount=function(){
+  if(observer){observer.disconnect();observer=null;}
+  if(timer){clearInterval(timer);timer=null;}
+  if(typeof oldUnmount==="function")oldUnmount.call(this);
  };
  return result;
 }

@@ -111,11 +111,28 @@ async function reviewPayment(e){
 }
 function installAdmin(){
  const original=window.Admin?.view;if(typeof original!=="function")return;
- window.Admin.view=function(...args){const result=original.apply(this,args);if(!result||!result.html)return result;const oldMount=result.mount;
-  result.mount=function(root){if(typeof oldMount==="function")oldMount.call(this,root);
+ window.Admin.view=function(...args){
+  const result=original.apply(this,args);if(!result||!result.html)return result;
+  const oldMount=result.mount,oldUnmount=result.unmount;
+  let paymentController=null;
+  result.mount=function(root){
+   if(paymentController)paymentController.abort();
+   paymentController=new AbortController();
+   if(typeof oldMount==="function")oldMount.call(this,root);
    const payBtn=root.querySelector('[data-tab-v27="payments"]');
    if(payBtn){payBtn.innerHTML='<span class="taj-admin-tab-icon">₹</span>Online UPI';payBtn.classList.add("v70-nav-payment");}
-   root.addEventListener("click",e=>{const b=e.target.closest('[data-tab-v27="payments"]');if(!b)return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();root.querySelectorAll("[data-tab-v27]").forEach(x=>x.classList.toggle("active",x===b));const host=root.querySelector("#ad-panel-v27");if(host){host.innerHTML='<div id="v70-admin-host"></div>';loadAdmin($("#v70-admin-host"));}},true);
+   root.addEventListener("click",e=>{
+    const target=e.target instanceof Element?e.target:null;
+    const b=target?.closest('[data-tab-v27="payments"]');if(!b)return;
+    e.preventDefault();
+    root.querySelectorAll("[data-tab-v27]").forEach(x=>x.classList.toggle("active",x===b));
+    const host=root.querySelector("#ad-panel-v27");
+    if(host){host.innerHTML='<div id="v70-admin-host"></div>';loadAdmin($("#v70-admin-host"));}
+   },{signal:paymentController.signal});
+  };
+  result.unmount=function(){
+   if(paymentController){paymentController.abort();paymentController=null;}
+   if(typeof oldUnmount==="function")oldUnmount.call(this);
   };
   return result;
  };
