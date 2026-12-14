@@ -210,6 +210,16 @@ Views.home = function () {
     </div>
   </section>
 
+  <section class="section wrap taj-showcase-video" aria-labelledby="taj-showcase-title">
+    <div class="section-head">
+      <div><span class="eyebrow">Phone collection video</span><h2 class="h2 mt-8" id="taj-showcase-title">Explore a collection of 28 smartphones</h2><p class="sub lead">Watch a creator showcase a collection of 28 smartphones. Video hosted by its original creator.</p></div>
+    </div>
+    <div class="taj-video-frame">
+      <iframe src="https://www.youtube-nocookie.com/embed/xFwZehvSAFI?rel=0&amp;playsinline=1" title="My Phone Collection 2025 — 28 smartphones" loading="eager" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+    </div>
+    <p class="taj-video-source-note">Video credit: Julia’s Tech Spot · <a href="https://www.youtube.com/watch?v=xFwZehvSAFI" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a></p>
+  </section>
+
   <section class="taj-promo-strip wrap" aria-label="Shop benefits">
     <div><span>✦</span><strong>Latest smartphones</strong><small>Explore popular models</small></div>
     <div><span>◈</span><strong>Local assistance</strong><small>Advice from our team</small></div>
@@ -221,16 +231,6 @@ Views.home = function () {
     <div class="brand-logos">
       ${["Samsung","Redmi","OPPO","vivo","iPhone","Infinix"].map((b)=>`<a class="brand-logo brand-${b.toLowerCase()}" href="#/phones" aria-label="Browse ${b} phones"><img class="brand-logo-image" src="assets/brands/${({Samsung:"samsung",Redmi:"redmi",OPPO:"oppo",vivo:"vivo",iPhone:"iphone",Infinix:"infinix"})[b]}.svg" alt="${b} logo" loading="lazy"><strong>${b}</strong><small>Explore phones</small></a>`).join("")}
     </div>
-  </section>
-
-  <section class="section wrap taj-showcase-video" aria-labelledby="taj-showcase-title">
-    <div class="section-head">
-      <div><span class="eyebrow">Phone collection video</span><h2 class="h2 mt-8" id="taj-showcase-title">Explore a collection of 28 smartphones</h2><p class="sub lead">Watch a creator showcase a collection of 28 smartphones. Video hosted by its original creator.</p></div>
-    </div>
-    <div class="taj-video-frame">
-      <iframe src="https://www.youtube-nocookie.com/embed/xFwZehvSAFI?rel=0" title="My Phone Collection 2025 — 28 smartphones" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
-    </div>
-    <p class="taj-video-source-note">Video credit: Julia’s Tech Spot · <a href="https://www.youtube.com/watch?v=xFwZehvSAFI" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a></p>
   </section>
 
   <section class="quick-links wrap">
