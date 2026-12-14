@@ -55,7 +55,7 @@ function overviewHtml(){
  const topItems=Object.entries(requested).sort((a,b)=>b[1]-a[1]).slice(0,5);
  const topRows=topItems.length?topItems.map(([name,n])=>'<tr><td>'+esc(name)+'</td><td>'+n+'</td><td>Request count</td></tr>').join(""):'<tr><td colspan="3">No item-level order data available yet.</td></tr>';
  const recent=orders.slice(0,6).map(o=>'<tr><td><b>'+esc(o.public_reference||o.id)+'</b></td><td>'+esc(o.customer_name||"Customer")+'</td><td>'+esc(o.order_type||"Request")+'</td><td>'+moneyFmt(o.amount)+'</td><td><span class="th-status '+esc(o.status)+'">'+esc(o.status)+'</span></td><td><button class="v27-btn secondary" data-act="view-order" data-id="'+esc(o.id)+'">View</button></td></tr>').join("");
- return showcaseVideoHtml()+'<div class="th-dashboard"><div class="th-welcome"><div><span class="th-eyebrow">TAJ COMMUNICATION · ADMIN</span><h2>Welcome back</h2><p>Here is your shop activity, based on the cloud records currently available.</p></div><div class="th-welcome-actions">'+button("Refresh dashboard","refresh","secondary")+'</div></div>'+
+ return '<div class="th-dashboard"><div class="th-welcome"><div><span class="th-eyebrow">TAJ COMMUNICATION · ADMIN</span><h2>Welcome back</h2><p>Here is your shop activity, based on the cloud records currently available.</p></div><div class="th-welcome-actions">'+button("Refresh dashboard","refresh","secondary")+'</div></div>'+
  '<div class="th-kpis"><article><span>Completed orders</span><strong>'+completed.length+'</strong><small>'+orders.length+' total cloud requests</small><i>✓</i></article><article><span>Total customers</span><strong>'+profiles.length.toLocaleString("en-IN")+'</strong><small>Registered customer profiles</small><i>♙</i></article><article><span>Pending requests</span><strong>'+pending+'</strong><small>Awaiting shop action</small><i>◷</i></article><article><span>Completed request value</span><strong>'+moneyFmt(totalValue)+'</strong><small>Not verified payment receipts</small><i>₹</i></article></div>'+
  '<div class="th-chart-grid"><section class="th-card th-revenue"><div class="th-card-head"><div><h3>Completed request value</h3><p>Last 7 days · based on completed order records</p></div><span class="th-chip">Cloud data</span></div><div class="th-chart-total">'+moneyFmt(totalValue)+'</div><svg viewBox="0 0 900 250" role="img" aria-label="Completed request value for the last seven days"><defs><linearGradient id="thArea" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#35d6ee" stop-opacity=".35"/><stop offset="1" stop-color="#35d6ee" stop-opacity="0"/></linearGradient></defs><path d="'+points+' L858 220 L48 220 Z" fill="url(#thArea)"/><path d="'+points+'" fill="none" stroke="#39e2f1" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="th-chart-labels">'+daily.map(x=>'<small>'+esc(x.label)+'</small>').join("")+'</div></section>'+
  '<section class="th-card"><div class="th-card-head"><div><h3>Requests received</h3><p>Daily cloud requests · last 7 days</p></div></div><div class="th-bars">'+bars+'</div></section></div>'+
@@ -190,12 +190,6 @@ async function runNetworkAnalysis(root){
  host.innerHTML='<div class="taj-network-summary"><b>Analysis completed</b><span>'+results.filter(x=>x.ok).length+' / '+results.length+' checks passed · '+duration+' ms combined request time</span></div><div class="taj-network-table">'+results.map(x=>'<div class="taj-network-row"><b>'+esc(x.name)+'</b><span class="'+(x.ok?"is-ok":"is-error")+'">'+esc(x.status)+(x.ms===null?"":" · "+x.ms+" ms")+'</span><small>'+esc(x.detail)+'</small></div>').join("")+'</div><p class="taj-network-footnote">Run this check again when the dashboard is slow. “Visible rows” is the count returned under this signed-in admin session, not a database-wide count.</p>';
 }
 
-function showcaseVideoHtml(){
- const videoId="xFwZehvSAFI";
- const embed="https://www.youtube-nocookie.com/embed/"+videoId+"?autoplay=1&mute=1&loop=1&playlist="+videoId+"&controls=1&playsinline=1&rel=0";
- return pageHead("TAJ SHOWCASE","Phone collection video","A creator video showing a collection of 28 smartphones. The same video is displayed on the public home page.")+
- '<section class="taj-video-admin-card"><div class="taj-video-frame"><iframe src="'+embed+'" title="My Phone Collection 2025 — 28 smartphones" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe></div><p class="v27-muted">This is third-party video content. Playback is controlled by the video host and may depend on your connection or the creator allowing embeds.</p><a href="https://www.youtube.com/watch?v='+videoId+'" target="_blank" rel="noopener noreferrer">Watch original phone collection video on YouTube ↗</a></section>';
-}
 function render(){
  const root=$("#ad-panel-v27");if(!root)return;
  const t=state.tab,legacy=legacyTabHtml(t);
@@ -215,7 +209,7 @@ function render(){
   t==="site-security"?securityHtml():
   t==="recycle"?recycleHtml():
   t==="reports"?reportsHtml():
-  t==="backup"?backupHtml():t==="support"?supportHtml():t==="payments"?paymentsHtml():t==="network-analysis"?networkHtml():t==="shop-video"?showcaseVideoHtml():
+  t==="backup"?backupHtml():t==="support"?supportHtml():t==="payments"?paymentsHtml():t==="network-analysis"?networkHtml():
   t==="legacy"?legacyHtml():
   (t==="emi"||t==="sim")?ordersHtml(t==="emi"?"emi":"sim"):
   pageHead("MODULE","Section unavailable","This section is not part of the original TAJ control panel.");
@@ -223,7 +217,7 @@ function render(){
  if(t==="accounts")Admin.loadCloudCustomerProfiles(root);
  $$("[data-tab-v27]").forEach(b=>b.classList.toggle("active",b.dataset.tabV27===t));
 }
-const nav=[["overview","Overview","⌂"],["orders","Orders","▤"],["inbox","Customer inbox","✉"],["customers","Customers","♙"],["accounts","Accounts","♙"],["data-export","Data PDF","▤"],["broadcast","Live broadcast","◉"],["notifications","Customer updates","♧"],["design","Design studio","✧"],["promotion","Popup designer","▣"],["marketing","Offers & consent","✓"],["visitors","Visitors","◌"],["catalogue","Products","▣"],["shop-video","Shop video","▶"],["recycle","Recycle Bin","↺"],["shop","Shop details","⚙"],["reports","Reports","▥"],["privacy","Users & privacy","◉"],["site-security","Site security","⛨"],["network-analysis","Network analysis","⌁"],["backup","Backup & reset","⬇"],["legacy","Legacy orders","◫"],["emi","EMI applications","◷"],["sim","SIM & recharge","◉"],["payments","Payments","₹"],["support","Support tickets","?"]];
+const nav=[["overview","Overview","⌂"],["orders","Orders","▤"],["inbox","Customer inbox","✉"],["customers","Customers","♙"],["accounts","Accounts","♙"],["data-export","Data PDF","▤"],["broadcast","Live broadcast","◉"],["notifications","Customer updates","♧"],["design","Design studio","✧"],["promotion","Popup designer","▣"],["marketing","Offers & consent","✓"],["visitors","Visitors","◌"],["catalogue","Products","▣"],["recycle","Recycle Bin","↺"],["shop","Shop details","⚙"],["reports","Reports","▥"],["privacy","Users & privacy","◉"],["site-security","Site security","⛨"],["network-analysis","Network analysis","⌁"],["backup","Backup & reset","⬇"],["legacy","Legacy orders","◫"],["emi","EMI applications","◷"],["sim","SIM & recharge","◉"],["payments","Payments","₹"],["support","Support tickets","?"]];
 const navGroups=[["Overview",nav.slice(0,1)],["Orders & customers",nav.slice(1,5)],["Communication",nav.slice(5,8)],["Store tools",nav.slice(8,15)],["Reports & security",nav.slice(15,20)],["Services & legacy",nav.slice(20)]];
 Admin.view=function(){
  if(!Admin.unlocked())return Admin.lockScreen();
@@ -233,7 +227,7 @@ Admin.view=function(){
    '<div class="admin-bar"><div class="th-admin-title-wrap"><button type="button" class="th-menu-toggle" id="th-admin-menu" aria-label="Open navigation" aria-expanded="false">☰</button><div><h3>TAJ COMMUNICATION</h3><div class="small taj-admin-subtitle">Shop administration</div></div></div><div class="row taj-admin-head-actions"><button class="btn btn-sm btn-ghost" id="v27-export">Export orders</button><button class="btn btn-sm btn-ghost" id="v27-refresh">Refresh</button><button type="button" class="btn btn-sm btn-ghost" data-tab-v27="network-analysis">Network analysis</button><button class="btn btn-sm btn-ghost" id="v27-logout">Log out</button></div></div><button type="button" class="th-admin-backdrop" id="th-admin-backdrop" aria-label="Close navigation"></button>'+
    '<div class="stat-grid taj-admin-stats"><div class="stat"><div class="k">Cloud orders</div><div class="v" id="v31-stat-orders">—</div><div class="n">Shared customer requests</div></div><div class="stat"><div class="k">Pending requests</div><div class="v" id="v31-stat-pending">—</div><div class="n">Awaiting shop action</div></div><div class="stat"><div class="k">Customers</div><div class="v" id="v31-stat-customers">—</div><div class="n">Registered accounts</div></div><div class="stat"><div class="k">Phone / EMI</div><div class="v" id="v31-stat-phones">—</div><div class="n">Phone enquiries and finance</div></div><div class="stat"><div class="k">SIM / recharge</div><div class="v" id="v31-stat-services">—</div><div class="n">Service requests</div></div></div>'+
    '<div class="tabbar taj-admin-tabs" id="v31-admin-tabs">'+navGroups.map(([group,items])=>'<div class="th-nav-group-block"><button type="button" class="th-nav-group" data-nav-group aria-expanded="true">'+group+'</button><div class="th-nav-group-items">'+items.map(([id,label,ico])=>'<button type="button" data-tab-v27="'+id+'" class="'+(id==="overview"?"active":"")+'"><span class="taj-admin-tab-icon">'+ico+'</span>'+label+'</button>').join("")+'</div></div>').join("")+'</div>'+
-   '<div id="v27-alert-strip" class="taj-admin-alert-strip"></div><div id="ad-panel-v27" class="taj-admin-panel"><div class="v27-loading">Loading shared shop records…</div></div></section>',
+   '<div id="v27-alert-strip" class="taj-admin-alert-strip"></div><div id="v27-load-status" class="v27-loading" role="status" aria-live="polite">Preparing secure admin dashboard…</div><div id="ad-panel-v27" class="taj-admin-panel"><div class="v27-loading">Loading shared shop records…</div></div></section>',
   mount(root){
    if(state.mountController)state.mountController.abort();
    state.mountController=new AbortController();
@@ -250,46 +244,47 @@ Admin.view=function(){
     set("v31-stat-phones",orders.filter(o=>["phone","emi"].includes(o.order_type)).length);
     set("v31-stat-services",orders.filter(o=>["sim","recharge"].includes(o.order_type)).length);
    };
+   let loadCycle=0;
    const load=()=>{
-    // Render the shell immediately; never make the whole dashboard wait for
-    // every backend request to finish.
-    render();updateStats();updateAlerts();
+    const cycle=++loadCycle;
     const tasks=[["orders",fetchOrders],["customers",fetchProfiles],["alerts",fetchAlerts]];
     const pending=new Set(tasks.map(x=>x[0]));
-    let statusText="Loading orders, customers and alerts…";
+    const failures=[];
+    const status=$("#v27-load-status",root);
     const paint=()=>{
-     if(!panel.isConnected||state.tab!=="overview")return;
-     render();updateStats();updateAlerts();
-     let status=$("#v27-load-status",panel);
-     if(!status){
-      panel.insertAdjacentHTML("afterbegin",'<div class="v27-loading" id="v27-load-status" role="status"></div>');
-      status=$("#v27-load-status",panel);
+     if(!root.isConnected||cycle!==loadCycle)return;
+     if(status){
+      const counts="Orders: "+(state.orders||[]).length+" · Customers: "+(state.profiles||[]).length+" · Alerts: "+(state.alerts||[]).length;
+      status.textContent=pending.size
+       ?"Loading "+Array.from(pending).join(", ")+"… "+counts
+       :(failures.length?"Some cloud data could not be loaded: "+failures.map(x=>x.name+": "+x.message).join(" · "):"Cloud data loaded successfully. ")+counts;
+      status.dataset.state=pending.size?"loading":(failures.length?"error":"success");
      }
-     if(status)status.textContent=statusText;
     };
-    paint();
+    render();updateStats();updateAlerts();paint();
     tasks.forEach(([name,fn])=>{
      let settled=false;
      const timer=setTimeout(()=>{
-      if(settled)return;
-      pending.delete(name);
-      statusText="Timed out: "+name+". Available records remain visible; use Refresh to retry.";
+      if(settled||cycle!==loadCycle)return;
+      settled=true;pending.delete(name);
+      failures.push({name,message:"Request timed out after 15 seconds"});
       paint();
-     },10000);
+     },15000);
      Promise.resolve().then(fn).then(()=>{
+      if(settled||cycle!==loadCycle)return;
       settled=true;clearTimeout(timer);pending.delete(name);
-      statusText=pending.size
-       ?"Loaded "+name+". Still waiting for: "+Array.from(pending).join(", ")+"."
-       :"All essential shop records loaded.";
+      if(state.tab==="overview"){render();updateStats();updateAlerts();}
       paint();
      }).catch(error=>{
+      if(settled||cycle!==loadCycle)return;
       settled=true;clearTimeout(timer);pending.delete(name);
-      statusText=name+" could not load: "+(error?.message||"Unknown error")+". Other dashboard data remains visible.";
+      failures.push({name,message:error?.message||"Request failed"});
+      if(state.tab==="overview"){render();updateStats();updateAlerts();}
       paint();
      });
     });
     Promise.allSettled([fetchVisitors(),fetchProducts()]).then(()=>{
-     if(panel.isConnected&&state.tab==="overview"){render();updateStats();updateAlerts();}
+     if(root.isConnected&&cycle===loadCycle&&state.tab==="overview"){render();updateStats();updateAlerts();}
     });
    };
    // V80: capture admin controls before legacy bubbling handlers so taps stay responsive.
