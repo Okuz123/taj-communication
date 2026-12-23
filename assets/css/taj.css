@@ -194,3 +194,9 @@ button:focus-visible,.btn:focus-visible,.side-link:focus-visible,.quick:focus-vi
 .promo-popup-card p{line-height:1.65;color:#59627f}
 .promo-popup-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
 @media(max-width:700px){.payment-config-grid,.payment-review-grid,.payment-checkout-grid{grid-template-columns:1fr}.payment-qr-wrap img{width:min(100%,240px)}.payment-customer-card{padding:14px}.promo-popup-card{padding:26px 20px}}
+
+.upi-app-logos{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0 16px}
+.upi-app-logos span{display:inline-flex;align-items:center;padding:7px 10px;border-radius:999px;background:#fff;border:1px solid #d9def0;color:#364064;font-size:12px;font-weight:750;box-shadow:0 3px 10px #38456b12}
+.payment-qr-code{display:flex;justify-content:center;align-items:center;min-height:250px;padding:8px}
+.payment-qr-code img,.payment-qr-code canvas{max-width:100%;height:auto!important}
+.payment-open-app{display:flex;width:fit-content;max-width:100%;justify-content:center;align-items:center;padding:13px 20px!important;font-weight:850!important}
