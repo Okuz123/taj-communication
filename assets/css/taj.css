@@ -155,3 +155,7 @@ button:focus-visible,.btn:focus-visible,.side-link:focus-visible,.quick:focus-vi
 .copyright a{display:inline-flex;align-items:center;min-height:34px;padding:6px 10px;margin:2px;border-radius:9px;background:linear-gradient(110deg,#e9e4ff,#dff5ff);border:1px solid #c5c9f1;color:#44318f!important;text-decoration:none;font-weight:650}
 @media(max-width:900px){.brand-support-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){.brand-support-grid{grid-template-columns:1fr}.brand-support-card{flex-direction:row;align-items:center;flex-wrap:wrap}.brand-support-card span{flex-basis:calc(100% - 55px);margin-left:49px}.brand-support-card strong{margin-left:49px}}
+
+
+/* Small icon marks on all storefront/admin actions. */
+.taj-btn-icon{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;margin-right:7px;border-radius:7px;background:#ffffff35;font-size:13px;line-height:1;vertical-align:middle;flex:0 0 20px}.side-link .taj-btn-icon{background:#ffffff45}.taj-password-wrap{position:relative;display:block}.taj-password-wrap input{padding-right:48px!important}.taj-password-toggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);min-width:36px;min-height:34px;padding:4px 8px!important;border-radius:9px!important;z-index:2}.customer-message-form{margin-top:10px}.customer-message-form textarea{width:100%;min-height:70px}
