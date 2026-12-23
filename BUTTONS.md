@@ -187,3 +187,64 @@ It is an implementation handover, not runnable application code. Some labels are
 - Many admin controls are delegated through data attributes and action handlers rather than inline click attributes.
 - The inventory is based on the source code present on main before the reset. It records discovered labels and their associated workflow at a functional level; it is not a guarantee that every historical or conditionally rendered label has been exhaustively enumerated.
 - Payment proof is a manual review flow; WhatsApp controls hand off a prepared message and do not themselves prove automatic WhatsApp Business API delivery.
+
+
+---
+
+## 7. First-design redesign — current button map (2026-12-23)
+
+### Public storefront
+| Button / control | Function |
+|---|---|
+| TAJ logo / Home | Return to the storefront homepage. |
+| Mobiles / Recharge / SIM / EMI / Offers / Support | Navigate to the corresponding storefront section or enquiry flow. |
+| Search icon / product search | Focus or filter the live published product catalogue. |
+| Cart icon | Opens the support/enquiry flow; no checkout/cart payment is implied. |
+| Login | Open customer sign-in. |
+| Mobile menu | Expand or collapse compact navigation. |
+| Shop Now | Jump to the phone catalogue. |
+| Explore Offers / Explore offers | Jump to the promotional banner or open a support enquiry. |
+| Mobile Phones service card | Start a phone enquiry. |
+| Recharge service card | Start a recharge enquiry. |
+| SIM Cards service card | Start a new SIM / porting enquiry. |
+| EMI Options service card | Start an EMI information enquiry; not a loan approval. |
+| Accessories & Support service card | Start a support enquiry. |
+| Featured product Enquire / Details | Prepare a product-specific enquiry. |
+| Track your request / Find my order | Search the signed-in customer's own orders by TAJ reference or tracking code. |
+| Contact phone | Start a phone call to the shop. |
+| WhatsApp TAJ | Open a WhatsApp conversation with the shop. |
+| Visit Mirbazar | Open map directions to Mirbazar. |
+| Admin | Open the admin login page. |
+| Customer sign in / Create account / Forgot password | Supabase customer authentication and password recovery. |
+| Continue to secure sign-in | Require a signed-in customer before submitting a service enquiry. |
+
+### Admin workspace
+| Button / control | Function |
+|---|---|
+| Sign in | Supabase email/password sign-in, followed by server-side admin-role verification via `taj_is_admin`. |
+| Forgot password | Request a Supabase password-reset email. |
+| Sidebar menu / module links | Navigate between dashboard, orders, customers, products, design, offers, notifications, payments, EMI, SIM/recharge, support, reports, security, recycle bin, exports and settings. |
+| Refresh | Reload the current module's Supabase records. |
+| Add product / Save product | Insert a product record into `products`. |
+| Edit product | Update a product record in `products`. |
+| Manage order / Save order | Update status, tracking, item summary, amount and admin note through `taj_admin_update_customer_order`. |
+| Move to recycle bin | Soft-delete an order through `taj_admin_soft_delete_order`. |
+| Restore | Restore a soft-deleted order through `taj_admin_restore_order`. |
+| Send private reply | Send an order message through `taj_admin_send_order_message`, which also creates an in-account customer notification where supported. |
+| Block / Unblock | Change customer block status through `taj_admin_set_customer_blocked`. |
+| Save design settings | Store hero and announcement content in `site_settings` under `design`. |
+| Save offer | Store promotional popup/banner content in `site_settings` under `popup`. |
+| Send customer notice | Broadcast an in-account customer notice through `taj_admin_broadcast_customer_notice`. |
+| Mark read | Set an admin alert's `read_at` timestamp. |
+| Review payment | Update a customer-submitted payment proof's review status. |
+| Record payment | Manually record order payment state through `taj_admin_record_order_payment`; does not call a payment gateway. |
+| Run security diagnostic | Verify the authenticated admin path to the existing `security-report` Edge Function. |
+| Export orders / products / customers CSV | Download the selected accessible records in CSV format in the browser. |
+| Save maintenance setting | Store the public maintenance notice in `site_settings`. |
+| Sign out | End the Supabase session and return to admin login. |
+
+### Current implementation notes
+- The current public storefront reads published products from Supabase and reads public design, popup and maintenance settings.
+- Admin access is denied unless the signed-in identity passes the existing `taj_is_admin` database function.
+- The admin dashboard uses live order, product, customer and alert records. The revenue tile is based only on records explicitly marked paid / paid-at-counter; request amounts are not treated as revenue.
+- Coupon validation, payment gateway checkout/refunds, platform backup/restore controls, and external recharge/SIM/EMI execution are not implemented by the retained schema or this static frontend. Those actions remain enquiries or manual admin records.
