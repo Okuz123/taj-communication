@@ -388,12 +388,12 @@ Admin Payments & UPI
 - View proof / review | Loads the selected submission, order/customer details and a short-lived signed URL to its private screenshot in payment-proofs.
 - Save review decision | Stores status, admin note, review timestamp and reviewer ID. Selecting verified/paid also calls taj_admin_record_order_payment to mark the order paid_upi and write its existing audit log.
 - Counter payment update | Retains the existing admin-only payment-record RPC.
-- Gateway status | Explicitly reports that hosted gateway checkout, settlement callbacks and automatic reconciliation are not connected. No gateway secret is stored in the browser.
+- Gateway status / setup requirements | Explicitly reports that hosted gateway checkout, settlement callbacks and automatic reconciliation are not connected, and explains the secure merchant-account/server-secret/webhook prerequisites. No gateway secret is stored in the browser.
 
 Customer online payment
 - Pay online with UPI | Appears only when the order has a confirmed positive amount, is not cancelled/paid, and the shop has enabled UPI with a configured VPA.
-- UPI QR code | Generates a QR containing the shop VPA, payee, INR amount and order reference.
-- Open UPI app to pay | Uses the standard UPI intent URI so the device/browser can hand off to a supported installed UPI app or chooser.
+- UPI QR code | Generates the QR locally in the customer's browser containing the shop VPA, payee, INR amount and order reference; it does not send the dynamic payment URI to a QR-generation API.
+- Pay by any UPI app | The first, prominent checkout action uses the generic UPI intent URI and includes the merchant transaction reference; the device/browser can hand off to a compatible installed UPI app or chooser.
 - Copy shop UPI ID | Copies the merchant VPA locally.
 - Submit UTR & screenshot | Validates a 6–30 character alphanumeric reference and JPG/PNG/WEBP screenshot up to 5 MB; uploads to the private payment-proofs bucket under the signed-in customer's own UID/order folder and inserts the matching payment_submissions row.
 - Pending review state | Prevents another proof submission while a prior submission is submitted/under review. The order amount is the confirmed order total; customers cannot change it at payment time.
