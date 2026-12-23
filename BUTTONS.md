@@ -377,3 +377,35 @@ A shared taj-button-icons.js helper adds compact icon marks to buttons, admin na
 Implementation and verification notes
 These additions reuse existing Supabase tables, row-level security policies and RPC functions. No database schema changes were made in this feature tranche. The customer profile editor uses the existing customer-updates-own-profile policy. Customer message insert/read and notification read operations are restricted by existing RLS policies. Admin archive, restore, transfer and delete operations use existing SECURITY DEFINER functions with admin checks and audit logging.
 This is a source implementation, not a completed live-browser test. Test customer and admin sessions, actual message delivery, profile updates, notifications and the destructive/transfer workflows before public launch. The full list of historical functions in sections 1–6 is not yet fully restored: checkout/payment gateway/refunds, live recharge, SIM activation, EMI approvals, WhatsApp Business delivery, PDF/JSON backup/restore, language translation, saved local notes, receipt generation and version library still require separate implementations or external provider integrations.
+
+
+## Online UPI payment collection (December 2026)
+
+Admin Payments & UPI
+- UPI payment setup | Saves the shop UPI ID/VPA, payee display name, optional customer instructions and enable/disable state in the existing site_settings.payment_config record.
+- Save UPI payment settings | Admin-only upsert protected by the existing admins-manage-site-settings RLS policy.
+- Refresh transactions | Reloads the latest payment submissions and order details.
+- View proof / review | Loads the selected submission, order/customer details and a short-lived signed URL to its private screenshot in payment-proofs.
+- Save review decision | Stores status, admin note, review timestamp and reviewer ID. Selecting verified/paid also calls taj_admin_record_order_payment to mark the order paid_upi and write its existing audit log.
+- Counter payment update | Retains the existing admin-only payment-record RPC.
+- Gateway status | Explicitly reports that hosted gateway checkout, settlement callbacks and automatic reconciliation are not connected. No gateway secret is stored in the browser.
+
+Customer online payment
+- Pay online with UPI | Appears only when the order has a confirmed positive amount, is not cancelled/paid, and the shop has enabled UPI with a configured VPA.
+- UPI QR code | Generates a QR containing the shop VPA, payee, INR amount and order reference.
+- Open UPI app to pay | Uses the standard UPI intent URI so the device/browser can hand off to a supported installed UPI app or chooser.
+- Copy shop UPI ID | Copies the merchant VPA locally.
+- Submit UTR & screenshot | Validates a 6–30 character alphanumeric reference and JPG/PNG/WEBP screenshot up to 5 MB; uploads to the private payment-proofs bucket under the signed-in customer's own UID/order folder and inserts the matching payment_submissions row.
+- Pending review state | Prevents another proof submission while a prior submission is submitted/under review. The order amount is the confirmed order total; customers cannot change it at payment time.
+- Payment is not auto-confirmed | An admin must verify the transaction in the merchant's bank/UPI history and explicitly mark it paid.
+
+Promotion popup designer
+- Save & publish popup | Saves title, message, CTA label and enabled state in site_settings.popup.
+- Preview popup | Shows an admin-only preview without publishing the unsaved form.
+- Storefront promotion popup | When enabled, appears once per browser session after a short delay; customer can close it or open the support enquiry.
+
+Security and integration notes
+- No database schema or RLS changes were made in this tranche. Existing payment_submissions policies enforce customer ownership and exact order-amount matching; the private proof bucket enforces UID/order folder ownership; site_settings admin writes remain admin-only.
+- UPI QR/intent is a direct UPI payment instruction, not a hosted payment gateway. PhonePe, Paytm, Google Pay, BHIM and other compatible apps are reached through the standard UPI intent/app chooser; app availability and handoff vary by device/browser.
+- Hosted payment gateway redirect, server-side signature verification, webhook/callback reconciliation, refunds and automatic payment confirmation require a verified merchant account and provider integration. A responsible adult/shop owner should configure the merchant VPA and any gateway account.
+- Screenshot and UTR are customer-submitted claims, not independent proof of settlement. Admin must verify the actual credit before marking paid.
