@@ -296,3 +296,20 @@ This is a source-code audit, not a live browser/device test. Every action still 
 - The brand directory is not a phone inventory. The catalogue still displays only products actually entered and published by an administrator. The live `products` table was checked on 2026-12-23 and contained **0 products / 0 published products**, so no phone models, prices, stock levels or availability have been fabricated.
 - The existing admin Products module remains the place to add each phone with its brand, model, variant, image, price, stock and publication status.
 - Brand logo artwork is loaded from the Simple Icons CDN. If a logo host is unavailable, the brand name remains visible as text.
+
+
+## 9. Manufacturer support directory and footer styling (2026-12-23)
+
+The storefront now includes an Official brand support section for the seven brands listed in Top Brands. Each card shows a logo, an India contact number published by the manufacturer, and a link to the official manufacturer support/contact page. These numbers belong to the manufacturers and are not TAJ COMMUNICATION contact numbers. Apple’s displayed number is for Apple Store/product enquiries; Apple technical support is routed through Apple Support.
+
+- Apple — 000800 040 1966 (Apple Store/product enquiries): https://www.apple.com/in/contact/
+- Samsung — 1-800-5-7267864: https://www.samsung.com/in/support/contact/
+- vivo — 1800-208-3388; also 1800-102-3388: https://www.vivo.com/in/support
+- OPPO — 1800-103-2777: https://www.oppo.com/in/contact/
+- Xiaomi / Redmi — 1800-103-6286: https://www.mi.com/in/service/index.html
+- realme — 1800-102-2777: https://www.realme.com/in/support
+- OnePlus — 1800-102-8411: https://service.oneplus.com/in/contact
+
+Footer quick links and the bottom privacy/admin links now use individual colourful button-like treatments. Manufacturer phone numbers and hours can change; the official links on the cards are the source of truth. Logos are loaded from the Simple Icons CDN, while text names remain visible if the CDN is unavailable.
+
+This change does not implement the other historical items marked missing in Section 8 (such as checkout, live recharge, SIM activation, EMI approval, payment gateway/refunds, or full backup/restore). Those remain separate feature work and must not be described as working until implemented and tested.
