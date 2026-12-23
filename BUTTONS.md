@@ -313,3 +313,31 @@ The storefront now includes an Official brand support section for the seven bran
 Footer quick links and the bottom privacy/admin links now use individual colourful button-like treatments. Manufacturer phone numbers and hours can change; the official links on the cards are the source of truth. Logos are loaded from the Simple Icons CDN, while text names remain visible if the CDN is unavailable.
 
 This change does not implement the other historical items marked missing in Section 8 (such as checkout, live recharge, SIM activation, EMI approval, payment gateway/refunds, or full backup/restore). Those remain separate feature work and must not be described as working until implemented and tested.
+
+
+## 10. Customer account dashboard — current implementation (2026-12-23)
+
+The signed-in **My account** button now opens the customer account dashboard instead of reopening the login form.
+
+| Button / control | Current function |
+|---|---|
+| Login / Account | Opens customer sign-in when signed out. |
+| My account | Opens the account dashboard when a valid customer session exists. |
+| Create account | Switches the customer form to Supabase registration. |
+| Forgot password? | Requests a Supabase password-reset email. |
+| Sign in | Authenticates the customer and, when successful, opens the account dashboard. |
+| Sign out | Ends the customer session, closes the account modal and returns the header to the signed-out state. |
+| Refresh | Reloads the signed-in customer's profile and order list from Supabase. |
+| My profile | Shows the account profile summary. Profile edits are not currently enabled in this interface. |
+| My orders | Lists the signed-in customer's non-archived, non-deleted orders/requests. |
+| View details | Displays the selected order's reference, tracking code, type, status, payment state, amount, item/request summary, contact number, creation date and available additional details. |
+| Back to my orders | Returns from an order detail view to the account's order list. |
+| Close (×) | Closes the customer/account modal. |
+
+### Account data and privacy notes
+- Profile and order reads are scoped to the authenticated customer. The order query filters by the current Supabase user ID and excludes archived/deleted records.
+- Order detail fields are read from the customer's own order record; this dashboard does not create or change order status, payment status, tracking information, or fulfilment.
+- The profile is currently read-only. A profile-edit button is intentionally not shown until an authenticated update flow and its database permissions are implemented and tested.
+- Customer order messages/inbox, receipt/PDF downloads, refunds, checkout and live service fulfilment are not included in this dashboard.
+- Signing in now opens the dashboard; signing out closes it and restores the signed-out header label. A browser with no valid session is sent to the sign-in form when My account is selected.
+
