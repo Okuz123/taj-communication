@@ -1,7 +1,0 @@
-/* V80 admin click recovery: prevent the closed mobile drawer backdrop from intercepting taps. */
-.taj-admin-v18 .th-admin-backdrop{display:none!important;pointer-events:none!important;visibility:hidden!important}
-.taj-admin-v18.th-sidebar-open .th-admin-backdrop{display:block!important;pointer-events:auto!important;visibility:visible!important;opacity:1!important}
-.taj-admin-v18 .admin-bar,.taj-admin-v18 .taj-admin-head-actions,.taj-admin-v18 #ad-panel-v27{pointer-events:auto!important}
-.taj-admin-v18 button,.taj-admin-v18 a{touch-action:manipulation}
-.taj-admin-v18 .taj-admin-tabs{pointer-events:auto!important}
-.taj-admin-v18:not(.th-sidebar-open) .taj-admin-tabs{pointer-events:auto!important}
