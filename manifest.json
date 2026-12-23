@@ -1,1 +1,25 @@
-{"name":"TAJ COMMUNICATION","short_name":"TAJ","start_url":"/","display":"standalone","background_color":"#f4f2eb","theme_color":"#101c2d","icons":[{"src":"assets/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
+{
+  "name": "TAJ COMMUNICATION",
+  "short_name": "TAJ COMMUNICATION",
+  "description": "Mobile recharge, SIM services, smartphones and accessories in Mirbazar.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0e15",
+  "theme_color": "#0b0e15",
+  "lang": "en-IN",
+  "categories": [
+    "shopping",
+    "business",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

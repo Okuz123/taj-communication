@@ -1,0 +1,117 @@
+/* TAJ V65 — restore a true left admin sidebar and readable order-status colours.
+   Loaded after V64 because V64's emergency fallback intentionally reset the nav to a top row. */
+#view .taj-admin-v18{
+  display:grid!important;
+  grid-template-columns:252px minmax(0,1fr)!important;
+  column-gap:20px!important;
+  row-gap:14px!important;
+  align-items:start!important;
+}
+#view .taj-admin-v18>.admin-bar,
+#view .taj-admin-v18>.stat-grid{grid-column:1/-1!important;min-width:0!important}
+#view .taj-admin-v18>.taj-admin-tabs{
+  grid-column:1!important;grid-row:3 / span 2!important;
+  position:sticky!important;top:14px!important;inset:auto!important;
+  display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;
+  align-items:stretch!important;gap:9px!important;
+  width:100%!important;height:auto!important;max-height:calc(100vh - 28px)!important;
+  overflow-y:auto!important;overflow-x:hidden!important;transform:none!important;
+  padding:12px!important;margin:0!important;border:1px solid #dedede!important;
+  border-radius:14px!important;background:#f7f7f7!important;color:#111!important;
+  box-shadow:0 3px 14px #0000000a!important;z-index:20!important;
+}
+#view .taj-admin-v18>#v27-alert-strip,
+#view .taj-admin-v18>#ad-panel-v27{grid-column:2!important;min-width:0!important}
+#view .taj-admin-v18 .th-nav-group-block{
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;
+  gap:5px!important;min-width:0!important;padding:0 0 8px 0!important;
+  border-bottom:1px solid #e2e2e2!important;
+}
+#view .taj-admin-v18 .th-nav-group-block:nth-child(2){margin-left:5px!important}
+#view .taj-admin-v18 .th-nav-group-block:nth-child(3){margin-left:10px!important}
+#view .taj-admin-v18 .th-nav-group-block:nth-child(4){margin-left:15px!important}
+#view .taj-admin-v18 .th-nav-group-block:nth-child(5){margin-left:20px!important}
+#view .taj-admin-v18 .th-nav-group-block:nth-child(6){margin-left:25px!important}
+#view .taj-admin-v18 .th-nav-group{
+  display:flex!important;width:100%!important;min-height:42px!important;
+  align-items:center!important;justify-content:space-between!important;
+  padding:9px 10px!important;text-align:left!important;
+  background:#fff!important;color:#111!important;border:1px solid #d8d8d8!important;
+  border-radius:9px!important;font-size:12px!important;font-weight:800!important;
+}
+#view .taj-admin-v18 .th-nav-group:after{content:"＋";font-size:14px;color:#555}
+#view .taj-admin-v18 .th-nav-group[aria-expanded="true"]:after{content:"−"}
+#view .taj-admin-v18 .th-nav-group-items{
+  display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;
+  gap:4px!important;padding:2px 0 2px 10px!important;border-left:2px solid #d5d5d5!important;
+}
+#view .taj-admin-v18 .th-nav-group-items[hidden]{display:none!important}
+#view .taj-admin-v18 .th-nav-group-items button{
+  display:flex!important;width:100%!important;min-height:40px!important;
+  justify-content:flex-start!important;align-items:center!important;gap:9px!important;
+  padding:8px 10px!important;text-align:left!important;white-space:normal!important;
+  background:transparent!important;color:#222!important;border:1px solid transparent!important;
+  border-radius:8px!important;font-size:12px!important;font-weight:650!important;
+}
+#view .taj-admin-v18 .th-nav-group-items button:hover{background:#ededed!important;border-color:#d5d5d5!important}
+#view .taj-admin-v18 .th-nav-group-items button.active{
+  background:#111!important;color:#fff!important;border-color:#111!important;
+}
+#view .taj-admin-v18 .th-nav-group-items button.active .taj-admin-tab-icon{color:#fff!important}
+#view .taj-admin-v18 .taj-admin-tab-icon{width:19px!important;flex:0 0 19px!important;text-align:center!important}
+#view .taj-admin-v18.th-sidebar-collapsed{grid-template-columns:66px minmax(0,1fr)!important}
+#view .taj-admin-v18.th-sidebar-collapsed>.taj-admin-tabs{width:66px!important;padding:8px!important;overflow-x:hidden!important}
+#view .taj-admin-v18.th-sidebar-collapsed .th-nav-group{font-size:0!important;justify-content:center!important;padding:8px 2px!important}
+#view .taj-admin-v18.th-sidebar-collapsed .th-nav-group:after{font-size:13px}
+#view .taj-admin-v18.th-sidebar-collapsed .th-nav-group-items{display:none!important}
+#view .taj-admin-v18 .v27-status{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  width:max-content!important;max-width:100%!important;padding:6px 10px!important;
+  border:1px solid #d5d5d5!important;border-radius:999px!important;
+  font-size:11px!important;font-weight:850!important;line-height:1.2!important;
+  text-transform:capitalize!important;background:#f3f3f3!important;color:#333!important;
+  -webkit-text-fill-color:currentColor!important;white-space:nowrap!important;
+}
+#view .taj-admin-v18 .v27-status.success,
+#view .taj-admin-v18 .v27-status.completed,
+#view .taj-admin-v18 .v27-status.delivered,
+#view .taj-admin-v18 .v27-status.active{background:#e8f7ed!important;color:#116b36!important;-webkit-text-fill-color:#116b36!important;border-color:#a9dfba!important}
+#view .taj-admin-v18 .v27-status.approved{background:#eaf1ff!important;color:#174ea6!important;-webkit-text-fill-color:#174ea6!important;border-color:#b8cdf7!important}
+#view .taj-admin-v18 .v27-status.pending,
+#view .taj-admin-v18 .v27-status.processing,
+#view .taj-admin-v18 .v27-status.ready{background:#fff5df!important;color:#8a5200!important;-webkit-text-fill-color:#8a5200!important;border-color:#f0d18b!important}
+#view .taj-admin-v18 .v27-status.shipped{background:#e8f7fb!important;color:#08677d!important;-webkit-text-fill-color:#08677d!important;border-color:#a9dce7!important}
+#view .taj-admin-v18 .v27-status.failed,
+#view .taj-admin-v18 .v27-status.cancelled,
+#view .taj-admin-v18 .v27-status.blocked,
+#view .taj-admin-v18 .v27-status.rejected{background:#fff0f0!important;color:#a51d2d!important;-webkit-text-fill-color:#a51d2d!important;border-color:#f0b9bf!important}
+#view .taj-admin-v18 .v27-status.refunded{background:#f2edff!important;color:#5b36a6!important;-webkit-text-fill-color:#5b36a6!important;border-color:#d2c3f2!important}
+@media(max-width:760px),(pointer:coarse) and (max-width:1200px){
+  #view .taj-admin-v18{display:block!important}
+  #view .taj-admin-v18>.taj-admin-tabs{
+    position:fixed!important;inset:0 auto 0 0!important;
+    width:min(84vw,330px)!important;height:100dvh!important;max-height:100dvh!important;
+    overflow-y:auto!important;overscroll-behavior:contain!important;
+    display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;
+    align-items:stretch!important;gap:8px!important;margin:0!important;
+    padding:18px 13px calc(24px + env(safe-area-inset-bottom))!important;
+    border-radius:0 16px 16px 0!important;box-shadow:16px 0 48px #0003!important;
+    transform:translateX(-110%)!important;transition:transform .22s ease!important;
+    z-index:1002!important;background:#fff!important;
+  }
+  #view .taj-admin-v18.th-sidebar-open>.taj-admin-tabs{transform:translateX(0)!important}
+  #view .taj-admin-v18 .th-nav-group-block{width:100%!important;margin-left:0!important}
+  #view .taj-admin-v18 .th-nav-group-items{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important}
+  #view .taj-admin-v18 .th-nav-group-items[hidden]{display:none!important}
+  #view .taj-admin-v18 .th-admin-backdrop{
+    display:block!important;position:fixed!important;inset:0!important;z-index:1001!important;
+    opacity:0!important;visibility:hidden!important;pointer-events:none!important;
+    background:#0008!important;border:0!important;
+  }
+  #view .taj-admin-v18.th-sidebar-open .th-admin-backdrop{
+    opacity:1!important;visibility:visible!important;pointer-events:auto!important;
+  }
+  #view .taj-admin-v18.th-sidebar-collapsed{display:block!important}
+  #view .taj-admin-v18.th-sidebar-collapsed>.taj-admin-tabs{width:min(84vw,330px)!important}
+}
+@media(prefers-reduced-motion:reduce){#view .taj-admin-v18 .taj-admin-tabs{transition:none!important}}
