@@ -295,3 +295,15 @@ button,.btn{background:#fff;color:#202b3d;border-color:#e0e5ed}.primary,.gold{ba
 .product-actions button{border-radius:10px}.app-bottom-nav{display:none}
 @media(max-width:900px){.navlinks{gap:12px}.app-shortcuts{grid-template-columns:repeat(3,1fr)}.product-grid{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:640px){.container{width:min(100% - 24px,1240px)}.hero{grid-template-columns:1fr;min-height:0;padding:34px 0 18px}.hero-art{min-height:260px;transform:scale(.82);margin:-22px 0}.trustbar{grid-template-columns:repeat(2,1fr);gap:12px;padding:14px}.app-shortcuts{grid-template-columns:repeat(3,1fr);gap:8px}.app-shortcut{padding:12px 6px}.shortcut-icon{width:42px;height:42px}.catalog-toolbar{align-items:stretch;flex-direction:column}.catalog-toolbar select{width:100%}.product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.product-card{padding:10px}.product-visual{height:145px}.product-actions{gap:6px}.product-actions button{padding:9px 5px;font-size:11px}.nav{min-height:64px}.brand{min-width:auto}.navlinks{display:none}.nav-actions{margin-left:auto}.nav-actions .primary{padding:9px 11px;font-size:12px}.app-bottom-nav{position:fixed;display:flex;z-index:40;left:10px;right:10px;bottom:10px;justify-content:space-around;align-items:center;background:#fff;border:1px solid #e4e8ef;border-radius:18px;padding:7px 5px;box-shadow:0 8px 35px #17203326}.app-bottom-nav a,.app-bottom-nav button{display:flex;flex:1;flex-direction:column;align-items:center;gap:2px;border:0;background:transparent;color:#687386;font-size:10px;padding:4px}.app-bottom-nav span{font-size:19px;line-height:1.2}.app-bottom-nav .active{color:#d92735;font-weight:800}.footer{padding-bottom:95px}}
+
+body.theme-blue .topline{background:linear-gradient(90deg,#1456c0,#159bd7,#65c5ef)}
+body.theme-blue .brand-mark,body.theme-blue .service-icon,body.theme-blue .primary,body.theme-blue .gold{background:linear-gradient(110deg,#1558c0,#159bd7)}
+body.theme-blue .eyebrow{background:#edf6ff;border-color:#c8e1ff;color:#1558a8}
+body.theme-violet .topline{background:linear-gradient(90deg,#6334bb,#8959df,#ba8af0)}
+body.theme-violet .brand-mark,body.theme-violet .service-icon,body.theme-violet .primary,body.theme-violet .gold{background:linear-gradient(110deg,#6034b7,#9a65e7)}
+body.theme-violet .eyebrow{background:#f5efff;border-color:#e2d2ff;color:#653bb2}
+body.theme-green .topline{background:linear-gradient(90deg,#087e62,#18a77b,#8bd5a7)}
+body.theme-green .brand-mark,body.theme-green .service-icon,body.theme-green .primary,body.theme-green .gold{background:linear-gradient(110deg,#087e62,#22a778)}
+body.theme-green .eyebrow{background:#eaf8f1;border-color:#c8ecd9;color:#087e62}
+body.pattern-gradient .service-card,body.pattern-gradient .product-card{background:linear-gradient(145deg,#fff,#fff6f3);border-color:#f4ded9}
+body.pattern-minimal .service-card,body.pattern-minimal .product-card,body.pattern-minimal .panel{box-shadow:none;border-radius:12px}
