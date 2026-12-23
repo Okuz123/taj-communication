@@ -236,3 +236,13 @@ table td,table th{border-color:#edf0f5}
 #flowForm select[name="payment_preference"],#flowForm input[name="amount"]{width:100%;min-height:46px;border:1px solid #d9deea;border-radius:11px;padding:11px 13px;background:#fff;color:#182033}
 #flowForm .field small{display:block;margin-top:6px;line-height:1.45;color:#667085}
 .payment-preference-summary{padding:12px 14px;border-radius:12px;background:#f4f6fc;border:1px solid #e3e7f0}
+
+/* Premium recharge request and plan catalogue */
+.recharge-fields{padding:18px;margin:14px 0;border:1px solid #6651b866;border-radius:18px;background:linear-gradient(145deg,#171d3a,#101629)}
+.recharge-form-heading h3{margin:10px 0 2px}.recharge-form-heading p{margin:0 0 12px}
+.recharge-plan-details{padding:13px 15px;margin:8px 0 14px;border:1px solid #3b78a8;border-radius:13px;background:#11263b}
+.recharge-form-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.recharge-form-actions button{flex:1;min-width:190px}
+.payment-checkout{scroll-margin-top:90px}.payment-open-app{display:flex;justify-content:center;align-items:center;min-height:52px;font-weight:800}
+.payment-qr-code{min-height:250px;display:grid;place-items:center;background:#fff;border-radius:16px;padding:10px}
+.payment-qr-code img{max-width:100%;height:auto}
+@media(max-width:640px){.recharge-fields{padding:13px}.recharge-form-actions{flex-direction:column}.recharge-form-actions button{width:100%}}
