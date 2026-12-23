@@ -341,3 +341,39 @@ The signed-in **My account** button now opens the customer account dashboard ins
 - Customer order messages/inbox, receipt/PDF downloads, refunds, checkout and live service fulfilment are not included in this dashboard.
 - Signing in now opens the dashboard; signing out closes it and restores the signed-out header label. A browser with no valid session is sent to the sign-in form when My account is selected.
 
+
+
+11. Restored customer and admin controls — current implementation (2026-12-23)
+
+Customer account panel
+Button / control | Function
+My orders | Loads the signed-in customer's own non-archived, non-deleted order/request records.
+View details / Back to my orders | Opens the selected order's details and returns to the customer's order list.
+My profile | Opens the profile editor for display name, mobile number, city and state. Email remains managed by secure authentication.
+Save profile | Updates only the authenticated customer's own customer_profiles row. The existing customer-own-row update policy is relied on; no admin credentials are exposed.
+Messages | Loads order_messages only for orders belonging to the signed-in customer and groups them by order.
+Send message | Inserts a customer-role message for an order owned by the current authenticated user. Database row-level security enforces ownership.
+Alerts | Loads the signed-in customer's customer_notifications.
+Mark as read | Updates read_at only on the selected customer's own notification.
+Refresh | Reloads profile and order records.
+Sign out | Ends the customer session.
+Password visibility eye | Toggles the password field between hidden and visible locally; it does not send or store the password anywhere extra.
+
+Admin workspace
+Customer inbox | Loads messages and relevant support orders from the existing order_messages and shop_orders tables.
+View conversation | Opens the selected order's message history.
+Send reply | Uses taj_admin_send_order_message; the database function enforces admin access and creates the customer-facing reply/notification workflow.
+Manage customer | Opens account management actions for the selected customer.
+Archive account | Calls taj_admin_archive_customer; reversible, blocks customer sign-in, and records an audit log.
+Restore account | Calls taj_admin_restore_customer for an account archived with the ACCOUNT_ARCHIVED marker; restores sign-in and records an audit log.
+Transfer orders | Calls taj_admin_transfer_customer_orders after selecting another active customer and confirming. Database function rejects admin accounts and blocked/nonexistent destinations and writes an audit log.
+Delete account | Requires typing DELETE and confirming the exact email before calling taj_admin_delete_customer. The database function removes the customer's Auth account and retains their linked orders as archived/unassigned records. This is a destructive action.
+Block / Unblock | Continues to call taj_admin_set_customer_blocked.
+Password visibility eye | Toggles the admin login password field locally.
+
+Shared button presentation
+A shared taj-button-icons.js helper adds compact icon marks to buttons, admin navigation links, quick-action controls and button-style links in both panels, including dynamically rendered controls. The helper also adds accessible password visibility toggles to password inputs. Icon marks are decorative; the visible text labels remain the action names and controls retain their original click handlers.
+
+Implementation and verification notes
+These additions reuse existing Supabase tables, row-level security policies and RPC functions. No database schema changes were made in this feature tranche. The customer profile editor uses the existing customer-updates-own-profile policy. Customer message insert/read and notification read operations are restricted by existing RLS policies. Admin archive, restore, transfer and delete operations use existing SECURITY DEFINER functions with admin checks and audit logging.
+This is a source implementation, not a completed live-browser test. Test customer and admin sessions, actual message delivery, profile updates, notifications and the destructive/transfer workflows before public launch. The full list of historical functions in sections 1–6 is not yet fully restored: checkout/payment gateway/refunds, live recharge, SIM activation, EMI approvals, WhatsApp Business delivery, PDF/JSON backup/restore, language translation, saved local notes, receipt generation and version library still require separate implementations or external provider integrations.
