@@ -1,28 +1,42 @@
-# TAJ COMMUNICATION — admin integration status
+# TAJ COMMUNICATION — current admin/cloud integration status
 
-## Included in this update
-- Loads the Supabase JavaScript v2 SDK before the TAJ Supabase configuration.
-- Loads `supabase-config.js` and `taj-supabase.js` on the main website.
-- Replaces the production demo-PIN lock screen with Supabase email/password authentication.
-- Calls the existing PostgreSQL `taj_is_admin()` function after login and on session restore.
-- Only opens the existing original admin interface after the server confirms an authorised admin role.
-- Sign-out revokes the Supabase browser session.
+## Current source state
 
-## Important limitation — do not mistake login for full cloud migration
-The original `admin.js` still contains legacy features that read/write browser `localStorage` through `Store`, `Catalogue`, `Shop`, and other modules. This update secures entry to the existing admin interface, but it does NOT make every legacy tab database-backed. In particular, order management, product catalogue, design settings, broadcast, recycle bin, reports, visitor analytics, backups, and customer account management need their own database adapters and migrations before they can be called cross-device cloud features.
+The full v108 storefront and admin application has been restored to `main`. The admin entry point `admin.html` forwards to `index.html#/admin`.
 
-The current database has a hosted `products` table and `shop_orders` table, but the browser admin functions still use legacy record shapes. Do not claim these tabs are fully cloud-synchronised until each operation is migrated and tested.
+Admin authentication uses Supabase Auth email/password and checks `public.taj_is_admin()` on login/session restore. The live project has one `owner` role record, and both `taj_is_admin()` and `taj_is_owner()` exist.
+
+## Cloud-backed data areas present in the application/database
+
+The restored cloud workspace and the connected database include the following application areas:
+
+- Product catalogue and published product settings
+- Shared shop orders, guest enquiries, order workflow stages and status history
+- Customer profiles, order messages, edit requests and notifications
+- Admin alerts and audit logs
+- Manual UPI payment submissions and review status
+- Shared site settings used by the design, popup and communication tools
+- Visitor events, security reports and IP blocklist records
+
+The live project has the corresponding tables and RLS is enabled on the exposed application tables. The source restore did not create duplicate tables or apply historical migrations.
+
+## Important limits
+
+- A browser export/PDF is a downloaded file, not a server-managed backup or restore point.
+- WhatsApp tools prepare drafts or customer-facing handoffs; automated WhatsApp Business delivery requires a separately configured provider and approved templates/consent.
+- SIM issuance/KYC, recharge transactions and lender/EMI decisions remain external provider processes.
+- Do not treat the candidate roadmap as a statement that every item exists. Staff invitations, fully managed multi-factor flows, multi-branch support, automated campaign scheduling/delivery analytics and provider integrations require additional implementation and testing.
+- Confirm every admin tab against the live project before production use; no browser-only flag should grant an admin role.
+
+## Supabase security follow-up
+
+The current Supabase security check reports:
+- Leaked-password protection is disabled.
+- 16 SECURITY DEFINER RPCs are executable by the authenticated role. The sampled admin RPCs contain explicit `taj_is_admin()` checks, but the complete set should be reviewed before launch.
+- Performance warnings also identify RLS policy expressions that can be optimized with scalar subqueries.
+
+Do not remove RLS or revoke permissions indiscriminately: the application needs authorised admin RPC access. Review each function's internal authorization check and grant scope before changing permissions.
 
 ## Deployment
-1. Keep the existing Supabase URL and publishable key in `assets/js/supabase-config.js`. Never add a service-role key here.
-2. Ensure the logged-in owner has `admin_users.role = 'owner'`.
-3. Ensure the migration defining `public.taj_is_admin()` is applied and executable by `authenticated`.
-4. Deploy the repository root containing `index.html` to Cloudflare Pages.
-5. Open `https://taj-communication.pages.dev/#/admin`, sign in with the existing Supabase owner email/password, and verify that the panel opens.
-6. If login says the account lacks an admin role, verify `public.taj_is_admin()` for that authenticated session and inspect the browser console. Do not disable RLS or remove the production gate.
 
-## Security
-- Never commit a Supabase service-role key or database password.
-- Use HTTPS.
-- Keep MFA enabled for the project owner.
-- Test customer accounts cannot access admin data.
+The GitHub repository is connected to Cloudflare Pages. The Cloudflare bot reported a Pages build in progress for the pull-request preview. Verify the production deployment for the merged `main` commit in Cloudflare Pages before announcing the live release.
