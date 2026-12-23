@@ -1,0 +1,189 @@
+# TAJ COMMUNICATION — Button names and functions inventory
+
+This file records the visible button/link labels and the actions wired to them in the source snapshot immediately before the repository reset (main, commit a3a1dff06e7df1ffead1753d480f70477bfa194d).
+
+It is an implementation handover, not runnable application code. Some labels are generated dynamically from product, order, customer, operator, plan, or configuration data. Links and navigation controls are included because they act as buttons for visitors.
+
+## 1. Main website — navigation and global actions
+
+| Button / control name | Function |
+|---|---|
+| Home / TAJ logo | Navigate to the home route. |
+| Recharge | Open the mobile recharge page. |
+| New SIM | Open the new SIM / porting enquiry page. |
+| Phones | Open the phone catalogue. |
+| Track order / Track an order | Open order tracking; search using order reference or mobile number. |
+| Order history / Orders | Open the signed-in customer's order history. |
+| How to use | Open the customer guide. |
+| Contact / Contact shop | Open the contact page. |
+| My Account / My account | Open the customer's account and messages. |
+| Login / Customer login / Sign in | Open customer sign-in. |
+| Register / Create account | Open customer registration. |
+| Alerts | Open customer alerts / notification inbox. |
+| Language selector (EN / हिन्दी) | Change the displayed language using the translation integration. |
+| Open menu / menu button | Open the mobile navigation drawer. |
+| Close (×) | Close the active drawer, modal, or popup. |
+| Call shop / Call the shop | Start a phone call to the shop. |
+| WhatsApp / WhatsApp us / WhatsApp the shop | Open a WhatsApp conversation with the shop using a prepared message. |
+| Facebook / Instagram / YouTube | Open the configured social profile. |
+| Privacy & data use | Open the privacy page. |
+| Visit store / Visit Mirbazar / Get directions | Open the shop location or map directions. |
+| Return to homepage / Return to storefront / Browse shop | Navigate back to the storefront. |
+| Logout | Sign out the customer and clear the local account cache. |
+
+## 2. Main website — catalogue and service actions
+
+| Button / control name | Function |
+|---|---|
+| Search / Search phones | Search/filter the phone catalogue. |
+| Explore smartphones / Explore phones / Browse and order phones | Navigate to the phone catalogue. |
+| Brand buttons (SAMSUNG, Redmi, OPPO, vivo, iPhone, INFINIX) | Filter the phone catalogue by brand. |
+| Details | Open the selected phone/product details. |
+| Order now / Order this phone / Place order | Start the phone order flow and submit the order form. |
+| Select plan / Selected / Use this plan | Select a recharge plan and populate the recharge request. |
+| View official plans | Open the operator's official plan information. |
+| Ask about this plan / Ask on WhatsApp / Enquire | Open WhatsApp with a product/plan enquiry message. |
+| Submit recharge request | Validate and submit a recharge request/enquiry. |
+| Submit new SIM request | Validate and submit a new SIM / porting enquiry. |
+| Submit enquiry & continue to WhatsApp | Submit/prepare the enquiry and open WhatsApp with its details. |
+| Change phone | Return to phone selection. |
+| Browse more phones / All phones | Return to the phone catalogue. |
+| All operators | Show available mobile operators. |
+| Start application / Phone on EMI | Open the EMI enquiry/application flow; it is an enquiry, not a lending approval. |
+| Find my order / Track status | Search for an order and display its current status. |
+| View receipt / Receipt | Open the order receipt. |
+| Print / save as PDF | Open the browser print dialog for a receipt or details. |
+| Download receipt | Download the receipt file. |
+| Send details on WhatsApp / Check on WhatsApp | Prepare and open a WhatsApp message containing the relevant order or enquiry details. |
+| Share phone photo | Open the device's share action for the phone image when supported. |
+| Open account and messages | Navigate to customer account/order messages. |
+| Sync this request with TAJ | Attempt to sync a locally saved request with the cloud service. |
+| Save note on this device | Save a customer note locally on the current device. |
+| Send private message | Submit a private message in the order/customer conversation. |
+| Mark as read | Mark the selected customer notification/message as read. |
+| Forgot password? | Open the password recovery flow. |
+| Save new password | Submit a new password after recovery. |
+| Skip guide and browse | Exit the guide and open the storefront. |
+| Try again | Retry the failed action or load. |
+| Back to all phones / Back to [phone] | Navigate back to the relevant catalogue/detail page. |
+| FAQ expand (+) | Expand or collapse the selected FAQ answer. |
+| Password visibility toggle | Show/hide the password field contents. |
+| Pull to switch on | Trigger the interactive switch-on guide animation/action. |
+
+## 3. Admin panel — access and workspace navigation
+
+| Button / control name | Function |
+|---|---|
+| Sign in securely | Submit Supabase admin authentication. |
+| Forgot admin password? | Start admin password recovery. |
+| Customer sign in | Switch to the customer sign-in route. |
+| Return to storefront | Leave the admin route and return to the public shop. |
+| Sign out / Log out | Sign out the administrator. |
+| ☰ menu | Open or close the admin navigation drawer on narrow layouts. |
+| Navigation group title / chevron | Expand or collapse a group of admin workspace tabs. |
+| Admin tab buttons | Switch the admin workspace to the selected module. |
+| Maintenance | Open maintenance controls. |
+| Export | Open or run the relevant export action. |
+| Refresh | Refresh the current admin data/view. |
+| Version library / Versions | Open saved release/version records. |
+| Preview selected release | Preview the selected saved release. |
+| Open order desk | Navigate to the order management workspace. |
+| Network analysis / Run network analysis | Run the admin network diagnostic view. |
+
+## 4. Admin panel — orders, inbox, and customers
+
+| Button / control name | Function |
+|---|---|
+| Orders | Open order management. |
+| Customer inbox | Open customer messages/inbox. |
+| Customers | Open customer records. |
+| Accounts | Open customer account administration. |
+| View / View order / View full order | Open the selected order details. |
+| Open customer profile / View profile | Open the selected customer's profile. |
+| Save order status | Save the selected order's status update. |
+| Save tracking & send reply | Save tracking information and send the reply/message through the app workflow. |
+| Contact on WhatsApp | Open WhatsApp with a prepared customer/order message. |
+| Send to this customer | Send the prepared customer notification/message through the configured app workflow. |
+| Assign order | Assign the selected order to an admin/owner workflow. |
+| Transfer orders / Transfer in / Transfer retained orders | Transfer selected orders between customer/account records. |
+| Move to recycle bin | Soft-delete/archive the selected record into the recycle bin. |
+| Restore order | Restore the selected archived order. |
+| Restore | Restore the selected recycle-bin record. |
+| Delete account | Delete the selected customer account through the configured admin workflow. |
+| Block account / Unblock account / Block / Unblock | Change the selected customer's blocked/active state. |
+| Refresh cloud accounts / Refresh accounts | Reload cloud customer account data. |
+| Mark read / Mark as read | Mark the selected inbox item/alert as read. |
+| Refresh queue | Reload the order workflow queue. |
+| View details | Open the selected record's details. |
+| Contact | Open the relevant contact action. |
+| Search | Filter the current orders, customers, or records. |
+| Clear | Clear the current search/filter/form fields. |
+| Previous / Next | Move between pages of paginated results. |
+
+## 5. Admin panel — catalogue, site content, and design controls
+
+| Button / control name | Function |
+|---|---|
+| Products | Open the product/phone catalogue manager. |
+| Save phone to website | Save a phone/product to the catalogue. |
+| Save product to Supabase | Save the selected product record to Supabase. |
+| Edit | Load the selected product/record into its edit form. |
+| Hide | Hide the selected item from public display. |
+| Save website design / Publish website design | Save or publish site design settings through the configured cloud settings workflow. |
+| Reset red & white design / Reset brand colours | Reset the saved brand colour settings. |
+| Design studio | Open website design controls. |
+| Popup designer | Open popup configuration. |
+| Save popup settings / Save and publish popup | Save and publish popup configuration. |
+| Preview design / Preview | Preview the current design or popup configuration. |
+| Offers & consent | Open offer and consent settings. |
+| Live broadcast | Open broadcast controls. |
+| Publish broadcast to all devices / Publish broadcast | Publish the configured broadcast message. |
+| Remove broadcast | Remove/disable the active broadcast. |
+| Customer updates | Open customer notification tools. |
+| Publish to registered accounts / Send to all registered customers | Publish/send the prepared customer update to the registered audience. |
+| Open WhatsApp draft | Open a prepared WhatsApp draft. |
+| Save shop details | Save shop profile, address, contact, timing, and related details. |
+| Reset to config.js values | Restore shop details from the static configuration file. |
+| Shop details | Open shop profile/settings. |
+
+## 6. Admin panel — payments, reports, privacy, and data
+
+| Button / control name | Function |
+|---|---|
+| Pay online by UPI / QR | Show the configured UPI/QR payment instructions. |
+| Pay at shop counter | Select the in-person counter payment option. |
+| Copy | Copy the displayed payment/reference value. |
+| Submit payment for verification | Submit a customer's payment proof for manual admin review. |
+| Print submission acknowledgement | Print the payment submission acknowledgement. |
+| Update payment status | Save the admin's payment review/status decision. |
+| Save UPI settings | Save the shop's UPI/QR configuration. |
+| Record / view payment | Open or record payment details for an order. |
+| Payment submissions | Open the payment proof review queue. |
+| Transaction history | Open payment transaction records. |
+| Order payment status | View the payment state for the selected order. |
+| Export PDF + WhatsApp | Generate an order report PDF and open the share/WhatsApp hand-off. |
+| Data PDF / Orders PDF / Customer PDF | Generate the selected order/customer PDF report. |
+| Export selected orders PDF / Export selected PDF / Generate selected PDF | Generate a PDF for the selected records. |
+| Export customer CSV | Export customer records as CSV. |
+| Export full back-up (JSON) / Full cloud backup JSON | Export the available application data as JSON. |
+| Export orders (CSV) | Export order records as CSV. |
+| Backup & reset | Open backup and reset controls. |
+| Recycle Bin | Open archived/deleted records. |
+| Delete all deleted data / Clear deleted archive | Permanently clear recycle-bin/archive records after the configured confirmation/backup steps. |
+| Delete (trash icon) | Remove/archive the selected record; some flows request a PDF backup and confirmation first. |
+| Reports / Visitors | Open business reports and visitor analytics. |
+| Users & privacy | Open account/privacy administration. |
+| Site security | Open security and access controls. |
+| Open Google Search Console | Open Google Search Console. |
+| Google Trust Services | Open the related certificate/trust information. |
+| Hosting domain & HTTPS guide | Open hosting/domain/HTTPS guidance. |
+| Continue | Submit/continue the admin access flow. |
+| Print icon | Print the selected report or record. |
+| Eye icon | Toggle visibility of a protected field. |
+
+## 7. Important implementation notes
+
+- Several labels are generated dynamically, such as product names, customer names, status actions, configured popup button text, navigation labels, and order action labels. Their concrete wording depends on data/settings.
+- Many admin controls are delegated through data attributes and action handlers rather than inline click attributes.
+- The inventory is based on the source code present on main before the reset. It records discovered labels and their associated workflow at a functional level; it is not a guarantee that every historical or conditionally rendered label has been exhaustively enumerated.
+- Payment proof is a manual review flow; WhatsApp controls hand off a prepared message and do not themselves prove automatic WhatsApp Business API delivery.
