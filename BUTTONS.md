@@ -420,3 +420,14 @@ Security and integration notes
 - The storefront and admin visual system received a responsive design pass: clearer surfaces, consistent action styles, stronger focus states, refined tables/cards, improved payment panels and QR image presentation.
 - Hosted gateway checkout, provider callbacks, automatic settlement verification and refunds remain unconnected; the payment page explains this distinction. Customer-submitted UTR/screenshots are not automatically trusted or marked paid.
 - Source JavaScript syntax was checked before commit. No real payment was initiated and no browser/device end-to-end test or Pages deployment was confirmed.
+
+
+## Customer order payment preference (2026-12-23)
+
+- New order/enquiry form includes a preferred payment dropdown: Online payment (UPI QR / UPI app), Payment at shop counter, and Cash on delivery (when eligible).
+- Customer can enter a preferred/estimated amount. The order stores this preference and amount in its existing details JSON; the shop/admin still confirms the final payable amount.
+- After an online-UPI request with a positive amount is submitted, the customer's order detail opens the UPI checkout automatically, showing the configured payee name, UPI ID, dynamic order QR, uploaded shop QR where configured, exact order amount, and proof/UTR submission.
+- If an online payment is selected before a final amount is confirmed, the order is still submitted but checkout waits until a payable amount is available.
+- Shop-counter and cash-on-delivery selections are recorded and shown in the admin Orders list. COD eligibility for digital services such as recharge/SIM is subject to shop confirmation; it is not automatically promised.
+- Order details show preferred payment, preferred amount and confirmed payable amount separately to avoid confusing an estimate with the final amount.
+- Existing payment review remains manual; a customer preference or proof submission does not mark an order paid.
