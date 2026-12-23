@@ -231,3 +231,8 @@ table td,table th{border-color:#edf0f5}
 .merchant-qr-customer img{display:block;width:min(100%,260px);height:auto;max-height:300px;object-fit:contain;margin:10px auto}
 .payment-qr-wrap{border-color:#e2e6ef!important;box-shadow:0 5px 18px rgba(20,30,55,.05)}
 @media(max-width:700px){.merchant-qr-editor{align-items:flex-start}.payment-panel-head{align-items:flex-start}.payment-admin-setup{padding:15px!important}}
+
+/* Request form payment preference and amount clarity */
+#flowForm select[name="payment_preference"],#flowForm input[name="amount"]{width:100%;min-height:46px;border:1px solid #d9deea;border-radius:11px;padding:11px 13px;background:#fff;color:#182033}
+#flowForm .field small{display:block;margin-top:6px;line-height:1.45;color:#667085}
+.payment-preference-summary{padding:12px 14px;border-radius:12px;background:#f4f6fc;border:1px solid #e3e7f0}
