@@ -287,3 +287,12 @@ The current stylesheet uses a coordinated purple/blue/cyan primary gradient, lav
 ### Verification limits
 
 This is a source-code audit, not a live browser/device test. Every action still needs end-to-end verification with valid customer/admin test accounts and representative records at desktop, tablet and phone widths. Payment, recharge, SIM, EMI and backup limitations above remain in force.
+
+## 9. Brand directory and footer styling update (2026-12-23)
+
+- Added a clickable **All brands** filter plus Apple, Samsung, vivo, OPPO, Xiaomi, realme and OnePlus brand filters to the storefront.
+- Each brand filter displays its corresponding Simple Icons SVG brand mark; selecting a brand filters the live published phone catalogue to matching products. Selecting **All brands** clears the brand filter.
+- Footer quick links and copyright links now render as colourful, high-contrast chip-style controls, including on narrow screens.
+- The brand directory is not a phone inventory. The catalogue still displays only products actually entered and published by an administrator. The live `products` table was checked on 2026-12-23 and contained **0 products / 0 published products**, so no phone models, prices, stock levels or availability have been fabricated.
+- The existing admin Products module remains the place to add each phone with its brand, model, variant, image, price, stock and publication status.
+- Brand logo artwork is loaded from the Simple Icons CDN. If a logo host is unavailable, the brand name remains visible as text.
