@@ -1,0 +1,19 @@
+/* TAJ V79 — network analysis tool, scoped to the admin panel. */
+.taj-network-card{display:grid;gap:14px;padding:18px;border:1px solid #ead5d9;border-radius:16px;background:#fff;box-shadow:0 4px 18px rgba(60,20,30,.05)}
+.taj-network-card>p,.taj-network-footnote{margin:0;color:#6d6266;font-size:12px;line-height:1.6}
+.taj-network-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.taj-network-summary b{color:#33252a;font-size:14px}
+.taj-network-summary span{color:#7c2036;font-size:12px;font-weight:800}
+.taj-network-results{display:grid;gap:9px}
+.taj-network-table{display:grid;gap:8px}
+.taj-network-row{display:grid;grid-template-columns:minmax(130px,1fr) auto;gap:5px 12px;padding:12px;border:1px solid #eee2e5;border-radius:11px;background:#fffdfd}
+.taj-network-row>b{font-size:12px;color:#392b30}
+.taj-network-row>span{font-size:11px;font-weight:900;text-align:right}
+.taj-network-row>small{grid-column:1/-1;color:#766a6e;font-size:11px;overflow-wrap:anywhere}
+.taj-network-row .is-ok{color:#18794e}
+.taj-network-row .is-error{color:#b4233e}
+@media(max-width:700px){
+ .taj-network-card{padding:12px}
+ .taj-network-row{grid-template-columns:1fr;gap:5px}
+ .taj-network-row>span{text-align:left}
+}

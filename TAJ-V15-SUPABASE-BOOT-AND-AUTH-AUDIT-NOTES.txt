@@ -1,0 +1,35 @@
+TAJ COMMUNICATION V15 — LOCAL SUPABASE SDK BOOTSTRAP
+
+Why V14 still showed "Account service is not initialized":
+The V14 index.html tried to download the Supabase SDK from external CDN hosts
+when a visitor opened the site. If those hosts are blocked/unreachable on the
+phone/network, taj-supabase.js cannot create TAJ_AUTH. The storefront may load,
+but registration/login/admin auth cannot work.
+
+V15 now tries assets/vendor/supabase-v2.js FIRST, then tries CDN fallbacks.
+The local SDK file must be built once in Termux before pushing V15.
+
+Build command (run from ~/TAJ-PRODUCTION/shop-app):
+  mkdir -p assets/vendor
+  npm install --no-save @supabase/supabase-js esbuild
+  npx esbuild node_modules/@supabase/supabase-js/dist/module/index.js --bundle --format=esm --platform=browser --target=es2020 --outfile=assets/vendor/supabase-v2.js
+  test -s assets/vendor/supabase-v2.js
+
+Then git add index.html assets/vendor/supabase-v2.js and push.
+
+SECURITY / ADMIN VISIBILITY:
+This V15 package does NOT yet implement an admin screen for failed registration/login
+attempts. Failed auth attempts cannot safely be written directly to a public table.
+That needs a server-side, rate-limited Edge Function plus a restricted audit table
+and an admin-only view. Do not log passwords, OTPs, or password contents. A failed
+sign-in audit should store only the attempted email (or a privacy-preserving
+identifier), event type, timestamp, outcome, and short-lived security metadata.
+IP addresses are personal data and should be disclosed, restricted, and retained
+only briefly. Do not expose failed-attempt logs to ordinary staff/customer accounts.
+
+Do not paste Supabase service-role keys into Termux commands, frontend files,
+GitHub, or chat. Keep service-role keys only in Supabase/Cloudflare secret settings.
+
+This package fixes the SDK loading strategy, but live registration/login still
+requires the local SDK build, successful deployment, correct Supabase Auth settings,
+and valid database migrations/RLS.

@@ -1,0 +1,789 @@
+
+
+======================== CUSTOMER ACCOUNT IMPLEMENTATION ========================
+1: /* =====================================================================
+2:    APP — router, header, footer
+3:    ===================================================================== */
+4: 
+5: window.Views = window.Views || {};
+6: 
+7: window.TajDesign = {
+8:   get(){try{return Object.assign({primary:"#c8102e",dark:"#8f0d24",border:"#e7a6b1",surface:"#ffffff",radius:"16",logoUrl:""},JSON.parse(localStorage.getItem("taj.design.v1")||"{}"));}catch(e){return {primary:"#c8102e",dark:"#8f0d24",border:"#e7a6b1",surface:"#ffffff",radius:"16",logoUrl:""};}},
+9:   apply(){const d=this.get(),root=document.documentElement,valid=(v,f)=>/^#[0-9a-f]{6}$/i.test(v||"")?v:f;const primary=valid(d.primary,"#c8102e"),dark=valid(d.dark,"#8f0d24"),border=valid(d.border,"#e7a6b1"),surface=valid(d.surface,"#ffffff");root.style.setProperty("--primary",primary);root.style.setProperty("--primary-ink",dark);root.style.setProperty("--line",border);root.style.setProperty("--line-soft",border+"55");root.style.setProperty("--surface",surface);root.style.setProperty("--r-lg",Math.max(10,Math.min(24,Number(d.radius)||16))+"px");root.style.setProperty("--r",Math.max(8,Math.min(22,Number(d.radius)||16))+"px");}
+10: };
+11: 
+12: 
+13: /* ---------------------------- customer accounts ---------------------------- */
+14: window.TajAccounts = {
+15:   KEY:'taj.accounts.local.v1', SESSION:'taj.account.session.v1',
+16:   all(){try{return JSON.parse(localStorage.getItem(this.KEY)||'[]')}catch(e){return[]}},
+17:   current(){try{const id=sessionStorage.getItem(this.SESSION);return this.all().find(x=>x.id===id)||null}catch(e){return null}},
+18:   async digest(password,salt){const enc=new TextEncoder();const key=await crypto.subtle.importKey('raw',enc.encode(password),'PBKDF2',false,['deriveBits']);const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(salt),iterations:600000,hash:'SHA-256'},key,256);return [...new Uint8Array(bits)].map(x=>x.toString(16).padStart(2,'0')).join('');},
+19:   async register(data){if(window.TAJ_PRODUCTION_MODE)throw new Error('Online customer accounts are being secured. Please contact the shop for assistance.');if(!window.crypto?.subtle)throw new Error('Secure password storage is unavailable in this browser.');const rows=this.all(),phone=String(data.phone||'').replace(/\D/g,'').slice(-10),email=String(data.email||'').trim().toLowerCase();if(!/^[6-9]\d{9}$/.test(phone))throw new Error('Enter a valid 10-digit Indian mobile number.');if(rows.some(x=>x.phone===phone))throw new Error('This mobile number is already linked to an account. Please login or contact admin.');if(!email||!Validate.email(email))throw new Error('A valid email address is required.');if(rows.some(x=>String(x.email||'').trim().toLowerCase()===email))throw new Error('This email address is already linked to another account. Please login or use a different email.');if(String(data.password).length<10||!/[A-Z]/.test(data.password)||!/[a-z]/.test(data.password)||!/[0-9]/.test(data.password)||!/[!@#$%^&*(),.?":{}|<>_\-]/.test(data.password))throw new Error('Use at least 10 characters with uppercase, lowercase, a number and a symbol.');const salt=uid('SALT');const passwordHash=await this.digest(data.password,salt);const user={id:uid('CUS'),name:data.name,phone,email,salt,passwordHash,createdAt:Date.now(),active:true};rows.push(user);localStorage.setItem(this.KEY,JSON.stringify(rows));sessionStorage.setItem(this.SESSION,user.id);return user;},
+20:   async login(phone,password){if(window.TAJ_PRODUCTION_MODE)throw new Error('Online customer login is not enabled on this deployment yet. Please contact the shop.');const digits=String(phone).replace(/\D/g,'');const user=this.all().find(x=>x.phone===digits&&x.active!==false);if(!user)throw new Error('Account not found or disabled. Please register or contact the shop.');const hash=await this.digest(password,user.salt);if(hash!==user.passwordHash)throw new Error('Incorrect password. Please try again.');sessionStorage.setItem(this.SESSION,user.id);return user;},
+21:   logout(){sessionStorage.removeItem(this.SESSION);},
+22:   require(form){const user=this.current();if(user)return true;try{sessionStorage.setItem('taj.afterLogin',location.hash||'#/home');sessionStorage.setItem('taj.pendingForm',form.id||'');sessionStorage.setItem('taj.pendingValues',JSON.stringify(Object.fromEntries(new FormData(form).entries())));}catch(e){}location.hash='#/login';return false;}
+23: };
+24: function uid(prefix){return (prefix||'TAJ')+'-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,8).toUpperCase();}
+25: 
+26: 
+27: /* In-app customer notification inbox. Local-browser storage until a hosted backend is connected. */
+28: window.TajNotifications={
+29:   KEY:'taj.customer.notifications.v1',
+30:   all(){try{return JSON.parse(localStorage.getItem(this.KEY)||'[]')}catch(e){return[]}},
+31:   publish(title,message){const t=String(title||'').trim().slice(0,90),m=String(message||'').trim().slice(0,1200);if(!t||!m)return false;const rows=this.all();rows.unshift({id:'NTF-'+Date.now().toString(36).toUpperCase(),title:t,message:m,createdAt:Date.now(),audience:'all'});localStorage.setItem(this.KEY,JSON.stringify(rows.slice(0,500)));return true;}
+32: };
+33: 
+34: window.TajBroadcast={bar(){let b={};try{b=JSON.parse(localStorage.getItem('taj.broadcast.v1')||'{}')}catch(e){}if(!b.enabled||!b.message)return '';return `<div class="taj-live-broadcast" role="status"><span>${window.esc(b.icon||'📢')}</span><div class="taj-broadcast-track"><span>${window.esc(b.message)}　 •　 ${window.esc(b.message)}　 •　</span></div><a href="#/contact" aria-label="Contact shop">Contact</a></div>`;}};
+35: 
+36: window.App = (function () {
+37:   const ROUTES = {
+38:     "": () => Views.home(),
+39:     home: () => Views.home(),
+40:     sim: () => Views.sim(),
+41:     recharge: () => Views.recharge(),
+42:     phones: () => Views.phones(),
+43:     contact: () => Views.contact(),
+44:     track: () => Views.track(),
+45:     login: () => Views.login(),
+46:     register: () => Views.register(),
+47:     guide: () => Views.guide(),
+48:     account: () => Views.account(),
+49:     admin: () => Admin.view()
+50:   };
+51: 
+52:   const NAV = [
+53:     { path: "#/recharge", label: "Recharge", key: "recharge" },
+54:     { path: "#/sim", label: "New SIM", key: "sim" },
+55:     { path: "#/phones", label: "Phones", key: "phones" },
+56:     { path: "#/track", label: "Track order", key: "track" },
+57:     { path: "#/guide", label: "How to use", key: "guide" },
+58:     { path: "#/contact", label: "Contact", key: "contact" }
+59:   ];
+60: 
+61:   let current = null;
+62: 
+63:   function parse() {
+64:     const raw = (location.hash || "").replace(/^#\/?/, "");
+65:     const parts = raw.split("/").filter(Boolean);
+66:     return { name: parts[0] || "home", param: parts[1] ? decodeURIComponent(parts[1]) : null };
+67:   }
+68: 
+69:   function header() {
+70:     const s = Shop.info();
+71:     const { name } = parse();
+72:     const active = (k) => (name === k ? "active" : "");
+73:     return `<div class="wrap header-in">
+74:       <a class="logo" href="#/home">
+75:         <img class="logo-mark taj-logo-img" src="${window.esc(window.TajDesign?.get().logoUrl || "assets/icon.svg")}" alt="TAJ logo">
+76:         <span class="logo-text">
+77:           <span class="logo-name">${window.esc(s.name)}</span>
+78:           <span class="logo-sub">${window.esc(s.tagline || "")}</span>
+79:         </span>
+80:       </a>
+81:       <nav class="nav">
+82:         ${NAV.map((n) => `<a href="${n.path}" class="${active(n.key)}">${n.label}</a>`).join("")}
+83:       </nav>
+84:       <div class="header-actions">
+85:         ${TajAccounts.current() ? `<a class="btn btn-sm taj-account-link" href="#/account">My Account</a>` : `<a class="btn btn-sm btn-ghost taj-account-link" href="#/login">Login</a><a class="btn btn-sm taj-account-link" href="#/register">Register</a>`}
+86:         <label class="language-wrap" aria-label="Choose website language"><span class="language-label">Language</span><select id="language-select" aria-label="Select language"><option value="en">EN</option><option value="hi">हिन्दी</option></select></label>
+87:         <div class="header-contact"><a href="tel:+917780812646">${icon("phoneCall")} <span>+91 77808 12646</span></a><a href="tel:+919797816686">${icon("user")} <span>+91 97978 16686</span></a></div>
+88:         <button class="menu-btn" id="menu-btn" aria-label="Open menu">${icon("menu")}</button>
+89:       </div>
+90:     </div>
+91:     <div class="header-contact-strip"><a href="tel:+917780812646">${icon("phoneCall")} Admin · +91 77808 12646</a><a href="tel:+919797816686">${icon("user")} Owner · +91 97978 16686</a></div>${window.TajBroadcast?.bar()||""}`;
+92:   }
+93: 
+94:   function footer() {
+95:     const s = Shop.info();
+96:     const full = [s.address.line1, s.address.line2, s.address.city + ", " + s.address.state + " " + s.address.pincode].filter(Boolean);
+97:     return `<div class="wrap">
+98:       <div class="footer-grid">
+99:         <div>
+100:           <div class="logo" style="margin-bottom:14px">
+101:             <img class="logo-mark taj-logo-img" src="${window.esc(window.TajDesign?.get().logoUrl || "assets/icon.svg")}" alt="TAJ logo">
+102:             <span class="logo-text">
+103:               <span class="logo-name">${window.esc(s.name)}</span>
+104:               <span class="logo-sub">${window.esc(s.tagline || "")}</span>
+105:             </span>
+106:           </div>
+107:           <p style="font-size:14px;max-width:34ch">${window.esc(s.subline || "")}</p>
+108:           <div class="social">
+109:             ${s.social && s.social.facebook ? `<a href="${window.esc(s.social.facebook)}" target="_blank" rel="noopener" aria-label="Facebook">${icon("facebook")}</a>` : ""}
+110:             ${s.social && s.social.instagram ? `<a href="${window.esc(s.social.instagram)}" target="_blank" rel="noopener" aria-label="Instagram">${icon("instagram")}</a>` : ""}
+
+======================== assets/js/views.js match 'taj-register-form|taj-login-form|TajAccounts\\.register|TajAccounts\\.login' #1 ========================
+1207:   <div class="info-row"><span class="info-ico">${icon("user")}</span><div><div class="lbl">Shop owner</div><div class="val"><a href="tel:+919797816686">+91 97978 16686</a></div><a class="small" target="_blank" rel="noopener" href="${Shop.ownerWhatsAppLink("Hello TAJ COMMUNICATION, I need shop assistance.")}">WhatsApp shop owner ${icon("arrowRight")}</a></div></div>
+1208:   <div class="banner mt-16">${icon("shield")}<span>Only these two shop contacts are published on this website. We do not publish an email address.</span></div></div>
+1209:   <div class="stack"><div class="map-card"><div class="map-grid"></div><div class="map-pin">${icon("mapPin")}</div><div class="map-label"><div><strong>TAJ COMMUNICATION</strong><span class="small">Mirbazar, Jammu and Kashmir</span></div><a class="btn btn-sm" target="_blank" rel="noopener" href="${s.mapDirectionsUrl}">Directions ${icon("arrowRight")}</a></div></div><div class="premium-card"><span class="eyebrow">Customer assistance</span><h3 class="h3 mt-8">Need help with a service?</h3><p class="small mt-8">For recharge, new SIM, porting, replacement or phone enquiries, submit the relevant request and the admin can review it.</p><div class="stack mt-16"><a class="btn btn-wa btn-block" href="${Shop.ownerWhatsAppLink("Hello TAJ COMMUNICATION, I need customer assistance.")}" target="_blank" rel="noopener">${icon("whatsapp")} WhatsApp shop owner</a><a class="btn btn-ghost btn-block" href="${Shop.adminWhatsAppLink("Hello TAJ COMMUNICATION, I have an order enquiry.")}" target="_blank" rel="noopener">${icon("messageCircle")} Message admin</a></div></div></div></div></section>`;
+1210:   return {title:"Contact — "+s.name,html,mount(){}};
+1211: };
+1212: 
+1213: 
+1214: /* =====================================================================
+1215:    CUSTOMER ACCOUNT SCREENS — local demo auth (no OTP)
+1216:    For public launch replace this browser-only account store with hosted auth.
+1217:    ===================================================================== */
+1218: Views.register = function () {
+1219:   const html = `<section class="section wrap taj-auth-page"><div class="taj-auth-card"><div class="eyebrow">TAJ COMMUNICATION · CUSTOMER ACCOUNT</div><h1 class="h1 mt-8">Create your account</h1><p class="lead mt-8">Create an account with your name, 10-digit mobile number, email address and password.</p><div class="taj-auth-benefits"><span>✓ Save your requests</span><span>✓ View order history</span><span>✓ Request eligible changes</span></div><form id="taj-register-form" class="stack mt-20"><label>Full name<input name="name" autocomplete="name" required maxlength="80" placeholder="Your full name"></label><label>Mobile number <span class="taj-phone-input"><span>+91</span><input name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" required minlength="10" maxlength="10" pattern="[6-9][0-9]{9}" placeholder="10-digit mobile number"></span></label><label>Email address<input name="email" type="email" autocomplete="email" required placeholder="you@example.com"></label><label>Create password<input name="password" type="password" autocomplete="new-password" required minlength="10" placeholder="At least 10 characters"></label><label>Confirm password<input name="confirm" type="password" autocomplete="new-password" required minlength="10" placeholder="Enter password again"></label><label class="taj-check"><input name="terms" type="checkbox" required> <span>I agree to the website terms and privacy notice.</span></label><button class="btn btn-block" type="submit">Create account</button></form><div id="taj-register-notice" class="taj-auth-notice" role="status"></div><p class="small mt-16">Already have an account? <a href="#/login">Login</a>. <a href="#/home">Browse website</a> · <a href="#/guide">How to use</a>.</p><p class="small">Use at least 10 characters with uppercase, lowercase, a number and a symbol. Your password is never shown to admin.</p></div></section>`;
+1220:   return { title: "Create account — TAJ COMMUNICATION", html, mount(root) { const f=root.querySelector('#taj-register-form'); if(f){const phoneInput=f.querySelector('[name=phone]'),emailInput=f.querySelector('[name=email]');const checkUnique=()=>{const users=TajAccounts.all(),phone=String(phoneInput?.value||'').replace(/\D/g,''),email=String(emailInput?.value||'').trim().toLowerCase();if(phone.length===10&&users.some(u=>u.phone===phone))phoneInput.setCustomValidity('This mobile number is already linked to an active account. Please login or contact the shop.');else phoneInput.setCustomValidity('');if(email&&users.some(u=>String(u.email||'').trim().toLowerCase()===email))emailInput.setCustomValidity('This email address is already linked to an active account. Please login or use another email.');else emailInput.setCustomValidity('');};phoneInput?.addEventListener('input',checkUnique);emailInput?.addEventListener('input',checkUnique);} f?.addEventListener('submit',async e=>{e.preventDefault();const fd=new FormData(f),notice=root.querySelector('#taj-register-notice');const name=String(fd.get('name')||'').trim(),phone=String(fd.get('phone')||'').replace(/\D/g,''),email=String(fd.get('email')||'').trim().toLowerCase(),pw=String(fd.get('password')||''),confirmPw=String(fd.get('confirm')||'');if(pw!==confirmPw){notice.textContent='Passwords do not match.';notice.classList.add('is-visible');return;}if(!/^[6-9]\d{9}$/.test(phone)){notice.textContent='Enter a valid 10-digit Indian mobile number.';notice.classList.add('is-visible');return;}if(!email||!Validate.email(email)){notice.textContent='Enter a valid email address.';notice.classList.add('is-visible');return;}try{await TajAccounts.register({name,phone,email,password:pw});toast('Account created successfully');location.hash='#/account';}catch(err){notice.textContent=err.message||'Could not create account.';notice.classList.add('is-visible');}}); } };
+1221: };
+1222: Views.guide = function () {
+1223:   const html=`<section class="section wrap taj-auth-page"><div class="taj-auth-card" style="width:min(100%,760px)"><div class="eyebrow">TAJ COMMUNICATION · QUICK START</div><h1 class="h1 mt-8">How to use the website</h1><p class="lead mt-8">A short guide for first-time visitors. You can skip this guide and continue browsing at any time.</p><div class="taj-guide-steps"><article><strong>1. Browse services</strong><p>Explore phones, recharge and SIM services from the navigation.</p></article><article><strong>2. Create an account</strong><p>Use your name, unique 10-digit Indian mobile number, unique email address and a strong password.</p></article><article><strong>3. Place an order</strong><p>Sign in before submitting an order. Review the details before confirming.</p></article><article><strong>4. Track your requests</strong><p>Open My Account to see your own order history and status updates.</p></article><article><strong>5. Need help?</strong><p>Use Contact to reach the shop. Never share your password with anyone, including support staff.</p></article></div><div class="row" style="flex-wrap:wrap;margin-top:18px"><a class="btn" href="#/register">Create account</a><a class="btn btn-ghost" href="#/home">Skip guide and browse</a></div></div></section>`;
+1224:   return {title:'How to use TAJ COMMUNICATION',html,mount(){}};
+1225: };
+1226: 
+1227: Views.login = function () {
+1228:   const html = `<section class="section wrap taj-auth-page"><div class="taj-auth-card"><div class="eyebrow">TAJ COMMUNICATION · CUSTOMER ACCOUNT</div><h1 class="h1 mt-8">Welcome back</h1><p class="lead mt-8">Login to continue with your order and manage your requests.</p><form id="taj-login-form" class="stack mt-20"><label>Mobile number <span class="taj-phone-input"><span>+91</span><input name="phone" type="tel" inputmode="numeric" autocomplete="username" required minlength="10" maxlength="10" pattern="[6-9][0-9]{9}" placeholder="10-digit mobile number"></span></label><label>Password<input name="password" type="password" autocomplete="current-password" required placeholder="Your password"></label><button class="btn btn-block" type="submit">Login</button></form><div id="taj-login-notice" class="taj-auth-notice" role="status"></div><p class="small mt-16">New to TAJ? <a href="#/register">Create an account</a>. <a href="#/home">Browse website</a> · <a href="#/guide">How to use</a>.</p><p class="small">Enter the same 10-digit mobile number used when registering.</p></div></section>`;
+1229:   return { title: "Customer login — TAJ COMMUNICATION", html, mount(root) { root.querySelector('#taj-login-form')?.addEventListener('submit',async e=>{e.preventDefault();const fd=new FormData(e.currentTarget),n=root.querySelector('#taj-login-notice');try{await TajAccounts.login(String(fd.get('phone')||''),String(fd.get('password')||''));toast('Login successful');const back=sessionStorage.getItem('taj.afterLogin')||'#/account';sessionStorage.removeItem('taj.afterLogin');location.hash=back.replace(/^#/, '');}catch(err){n.textContent=err.message||'Login failed.';n.classList.add('is-visible');}}); } };
+1230: };
+1231: Views.account = function () {
+1232:   const user=TajAccounts.current();
+1233:   if(!user)return {title:'My account — TAJ COMMUNICATION',html:`<section class="section wrap taj-auth-page"><div class="taj-auth-card"><h1 class="h1">Login required</h1><p>Please login if you already have an account, or create a new account to view your orders.</p><a class="btn btn-block mt-16" href="#/login">Login</a><a class="btn btn-ghost btn-block mt-8" href="#/register">Create account</a></div></section>`,mount(){}};
+1234:   const orders=Store.all().filter(o=>o.accountId===user.id);
+1235:   const notices=window.TajNotifications?TajNotifications.all():[];
+1236:   const noticeCards=notices.map(n=>`<article class="taj-notice-card"><strong>${esc(n.title)}</strong><p class="mt-8">${esc(n.message)}</p><div class="small mt-8">${fmtDate(n.createdAt)}</div></article>`).join('');
+1237:   const orderCards=orders.map(o=>{const messages=Array.isArray(o.messages)?o.messages:[];return `<article class="taj-customer-order"><div class="row-between" style="gap:10px;align-items:flex-start"><div><strong>${esc((o.items?.[0]||{}).label||o.type||'Request')}</strong><div class="small">Order ${esc(o.id)}</div><div class="small mono">Tracking: ${esc(o.trackingNumber||'Awaiting assignment')}</div></div><span class="badge ${esc(o.status||'pending')}">${esc(o.status||'pending')}</span></div><div class="small mt-8">Placed: ${fmtDate(o.createdAt)} · Amount: ${money(o.amount||0)}</div><a class="btn btn-sm btn-ghost mt-8" href="#/order/${encodeURIComponent(o.id)}">View order details</a>
+1238:   <div class="taj-customer-thread mt-12"><strong>Messages from TAJ COMMUNICATION</strong>${messages.length?messages.map(m=>`<div class="taj-thread-message ${m.sender==='admin'?'from-admin':'from-customer'}"><div class="small"><strong>${m.sender==='admin'?'Shop admin':'You'}</strong> · ${fmtDate(m.createdAt)}</div><div>${esc(m.body)}</div></div>`).join(''):'<p class="small mt-8">No messages yet. Send a question or update request below.</p>'}</div>
+1239:   <form class="taj-customer-message-form mt-12" data-customer-order="${esc(o.id)}"><label class="field"><span>Message the shop about this order</span><textarea class="input" name="message" rows="2" maxlength="2000" required placeholder="Write your message..."></textarea></label><button class="btn btn-sm" type="submit">Send message</button></form></article>`;}).join('');
+1240:   const html=`<section class="section wrap taj-auth-page"><div class="taj-auth-card taj-account-wide"><div class="eyebrow">CUSTOMER CENTRE</div><h1 class="h1 mt-8">Hello, ${esc(user.name)}</h1><p class="lead mt-8">${esc(user.phone)} · ${esc(user.email||'')}</p><div class="row-between mt-16"><strong>My orders &amp; support (${orders.length})</strong><button class="btn btn-sm btn-ghost" id="taj-logout">Logout</button></div><section class="taj-customer-updates mt-16"><h3 class="h3">Shop updates (${notices.length})</h3><p class="small mt-8">Important notices and service updates from TAJ COMMUNICATION.</p><div class="taj-notice-list mt-12">${noticeCards||'<p class="small">No new shop updates.</p>'}</div></section><div class="taj-customer-orders mt-12">${orderCards||'<div class="empty">No orders yet. Place a request and you can message the shop from its order card.</div>'}</div><a class="btn btn-block mt-16" href="#/phones">Browse phones</a><a class="btn btn-ghost btn-block mt-8" href="#/recharge">Mobile recharge</a><p class="small mt-16">Never send passwords, OTPs or identity documents in messages. The shop will never ask for your password.</p></div></section>`;
+1241:   return {title:'My account — TAJ COMMUNICATION',html,mount(root){root.querySelector('#taj-logout')?.addEventListener('click',()=>{TajAccounts.logout();toast('Logged out');location.hash='#/home';});root.querySelectorAll('[data-customer-order]').forEach(form=>form.addEventListener('submit',e=>{e.preventDefault();const id=form.dataset.customerOrder,order=Store.get(id),message=String(new FormData(form).get('message')||'').trim();if(!order||order.accountId!==user.id){toast('Order not found in your account.','err');return;}if(!message||message.length>2000){toast('Enter a message up to 2,000 characters.','err');return;}Store.addMessage(id,'customer',message);toast('Message sent to the shop.');App.render();}));}};
+1242: };
+
+======================== assets/js/views.js match 'taj-register-form|taj-login-form|TajAccounts\\.register|TajAccounts\\.login' #2 ========================
+1208:   <div class="banner mt-16">${icon("shield")}<span>Only these two shop contacts are published on this website. We do not publish an email address.</span></div></div>
+1209:   <div class="stack"><div class="map-card"><div class="map-grid"></div><div class="map-pin">${icon("mapPin")}</div><div class="map-label"><div><strong>TAJ COMMUNICATION</strong><span class="small">Mirbazar, Jammu and Kashmir</span></div><a class="btn btn-sm" target="_blank" rel="noopener" href="${s.mapDirectionsUrl}">Directions ${icon("arrowRight")}</a></div></div><div class="premium-card"><span class="eyebrow">Customer assistance</span><h3 class="h3 mt-8">Need help with a service?</h3><p class="small mt-8">For recharge, new SIM, porting, replacement or phone enquiries, submit the relevant request and the admin can review it.</p><div class="stack mt-16"><a class="btn btn-wa btn-block" href="${Shop.ownerWhatsAppLink("Hello TAJ COMMUNICATION, I need customer assistance.")}" target="_blank" rel="noopener">${icon("whatsapp")} WhatsApp shop owner</a><a class="btn btn-ghost btn-block" href="${Shop.adminWhatsAppLink("Hello TAJ COMMUNICATION, I have an order enquiry.")}" target="_blank" rel="noopener">${icon("messageCircle")} Message admin</a></div></div></div></div></section>`;
+1210:   return {title:"Contact — "+s.name,html,mount(){}};
+1211: };
+1212: 
+1213: 
+1214: /* =====================================================================
+1215:    CUSTOMER ACCOUNT SCREENS — local demo auth (no OTP)
+1216:    For public launch replace this browser-only account store with hosted auth.
+1217:    ===================================================================== */
+1218: Views.register = function () {
+1219:   const html = `<section class="section wrap taj-auth-page"><div class="taj-auth-card"><div class="eyebrow">TAJ COMMUNICATION · CUSTOMER ACCOUNT</div><h1 class="h1 mt-8">Create your account</h1><p class="lead mt-8">Create an account with your name, 10-digit mobile number, email address and password.</p><div class="taj-auth-benefits"><span>✓ Save your requests</span><span>✓ View order history</span><span>✓ Request eligible changes</span></div><form id="taj-register-form" class="stack mt-20"><label>Full name<input name="name" autocomplete="name" required maxlength="80" placeholder="Your full name"></label><label>Mobile number <span class="taj-phone-input"><span>+91</span><input name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" required minlength="10" maxlength="10" pattern="[6-9][0-9]{9}" placeholder="10-digit mobile number"></span></label><label>Email address<input name="email" type="email" autocomplete="email" required placeholder="you@example.com"></label><label>Create password<input name="password" type="password" autocomplete="new-password" required minlength="10" placeholder="At least 10 characters"></label><label>Confirm password<input name="confirm" type="password" autocomplete="new-password" required minlength="10" placeholder="Enter password again"></label><label class="taj-check"><input name="terms" type="checkbox" required> <span>I agree to the website terms and privacy notice.</span></label><button class="btn btn-block" type="submit">Create account</button></form><div id="taj-register-notice" class="taj-auth-notice" role="status"></div><p class="small mt-16">Already have an account? <a href="#/login">Login</a>. <a href="#/home">Browse website</a> · <a href="#/guide">How to use</a>.</p><p class="small">Use at least 10 characters with uppercase, lowercase, a number and a symbol. Your password is never shown to admin.</p></div></section>`;
+1220:   return { title: "Create account — TAJ COMMUNICATION", html, mount(root) { const f=root.querySelector('#taj-register-form'); if(f){const phoneInput=f.querySelector('[name=phone]'),emailInput=f.querySelector('[name=email]');const checkUnique=()=>{const users=TajAccounts.all(),phone=String(phoneInput?.value||'').replace(/\D/g,''),email=String(emailInput?.value||'').trim().toLowerCase();if(phone.length===10&&users.some(u=>u.phone===phone))phoneInput.setCustomValidity('This mobile number is already linked to an active account. Please login or contact the shop.');else phoneInput.setCustomValidity('');if(email&&users.some(u=>String(u.email||'').trim().toLowerCase()===email))emailInput.setCustomValidity('This email address is already linked to an active account. Please login or use another email.');else emailInput.setCustomValidity('');};phoneInput?.addEventListener('input',checkUnique);emailInput?.addEventListener('input',checkUnique);} f?.addEventListener('submit',async e=>{e.preventDefault();const fd=new FormData(f),notice=root.querySelector('#taj-register-notice');const name=String(fd.get('name')||'').trim(),phone=String(fd.get('phone')||'').replace(/\D/g,''),email=String(fd.get('email')||'').trim().toLowerCase(),pw=String(fd.get('password')||''),confirmPw=String(fd.get('confirm')||'');if(pw!==confirmPw){notice.textContent='Passwords do not match.';notice.classList.add('is-visible');return;}if(!/^[6-9]\d{9}$/.test(phone)){notice.textContent='Enter a valid 10-digit Indian mobile number.';notice.classList.add('is-visible');return;}if(!email||!Validate.email(email)){notice.textContent='Enter a valid email address.';notice.classList.add('is-visible');return;}try{await TajAccounts.register({name,phone,email,password:pw});toast('Account created successfully');location.hash='#/account';}catch(err){notice.textContent=err.message||'Could not create account.';notice.classList.add('is-visible');}}); } };
+1221: };
+1222: Views.guide = function () {
+1223:   const html=`<section class="section wrap taj-auth-page"><div class="taj-auth-card" style="width:min(100%,760px)"><div class="eyebrow">TAJ COMMUNICATION · QUICK START</div><h1 class="h1 mt-8">How to use the website</h1><p class="lead mt-8">A short guide for first-time visitors. You can skip this guide and continue browsing at any time.</p><div class="taj-guide-steps"><article><strong>1. Browse services</strong><p>Explore phones, recharge and SIM services from the navigation.</p></article><article><strong>2. Create an account</strong><p>Use your name, unique 10-digit Indian mobile number, unique email address and a strong password.</p></article><article><strong>3. Place an order</strong><p>Sign in before submitting an order. Review the details before confirming.</p></article><article><strong>4. Track your requests</strong><p>Open My Account to see your own order history and status updates.</p></article><article><strong>5. Need help?</strong><p>Use Contact to reach the shop. Never share your password with anyone, including support staff.</p></article></div><div class="row" style="flex-wrap:wrap;margin-top:18px"><a class="btn" href="#/register">Create account</a><a class="btn btn-ghost" href="#/home">Skip guide and browse</a></div></div></section>`;
+1224:   return {title:'How to use TAJ COMMUNICATION',html,mount(){}};
+1225: };
+1226: 
+1227: Views.login = function () {
+1228:   const html = `<section class="section wrap taj-auth-page"><div class="taj-auth-card"><div class="eyebrow">TAJ COMMUNICATION · CUSTOMER ACCOUNT</div><h1 class="h1 mt-8">Welcome back</h1><p class="lead mt-8">Login to continue with your order and manage your requests.</p><form id="taj-login-form" class="stack mt-20"><label>Mobile number <span class="taj-phone-input"><span>+91</span><input name="phone" type="tel" inputmode="numeric" autocomplete="username" required minlength="10" maxlength="10" pattern="[6-9][0-9]{9}" placeholder="10-digit mobile number"></span></label><label>Password<input name="password" type="password" autocomplete="current-password" required placeholder="Your password"></label><button class="btn btn-block" type="submit">Login</button></form><div id="taj-login-notice" class="taj-auth-notice" role="status"></div><p class="small mt-16">New to TAJ? <a href="#/register">Create an account</a>. <a href="#/home">Browse website</a> · <a href="#/guide">How to use</a>.</p><p class="small">Enter the same 10-digit mobile number used when registering.</p></div></section>`;
+1229:   return { title: "Customer login — TAJ COMMUNICATION", html, mount(root) { root.querySelector('#taj-login-form')?.addEventListener('submit',async e=>{e.preventDefault();const fd=new FormData(e.currentTarget),n=root.querySelector('#taj-login-notice');try{await TajAccounts.login(String(fd.get('phone')||''),String(fd.get('password')||''));toast('Login successful');const back=sessionStorage.getItem('taj.afterLogin')||'#/account';sessionStorage.removeItem('taj.afterLogin');location.hash=back.replace(/^#/, '');}catch(err){n.textContent=err.message||'Login failed.';n.classList.add('is-visible');}}); } };
+1230: };
+1231: Views.account = function () {
+1232:   const user=TajAccounts.current();
+1233:   if(!user)return {title:'My account — TAJ COMMUNICATION',html:`<section class="section wrap taj-auth-page"><div class="taj-auth-card"><h1 class="h1">Login required</h1><p>Please login if you already have an account, or create a new account to view your orders.</p><a class="btn btn-block mt-16" href="#/login">Login</a><a class="btn btn-ghost btn-block mt-8" href="#/register">Create account</a></div></section>`,mount(){}};
+1234:   const orders=Store.all().filter(o=>o.accountId===user.id);
+1235:   const notices=window.TajNotifications?TajNotifications.all():[];
+1236:   const noticeCards=notices.map(n=>`<article class="taj-notice-card"><strong>${esc(n.title)}</strong><p class="mt-8">${esc(n.message)}</p><div class="small mt-8">${fmtDate(n.createdAt)}</div></article>`).join('');
+1237:   const orderCards=orders.map(o=>{const messages=Array.isArray(o.messages)?o.messages:[];return `<article class="taj-customer-order"><div class="row-between" style="gap:10px;align-items:flex-start"><div><strong>${esc((o.items?.[0]||{}).label||o.type||'Request')}</strong><div class="small">Order ${esc(o.id)}</div><div class="small mono">Tracking: ${esc(o.trackingNumber||'Awaiting assignment')}</div></div><span class="badge ${esc(o.status||'pending')}">${esc(o.status||'pending')}</span></div><div class="small mt-8">Placed: ${fmtDate(o.createdAt)} · Amount: ${money(o.amount||0)}</div><a class="btn btn-sm btn-ghost mt-8" href="#/order/${encodeURIComponent(o.id)}">View order details</a>
+1238:   <div class="taj-customer-thread mt-12"><strong>Messages from TAJ COMMUNICATION</strong>${messages.length?messages.map(m=>`<div class="taj-thread-message ${m.sender==='admin'?'from-admin':'from-customer'}"><div class="small"><strong>${m.sender==='admin'?'Shop admin':'You'}</strong> · ${fmtDate(m.createdAt)}</div><div>${esc(m.body)}</div></div>`).join(''):'<p class="small mt-8">No messages yet. Send a question or update request below.</p>'}</div>
+1239:   <form class="taj-customer-message-form mt-12" data-customer-order="${esc(o.id)}"><label class="field"><span>Message the shop about this order</span><textarea class="input" name="message" rows="2" maxlength="2000" required placeholder="Write your message..."></textarea></label><button class="btn btn-sm" type="submit">Send message</button></form></article>`;}).join('');
+1240:   const html=`<section class="section wrap taj-auth-page"><div class="taj-auth-card taj-account-wide"><div class="eyebrow">CUSTOMER CENTRE</div><h1 class="h1 mt-8">Hello, ${esc(user.name)}</h1><p class="lead mt-8">${esc(user.phone)} · ${esc(user.email||'')}</p><div class="row-between mt-16"><strong>My orders &amp; support (${orders.length})</strong><button class="btn btn-sm btn-ghost" id="taj-logout">Logout</button></div><section class="taj-customer-updates mt-16"><h3 class="h3">Shop updates (${notices.length})</h3><p class="small mt-8">Important notices and service updates from TAJ COMMUNICATION.</p><div class="taj-notice-list mt-12">${noticeCards||'<p class="small">No new shop updates.</p>'}</div></section><div class="taj-customer-orders mt-12">${orderCards||'<div class="empty">No orders yet. Place a request and you can message the shop from its order card.</div>'}</div><a class="btn btn-block mt-16" href="#/phones">Browse phones</a><a class="btn btn-ghost btn-block mt-8" href="#/recharge">Mobile recharge</a><p class="small mt-16">Never send passwords, OTPs or identity documents in messages. The shop will never ask for your password.</p></div></section>`;
+1241:   return {title:'My account — TAJ COMMUNICATION',html,mount(root){root.querySelector('#taj-logout')?.addEventListener('click',()=>{TajAccounts.logout();toast('Logged out');location.hash='#/home';});root.querySelectorAll('[data-customer-order]').forEach(form=>form.addEventListener('submit',e=>{e.preventDefault();const id=form.dataset.customerOrder,order=Store.get(id),message=String(new FormData(form).get('message')||'').trim();if(!order||order.accountId!==user.id){toast('Order not found in your account.','err');return;}if(!message||message.length>2000){toast('Enter a message up to 2,000 characters.','err');return;}Store.addMessage(id,'customer',message);toast('Message sent to the shop.');App.render();}));}};
+1242: };
+
+======================== assets/js/views.js match 'taj-register-form|taj-login-form|TajAccounts\\.register|TajAccounts\\.login' #3 ========================
+1216:    For public launch replace this browser-only account store with hosted auth.
+1217:    ===================================================================== */
+1218: Views.register = function () {
+1219:   const html = `<section class="section wrap taj-auth-page"><div class="taj-auth-card"><div class="eyebrow">TAJ COMMUNICATION · CUSTOMER ACCOUNT</div><h1 class="h1 mt-8">Create your account</h1><p class="lead mt-8">Create an account with your name, 10-digit mobile number, email address and password.</p><div class="taj-auth-benefits"><span>✓ Save your requests</span><span>✓ View order history</span><span>✓ Request eligible changes</span></div><form id="taj-register-form" class="stack mt-20"><label>Full name<input name="name" autocomplete="name" required maxlength="80" placeholder="Your full name"></label><label>Mobile number <span class="taj-phone-input"><span>+91</span><input name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" required minlength="10" maxlength="10" pattern="[6-9][0-9]{9}" placeholder="10-digit mobile number"></span></label><label>Email address<input name="email" type="email" autocomplete="email" required placeholder="you@example.com"></label><label>Create password<input name="password" type="password" autocomplete="new-password" required minlength="10" placeholder="At least 10 characters"></label><label>Confirm password<input name="confirm" type="password" autocomplete="new-password" required minlength="10" placeholder="Enter password again"></label><label class="taj-check"><input name="terms" type="checkbox" required> <span>I agree to the website terms and privacy notice.</span></label><button class="btn btn-block" type="submit">Create account</button></form><div id="taj-register-notice" class="taj-auth-notice" role="status"></div><p class="small mt-16">Already have an account? <a href="#/login">Login</a>. <a href="#/home">Browse website</a> · <a href="#/guide">How to use</a>.</p><p class="small">Use at least 10 characters with uppercase, lowercase, a number and a symbol. Your password is never shown to admin.</p></div></section>`;
+1220:   return { title: "Create account — TAJ COMMUNICATION", html, mount(root) { const f=root.querySelector('#taj-register-form'); if(f){const phoneInput=f.querySelector('[name=phone]'),emailInput=f.querySelector('[name=email]');const checkUnique=()=>{const users=TajAccounts.all(),phone=String(phoneInput?.value||'').replace(/\D/g,''),email=String(emailInput?.value||'').trim().toLowerCase();if(phone.length===10&&users.some(u=>u.phone===phone))phoneInput.setCustomValidity('This mobile number is already linked to an active account. Please login or contact the shop.');else phoneInput.setCustomValidity('');if(email&&users.some(u=>String(u.email||'').trim().toLowerCase()===email))emailInput.setCustomValidity('This email address is already linked to an active account. Please login or use another email.');else emailInput.setCustomValidity('');};phoneInput?.addEventListener('input',checkUnique);emailInput?.addEventListener('input',checkUnique);} f?.addEventListener('submit',async e=>{e.preventDefault();const fd=new FormData(f),notice=root.querySelector('#taj-register-notice');const name=String(fd.get('name')||'').trim(),phone=String(fd.get('phone')||'').replace(/\D/g,''),email=String(fd.get('email')||'').trim().toLowerCase(),pw=String(fd.get('password')||''),confirmPw=String(fd.get('confirm')||'');if(pw!==confirmPw){notice.textContent='Passwords do not match.';notice.classList.add('is-visible');return;}if(!/^[6-9]\d{9}$/.test(phone)){notice.textContent='Enter a valid 10-digit Indian mobile number.';notice.classList.add('is-visible');return;}if(!email||!Validate.email(email)){notice.textContent='Enter a valid email address.';notice.classList.add('is-visible');return;}try{await TajAccounts.register({name,phone,email,password:pw});toast('Account created successfully');location.hash='#/account';}catch(err){notice.textContent=err.message||'Could not create account.';notice.classList.add('is-visible');}}); } };
+1221: };
+1222: Views.guide = function () {
+1223:   const html=`<section class="section wrap taj-auth-page"><div class="taj-auth-card" style="width:min(100%,760px)"><div class="eyebrow">TAJ COMMUNICATION · QUICK START</div><h1 class="h1 mt-8">How to use the website</h1><p class="lead mt-8">A short guide for first-time visitors. You can skip this guide and continue browsing at any time.</p><div class="taj-guide-steps"><article><strong>1. Browse services</strong><p>Explore phones, recharge and SIM services from the navigation.</p></article><article><strong>2. Create an account</strong><p>Use your name, unique 10-digit Indian mobile number, unique email address and a strong password.</p></article><article><strong>3. Place an order</strong><p>Sign in before submitting an order. Review the details before confirming.</p></article><article><strong>4. Track your requests</strong><p>Open My Account to see your own order history and status updates.</p></article><article><strong>5. Need help?</strong><p>Use Contact to reach the shop. Never share your password with anyone, including support staff.</p></article></div><div class="row" style="flex-wrap:wrap;margin-top:18px"><a class="btn" href="#/register">Create account</a><a class="btn btn-ghost" href="#/home">Skip guide and browse</a></div></div></section>`;
+1224:   return {title:'How to use TAJ COMMUNICATION',html,mount(){}};
+1225: };
+1226: 
+1227: Views.login = function () {
+1228:   const html = `<section class="section wrap taj-auth-page"><div class="taj-auth-card"><div class="eyebrow">TAJ COMMUNICATION · CUSTOMER ACCOUNT</div><h1 class="h1 mt-8">Welcome back</h1><p class="lead mt-8">Login to continue with your order and manage your requests.</p><form id="taj-login-form" class="stack mt-20"><label>Mobile number <span class="taj-phone-input"><span>+91</span><input name="phone" type="tel" inputmode="numeric" autocomplete="username" required minlength="10" maxlength="10" pattern="[6-9][0-9]{9}" placeholder="10-digit mobile number"></span></label><label>Password<input name="password" type="password" autocomplete="current-password" required placeholder="Your password"></label><button class="btn btn-block" type="submit">Login</button></form><div id="taj-login-notice" class="taj-auth-notice" role="status"></div><p class="small mt-16">New to TAJ? <a href="#/register">Create an account</a>. <a href="#/home">Browse website</a> · <a href="#/guide">How to use</a>.</p><p class="small">Enter the same 10-digit mobile number used when registering.</p></div></section>`;
+1229:   return { title: "Customer login — TAJ COMMUNICATION", html, mount(root) { root.querySelector('#taj-login-form')?.addEventListener('submit',async e=>{e.preventDefault();const fd=new FormData(e.currentTarget),n=root.querySelector('#taj-login-notice');try{await TajAccounts.login(String(fd.get('phone')||''),String(fd.get('password')||''));toast('Login successful');const back=sessionStorage.getItem('taj.afterLogin')||'#/account';sessionStorage.removeItem('taj.afterLogin');location.hash=back.replace(/^#/, '');}catch(err){n.textContent=err.message||'Login failed.';n.classList.add('is-visible');}}); } };
+1230: };
+1231: Views.account = function () {
+1232:   const user=TajAccounts.current();
+1233:   if(!user)return {title:'My account — TAJ COMMUNICATION',html:`<section class="section wrap taj-auth-page"><div class="taj-auth-card"><h1 class="h1">Login required</h1><p>Please login if you already have an account, or create a new account to view your orders.</p><a class="btn btn-block mt-16" href="#/login">Login</a><a class="btn btn-ghost btn-block mt-8" href="#/register">Create account</a></div></section>`,mount(){}};
+1234:   const orders=Store.all().filter(o=>o.accountId===user.id);
+1235:   const notices=window.TajNotifications?TajNotifications.all():[];
+1236:   const noticeCards=notices.map(n=>`<article class="taj-notice-card"><strong>${esc(n.title)}</strong><p class="mt-8">${esc(n.message)}</p><div class="small mt-8">${fmtDate(n.createdAt)}</div></article>`).join('');
+1237:   const orderCards=orders.map(o=>{const messages=Array.isArray(o.messages)?o.messages:[];return `<article class="taj-customer-order"><div class="row-between" style="gap:10px;align-items:flex-start"><div><strong>${esc((o.items?.[0]||{}).label||o.type||'Request')}</strong><div class="small">Order ${esc(o.id)}</div><div class="small mono">Tracking: ${esc(o.trackingNumber||'Awaiting assignment')}</div></div><span class="badge ${esc(o.status||'pending')}">${esc(o.status||'pending')}</span></div><div class="small mt-8">Placed: ${fmtDate(o.createdAt)} · Amount: ${money(o.amount||0)}</div><a class="btn btn-sm btn-ghost mt-8" href="#/order/${encodeURIComponent(o.id)}">View order details</a>
+1238:   <div class="taj-customer-thread mt-12"><strong>Messages from TAJ COMMUNICATION</strong>${messages.length?messages.map(m=>`<div class="taj-thread-message ${m.sender==='admin'?'from-admin':'from-customer'}"><div class="small"><strong>${m.sender==='admin'?'Shop admin':'You'}</strong> · ${fmtDate(m.createdAt)}</div><div>${esc(m.body)}</div></div>`).join(''):'<p class="small mt-8">No messages yet. Send a question or update request below.</p>'}</div>
+1239:   <form class="taj-customer-message-form mt-12" data-customer-order="${esc(o.id)}"><label class="field"><span>Message the shop about this order</span><textarea class="input" name="message" rows="2" maxlength="2000" required placeholder="Write your message..."></textarea></label><button class="btn btn-sm" type="submit">Send message</button></form></article>`;}).join('');
+1240:   const html=`<section class="section wrap taj-auth-page"><div class="taj-auth-card taj-account-wide"><div class="eyebrow">CUSTOMER CENTRE</div><h1 class="h1 mt-8">Hello, ${esc(user.name)}</h1><p class="lead mt-8">${esc(user.phone)} · ${esc(user.email||'')}</p><div class="row-between mt-16"><strong>My orders &amp; support (${orders.length})</strong><button class="btn btn-sm btn-ghost" id="taj-logout">Logout</button></div><section class="taj-customer-updates mt-16"><h3 class="h3">Shop updates (${notices.length})</h3><p class="small mt-8">Important notices and service updates from TAJ COMMUNICATION.</p><div class="taj-notice-list mt-12">${noticeCards||'<p class="small">No new shop updates.</p>'}</div></section><div class="taj-customer-orders mt-12">${orderCards||'<div class="empty">No orders yet. Place a request and you can message the shop from its order card.</div>'}</div><a class="btn btn-block mt-16" href="#/phones">Browse phones</a><a class="btn btn-ghost btn-block mt-8" href="#/recharge">Mobile recharge</a><p class="small mt-16">Never send passwords, OTPs or identity documents in messages. The shop will never ask for your password.</p></div></section>`;
+1241:   return {title:'My account — TAJ COMMUNICATION',html,mount(root){root.querySelector('#taj-logout')?.addEventListener('click',()=>{TajAccounts.logout();toast('Logged out');location.hash='#/home';});root.querySelectorAll('[data-customer-order]').forEach(form=>form.addEventListener('submit',e=>{e.preventDefault();const id=form.dataset.customerOrder,order=Store.get(id),message=String(new FormData(form).get('message')||'').trim();if(!order||order.accountId!==user.id){toast('Order not found in your account.','err');return;}if(!message||message.length>2000){toast('Enter a message up to 2,000 characters.','err');return;}Store.addMessage(id,'customer',message);toast('Message sent to the shop.');App.render();}));}};
+1242: };
+
+======================== assets/js/views.js match 'taj-register-form|taj-login-form|TajAccounts\\.register|TajAccounts\\.login' #4 ========================
+1217:    ===================================================================== */
+1218: Views.register = function () {
+1219:   const html = `<section class="section wrap taj-auth-page"><div class="taj-auth-card"><div class="eyebrow">TAJ COMMUNICATION · CUSTOMER ACCOUNT</div><h1 class="h1 mt-8">Create your account</h1><p class="lead mt-8">Create an account with your name, 10-digit mobile number, email address and password.</p><div class="taj-auth-benefits"><span>✓ Save your requests</span><span>✓ View order history</span><span>✓ Request eligible changes</span></div><form id="taj-register-form" class="stack mt-20"><label>Full name<input name="name" autocomplete="name" required maxlength="80" placeholder="Your full name"></label><label>Mobile number <span class="taj-phone-input"><span>+91</span><input name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" required minlength="10" maxlength="10" pattern="[6-9][0-9]{9}" placeholder="10-digit mobile number"></span></label><label>Email address<input name="email" type="email" autocomplete="email" required placeholder="you@example.com"></label><label>Create password<input name="password" type="password" autocomplete="new-password" required minlength="10" placeholder="At least 10 characters"></label><label>Confirm password<input name="confirm" type="password" autocomplete="new-password" required minlength="10" placeholder="Enter password again"></label><label class="taj-check"><input name="terms" type="checkbox" required> <span>I agree to the website terms and privacy notice.</span></label><button class="btn btn-block" type="submit">Create account</button></form><div id="taj-register-notice" class="taj-auth-notice" role="status"></div><p class="small mt-16">Already have an account? <a href="#/login">Login</a>. <a href="#/home">Browse website</a> · <a href="#/guide">How to use</a>.</p><p class="small">Use at least 10 characters with uppercase, lowercase, a number and a symbol. Your password is never shown to admin.</p></div></section>`;
+1220:   return { title: "Create account — TAJ COMMUNICATION", html, mount(root) { const f=root.querySelector('#taj-register-form'); if(f){const phoneInput=f.querySelector('[name=phone]'),emailInput=f.querySelector('[name=email]');const checkUnique=()=>{const users=TajAccounts.all(),phone=String(phoneInput?.value||'').replace(/\D/g,''),email=String(emailInput?.value||'').trim().toLowerCase();if(phone.length===10&&users.some(u=>u.phone===phone))phoneInput.setCustomValidity('This mobile number is already linked to an active account. Please login or contact the shop.');else phoneInput.setCustomValidity('');if(email&&users.some(u=>String(u.email||'').trim().toLowerCase()===email))emailInput.setCustomValidity('This email address is already linked to an active account. Please login or use another email.');else emailInput.setCustomValidity('');};phoneInput?.addEventListener('input',checkUnique);emailInput?.addEventListener('input',checkUnique);} f?.addEventListener('submit',async e=>{e.preventDefault();const fd=new FormData(f),notice=root.querySelector('#taj-register-notice');const name=String(fd.get('name')||'').trim(),phone=String(fd.get('phone')||'').replace(/\D/g,''),email=String(fd.get('email')||'').trim().toLowerCase(),pw=String(fd.get('password')||''),confirmPw=String(fd.get('confirm')||'');if(pw!==confirmPw){notice.textContent='Passwords do not match.';notice.classList.add('is-visible');return;}if(!/^[6-9]\d{9}$/.test(phone)){notice.textContent='Enter a valid 10-digit Indian mobile number.';notice.classList.add('is-visible');return;}if(!email||!Validate.email(email)){notice.textContent='Enter a valid email address.';notice.classList.add('is-visible');return;}try{await TajAccounts.register({name,phone,email,password:pw});toast('Account created successfully');location.hash='#/account';}catch(err){notice.textContent=err.message||'Could not create account.';notice.classList.add('is-visible');}}); } };
+1221: };
+1222: Views.guide = function () {
+1223:   const html=`<section class="section wrap taj-auth-page"><div class="taj-auth-card" style="width:min(100%,760px)"><div class="eyebrow">TAJ COMMUNICATION · QUICK START</div><h1 class="h1 mt-8">How to use the website</h1><p class="lead mt-8">A short guide for first-time visitors. You can skip this guide and continue browsing at any time.</p><div class="taj-guide-steps"><article><strong>1. Browse services</strong><p>Explore phones, recharge and SIM services from the navigation.</p></article><article><strong>2. Create an account</strong><p>Use your name, unique 10-digit Indian mobile number, unique email address and a strong password.</p></article><article><strong>3. Place an order</strong><p>Sign in before submitting an order. Review the details before confirming.</p></article><article><strong>4. Track your requests</strong><p>Open My Account to see your own order history and status updates.</p></article><article><strong>5. Need help?</strong><p>Use Contact to reach the shop. Never share your password with anyone, including support staff.</p></article></div><div class="row" style="flex-wrap:wrap;margin-top:18px"><a class="btn" href="#/register">Create account</a><a class="btn btn-ghost" href="#/home">Skip guide and browse</a></div></div></section>`;
+1224:   return {title:'How to use TAJ COMMUNICATION',html,mount(){}};
+1225: };
+1226: 
+1227: Views.login = function () {
+1228:   const html = `<section class="section wrap taj-auth-page"><div class="taj-auth-card"><div class="eyebrow">TAJ COMMUNICATION · CUSTOMER ACCOUNT</div><h1 class="h1 mt-8">Welcome back</h1><p class="lead mt-8">Login to continue with your order and manage your requests.</p><form id="taj-login-form" class="stack mt-20"><label>Mobile number <span class="taj-phone-input"><span>+91</span><input name="phone" type="tel" inputmode="numeric" autocomplete="username" required minlength="10" maxlength="10" pattern="[6-9][0-9]{9}" placeholder="10-digit mobile number"></span></label><label>Password<input name="password" type="password" autocomplete="current-password" required placeholder="Your password"></label><button class="btn btn-block" type="submit">Login</button></form><div id="taj-login-notice" class="taj-auth-notice" role="status"></div><p class="small mt-16">New to TAJ? <a href="#/register">Create an account</a>. <a href="#/home">Browse website</a> · <a href="#/guide">How to use</a>.</p><p class="small">Enter the same 10-digit mobile number used when registering.</p></div></section>`;
+1229:   return { title: "Customer login — TAJ COMMUNICATION", html, mount(root) { root.querySelector('#taj-login-form')?.addEventListener('submit',async e=>{e.preventDefault();const fd=new FormData(e.currentTarget),n=root.querySelector('#taj-login-notice');try{await TajAccounts.login(String(fd.get('phone')||''),String(fd.get('password')||''));toast('Login successful');const back=sessionStorage.getItem('taj.afterLogin')||'#/account';sessionStorage.removeItem('taj.afterLogin');location.hash=back.replace(/^#/, '');}catch(err){n.textContent=err.message||'Login failed.';n.classList.add('is-visible');}}); } };
+1230: };
+1231: Views.account = function () {
+1232:   const user=TajAccounts.current();
+1233:   if(!user)return {title:'My account — TAJ COMMUNICATION',html:`<section class="section wrap taj-auth-page"><div class="taj-auth-card"><h1 class="h1">Login required</h1><p>Please login if you already have an account, or create a new account to view your orders.</p><a class="btn btn-block mt-16" href="#/login">Login</a><a class="btn btn-ghost btn-block mt-8" href="#/register">Create account</a></div></section>`,mount(){}};
+1234:   const orders=Store.all().filter(o=>o.accountId===user.id);
+1235:   const notices=window.TajNotifications?TajNotifications.all():[];
+1236:   const noticeCards=notices.map(n=>`<article class="taj-notice-card"><strong>${esc(n.title)}</strong><p class="mt-8">${esc(n.message)}</p><div class="small mt-8">${fmtDate(n.createdAt)}</div></article>`).join('');
+1237:   const orderCards=orders.map(o=>{const messages=Array.isArray(o.messages)?o.messages:[];return `<article class="taj-customer-order"><div class="row-between" style="gap:10px;align-items:flex-start"><div><strong>${esc((o.items?.[0]||{}).label||o.type||'Request')}</strong><div class="small">Order ${esc(o.id)}</div><div class="small mono">Tracking: ${esc(o.trackingNumber||'Awaiting assignment')}</div></div><span class="badge ${esc(o.status||'pending')}">${esc(o.status||'pending')}</span></div><div class="small mt-8">Placed: ${fmtDate(o.createdAt)} · Amount: ${money(o.amount||0)}</div><a class="btn btn-sm btn-ghost mt-8" href="#/order/${encodeURIComponent(o.id)}">View order details</a>
+1238:   <div class="taj-customer-thread mt-12"><strong>Messages from TAJ COMMUNICATION</strong>${messages.length?messages.map(m=>`<div class="taj-thread-message ${m.sender==='admin'?'from-admin':'from-customer'}"><div class="small"><strong>${m.sender==='admin'?'Shop admin':'You'}</strong> · ${fmtDate(m.createdAt)}</div><div>${esc(m.body)}</div></div>`).join(''):'<p class="small mt-8">No messages yet. Send a question or update request below.</p>'}</div>
+1239:   <form class="taj-customer-message-form mt-12" data-customer-order="${esc(o.id)}"><label class="field"><span>Message the shop about this order</span><textarea class="input" name="message" rows="2" maxlength="2000" required placeholder="Write your message..."></textarea></label><button class="btn btn-sm" type="submit">Send message</button></form></article>`;}).join('');
+1240:   const html=`<section class="section wrap taj-auth-page"><div class="taj-auth-card taj-account-wide"><div class="eyebrow">CUSTOMER CENTRE</div><h1 class="h1 mt-8">Hello, ${esc(user.name)}</h1><p class="lead mt-8">${esc(user.phone)} · ${esc(user.email||'')}</p><div class="row-between mt-16"><strong>My orders &amp; support (${orders.length})</strong><button class="btn btn-sm btn-ghost" id="taj-logout">Logout</button></div><section class="taj-customer-updates mt-16"><h3 class="h3">Shop updates (${notices.length})</h3><p class="small mt-8">Important notices and service updates from TAJ COMMUNICATION.</p><div class="taj-notice-list mt-12">${noticeCards||'<p class="small">No new shop updates.</p>'}</div></section><div class="taj-customer-orders mt-12">${orderCards||'<div class="empty">No orders yet. Place a request and you can message the shop from its order card.</div>'}</div><a class="btn btn-block mt-16" href="#/phones">Browse phones</a><a class="btn btn-ghost btn-block mt-8" href="#/recharge">Mobile recharge</a><p class="small mt-16">Never send passwords, OTPs or identity documents in messages. The shop will never ask for your password.</p></div></section>`;
+1241:   return {title:'My account — TAJ COMMUNICATION',html,mount(root){root.querySelector('#taj-logout')?.addEventListener('click',()=>{TajAccounts.logout();toast('Logged out');location.hash='#/home';});root.querySelectorAll('[data-customer-order]').forEach(form=>form.addEventListener('submit',e=>{e.preventDefault();const id=form.dataset.customerOrder,order=Store.get(id),message=String(new FormData(form).get('message')||'').trim();if(!order||order.accountId!==user.id){toast('Order not found in your account.','err');return;}if(!message||message.length>2000){toast('Enter a message up to 2,000 characters.','err');return;}Store.addMessage(id,'customer',message);toast('Message sent to the shop.');App.render();}));}};
+1242: };
+
+======================== assets/js/core.js match 'window\\.Catalogue\\s*=' #1 ========================
+279: /* ---------------------------- Editable catalogue ---------------------------- */
+280: /* Local demo catalogue overrides. For multi-device production use a secured API/database. */
+281: window.Catalogue = {
+282:   KEY: "taj.catalogue.v1",
+283:   state() { try { return JSON.parse(localStorage.getItem(this.KEY) || '{"items":[],"deleted":[]}'); } catch(e) { return {items:[],deleted:[]}; } },
+284:   all() {
+285:     const st = this.state();
+286:     const allowed = ["Samsung","Redmi","OPPO","vivo","iPhone","Infinix"];
+287:     const merged = (window.PHONES || []).filter(p => allowed.includes(p.brand) && !st.deleted.includes(p.id)).map(p => {
+288:       const override = st.items.find(x => x.id === p.id); return override ? Object.assign({}, p, override) : p;
+289:     });
+290:     st.items.filter(p => allowed.includes(p.brand) && !(window.PHONES || []).some(b => b.id === p.id)).forEach(p => merged.push(p));
+291:     return merged;
+292:   },
+293:   save(product) {
+294:     const st = this.state(); const item = Object.assign({mrp:product.price,accent:'#2468a8',tag:'',rating:0,reviews:0,screen:'',camera:'',battery:'',processor:'',highlights:[],emi:null}, product);
+295:     st.deleted = st.deleted.filter(id => id !== item.id);
+296:     const i = st.items.findIndex(x => x.id === item.id); if(i >= 0) st.items[i] = item; else st.items.push(item);
+297:     localStorage.setItem(this.KEY, JSON.stringify(st)); return item;
+298:   },
+299:   remove(id) { const item=this.all().find(x=>x.id===id); if(item)Store.archive(item,"product"); const st=this.state(); st.items=st.items.filter(x=>x.id!==id); if((window.PHONES||[]).some(x=>x.id===id) && !st.deleted.includes(id)) st.deleted.push(id); localStorage.setItem(this.KEY,JSON.stringify(st)); },
+300:   reset() { localStorage.removeItem(this.KEY); }
+301: };
+302: 
+303: /* ---------------------------- Order store ---------------------------- */
+304: window.STAGES = {
+305:   sim: [
+306:     { key: "pending", label: "Application received", note: "Waiting for shop verification" },
+307:     { key: "processing", label: "eKYC in progress", note: "Aadhaar verification with operator" },
+308:     { key: "ready", label: "SIM ready", note: "SIM activated, ready for pickup or delivery" },
+309:     { key: "completed", label: "Delivered", note: "Connection active" }
+310:   ],
+311:   recharge: [
+312:     { key: "pending", label: "Request received", note: "Awaiting shop confirmation; recharge has not been processed yet" },
+313:     { key: "processing", label: "Admin processing", note: "The shop is checking the request" },
+314:     { key: "completed", label: "Confirmed processed", note: "The shop/provider has confirmed completion" }
+315:   ],
+316:   phone: [
+317:     { key: "pending", label: "Order placed", note: "Payment mode confirmed" },
+318:     { key: "processing", label: "Payment received", note: "Invoice being generated" },
+319:     { key: "ready", label: "Packed & ready", note: "Ready for pickup or delivery" },
+320:     { key: "completed", label: "Delivered", note: "Warranty card handed over" }
+321:   ],
+322:   emi: [
+323:     { key: "pending", label: "Application submitted", note: "Documents awaited" },
+324:     { key: "processing", label: "Documents under verification", note: "KYC and income check" },
+325:     { key: "approved", label: "EMI approved", note: "Agreement ready for signing" },
+326:     { key: "ready", label: "Ready for dispatch", note: "Phone ready for handover" },
+
+======================== assets/js/core.js match 'window\\.Store\\s*=' #1 ========================
+329: };
+330: 
+331: window.Store = {
+332:   KEY: "taj.orders.v3",
+333:   BIN_KEY: "taj.recyclebin.v1",
+334:   mem: [],
+335:   bin() { try { return JSON.parse(localStorage.getItem(this.BIN_KEY) || "[]"); } catch(e) { return []; } },
+336:   archive(record, kind) { const b=this.bin(); b.unshift({kind,record:JSON.parse(JSON.stringify(record)),deletedAt:Date.now()}); localStorage.setItem(this.BIN_KEY,JSON.stringify(b)); },
+337:   restoreBin(index) { const b=this.bin(); const item=b[index]; if(!item)return false; if(item.kind==="order"){const list=this.read(); if(!list.some(x=>x.id===item.record.id)){list.push(item.record);this.mem=list;this.write();}} else if(item.kind==="product"){Catalogue.save(item.record);} b.splice(index,1);localStorage.setItem(this.BIN_KEY,JSON.stringify(b));return true; },
+338:   permanentlyRemoveBin(index) { const b=this.bin(); b.splice(index,1);localStorage.setItem(this.BIN_KEY,JSON.stringify(b)); },
+339:   read() {
+340:     try {
+341:       const raw = localStorage.getItem(this.KEY);
+342:       this.mem = raw ? JSON.parse(raw) : [];
+343:     } catch (e) { this.mem = this.mem || []; }
+344:     return this.mem;
+345:   },
+346:   write() {
+347:     try { localStorage.setItem(this.KEY, JSON.stringify(this.mem)); } catch (e) {}
+348:   },
+349:   all() {
+350:     const list = this.read(); let changed = false;
+351:     list.forEach(o => {
+352:       if (!o.trackingNumber) { o.trackingNumber = "TAJ-TRK-" + String(o.id || uid("ORD")).replace(/[^A-Z0-9]/gi, "").slice(-8).toUpperCase(); changed = true; }
+353:       if (!Array.isArray(o.messages)) { o.messages = []; changed = true; }
+354:     });
+355:     if (changed) { this.mem = list; this.write(); }
+356:     return list.slice().sort((a, b) => b.createdAt - a.createdAt);
+357:   },
+358:   get(id) { return this.all().find((o) => o.id === id) || null; },
+359:   add(order) {
+360:     const account = window.TajAccounts && window.TajAccounts.current ? window.TajAccounts.current() : null;
+361:     if (account) { order.accountId = account.id; order.accountName = account.name; order.customer = Object.assign({}, order.customer || {}, { accountId: account.id, name: (order.customer && order.customer.name && order.customer.name !== "Recharge customer") ? order.customer.name : account.name, phone: (order.customer && order.customer.phone) || account.phone, email: (order.customer && order.customer.email) || account.email || "" }); }
+362:     order.trackingNumber = order.trackingNumber || ("TAJ-TRK-" + String(order.id || uid("ORD")).replace(/[^A-Z0-9]/gi, "").slice(-8).toUpperCase());
+363:     order.messages = Array.isArray(order.messages) ? order.messages : [];
+364:     const list = this.read();
+365:     list.push(order);
+366:     this.mem = list;
+367:     this.write();
+368:     return order;
+369:   },
+370:   addMessage(id, sender, body) {
+371:     const list = this.read();
+372:     const o = list.find((x) => x.id === id);
+373:     const text = String(body || "").trim();
+374:     if (!o || !text || text.length > 2000) return null;
+375:     o.messages = Array.isArray(o.messages) ? o.messages : [];
+376:     if (sender === "admin") o.messages.forEach(m => { if (m.sender === "customer") m.readByAdmin = true; });
+377:     o.messages.push({ id: uid("MSG"), sender: sender === "admin" ? "admin" : "customer", body: text, createdAt: Date.now(), readByAdmin: sender === "admin" });
+378:     o.updatedAt = Date.now();
+379:     this.mem = list; this.write(); return o.messages[o.messages.length - 1];
+380:   },
+381:   setTrackingNumber(id, value) {
+382:     const clean = String(value || "").trim().toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 40);
+383:     if (!clean) return null;
+384:     return this.update(id, { trackingNumber: clean });
+385:   },
+386:   setStatus(id, key) {
+387:     const list = this.read();
+388:     const o = list.find((x) => x.id === id);
+389:     if (!o) return null;
+390:     o.status = key;
+391:     o.updatedAt = Date.now();
+392:     this.mem = list;
+393:     this.write();
+394:     return o;
+395:   },
+396:   update(id, patch) {
+
+======================== assets/js/admin.js match 'TAJ_PRODUCTION_MODE|Admin\\.unlocked|Admin\\.lockScreen' #1 ========================
+3:    Local demo PIN gate only — not secure production authentication.
+4:    ===================================================================== */
+5: 
+6: window.Admin = {};
+7: 
+8: Admin.DEFAULT_PIN = "";
+9: Admin.OWNER_LOGIN_ID = "";
+10: 
+11: Admin.unlocked = function () {
+12:   return sessionStorage.getItem("smw.admin") === "1";
+13: };
+14: 
+15: Admin.lock = function () {
+16:   sessionStorage.removeItem("smw.admin");
+17: };
+18: 
+19: Admin.pin = function () {
+20:   return Admin.DEFAULT_PIN; // fixed local-demo PIN requested by the shop owner
+21: };
+22: 
+23: Admin.view = function () {
+24:   const s = Shop.info();
+25:   if (!Admin.unlocked()) return Admin.lockScreen();
+26: 
+27:   const orders = Store.all();
+28:   const rev = orders.reduce((a, o) => a + (o.type === "emi" || o.type === "phone" ? 0 : Number(o.amount || 0)), 0);
+29:   const emiValue = orders.filter((o) => o.type === "emi").reduce((a, o) => a + Number(o.amount || 0), 0);
+30:   const pending = orders.filter((o) => ["pending", "processing"].includes(o.status)).length;
+31:   const sims = orders.filter((o) => o.type === "sim").length;
+32:   const recharges = orders.filter((o) => o.type === "recharge").length;
+33:   const phones = orders.filter((o) => o.type === "phone" || o.type === "emi").length;
+34:   const visits = window.TajAnalytics ? window.TajAnalytics.summary() : { totalVisits: 0, todayVisits: 0, totalPageViews: 0, scope: "Local demo" };
+35: 
+36:   const html = `
+37:   <section class="section wrap">
+38:     <div class="admin-bar">
+39:       <div>
+
+======================== assets/js/admin.js match 'TAJ_PRODUCTION_MODE|Admin\\.unlocked|Admin\\.lockScreen' #2 ========================
+17: };
+18: 
+19: Admin.pin = function () {
+20:   return Admin.DEFAULT_PIN; // fixed local-demo PIN requested by the shop owner
+21: };
+22: 
+23: Admin.view = function () {
+24:   const s = Shop.info();
+25:   if (!Admin.unlocked()) return Admin.lockScreen();
+26: 
+27:   const orders = Store.all();
+28:   const rev = orders.reduce((a, o) => a + (o.type === "emi" || o.type === "phone" ? 0 : Number(o.amount || 0)), 0);
+29:   const emiValue = orders.filter((o) => o.type === "emi").reduce((a, o) => a + Number(o.amount || 0), 0);
+30:   const pending = orders.filter((o) => ["pending", "processing"].includes(o.status)).length;
+31:   const sims = orders.filter((o) => o.type === "sim").length;
+32:   const recharges = orders.filter((o) => o.type === "recharge").length;
+33:   const phones = orders.filter((o) => o.type === "phone" || o.type === "emi").length;
+34:   const visits = window.TajAnalytics ? window.TajAnalytics.summary() : { totalVisits: 0, todayVisits: 0, totalPageViews: 0, scope: "Local demo" };
+35: 
+36:   const html = `
+37:   <section class="section wrap">
+38:     <div class="admin-bar">
+39:       <div>
+40:         <h3>${icon("settings")} Shop control panel</h3>
+41:         <div class="small" style="color:#9fb0bd">Manage orders, shop details and back-ups for ${esc(s.name)}</div>
+42:       </div>
+43:       <div class="row" style="gap:8px">
+44:         <button class="btn btn-sm btn-ghost" id="ad-export">${icon("fileText")} Export PDF + WhatsApp</button>
+45:         <button class="btn btn-sm btn-ghost" id="ad-lock">${icon("lock")} Lock</button>
+46:       </div>
+47:     </div>
+48: 
+49:     <div class="stat-grid">
+50:       <div class="stat"><div class="k">Total orders</div><div class="v">${orders.length}</div><div class="n">${pending} awaiting action</div></div>
+51:       <div class="stat"><div class="k">Counter revenue</div><div class="v">${window.money(rev)}</div><div class="n">Recharge &amp; SIM value</div></div>
+52:       <div class="stat"><div class="k">Phone / EMI</div><div class="v">${phones}</div><div class="n">${window.money(emiValue)} EMI value</div></div>
+53:       <div class="stat"><div class="k">SIM + recharge</div><div class="v">${sims + recharges}</div><div class="n">${sims} SIM · ${recharges} recharge</div></div>
+
+======================== assets/js/admin.js match 'TAJ_PRODUCTION_MODE|Admin\\.unlocked|Admin\\.lockScreen' #3 ========================
+143: 
+144: /* ---------------------------- local demo visitor analytics ---------------------------- */
+145: Admin.visitorsTab = function () {
+146:   const a = window.TajAnalytics ? window.TajAnalytics.summary() : { totalVisits: 0, todayVisits: 0, totalPageViews: 0, todayPageViews: 0, scope: "Local browser" };
+147:   return `<div class="card"><div class="row" style="justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h3 class="h3">Website visitor overview</h3><p class="small mt-8">${esc(a.scope)}. These figures are a local testing counter, not combined visitor totals from the public internet.</p></div><span class="badge pending">DEMO ANALYTICS</span></div><div class="stat-grid mt-16"><div class="stat"><div class="k">Total visits</div><div class="v">${a.totalVisits}</div><div class="n">Browser sessions</div></div><div class="stat"><div class="k">Visits today</div><div class="v">${a.todayVisits}</div><div class="n">This device</div></div><div class="stat"><div class="k">Page views</div><div class="v">${a.totalPageViews}</div><div class="n">Public pages only</div></div><div class="stat"><div class="k">Views today</div><div class="v">${a.todayPageViews}</div><div class="n">This device</div></div></div><div class="trust-box mt-16"><strong>Before launch:</strong> connect a hosted analytics service or server-side event counter with a privacy notice. The hosted dashboard will combine visitors from all customer devices. This demo deliberately does not collect IP addresses, precise location or device fingerprints.</div></div>`;
+148: };
+149: 
+150: /* ---------------------------- lock screen ---------------------------- */
+151: Admin.lockScreen = function () {
+152:   const s = Shop.info();
+153:   return {
+154:     title: "Shop control panel — " + s.name,
+155:     html: `<section class="section wrap"><div class="card" style="max-width:420px;margin:20px auto;text-align:center">
+156:       <div class="info-ico" style="margin:0 auto 14px;width:52px;height:52px">${icon("lock")}</div>
+157:       <h3 class="h3">Admin access</h3>
+158:       <p class="small mt-8">Set a local demo PIN on this device, then use it to open the local admin panel.</p>
+159:       <form id="pin-form" class="mt-16">
+160:         <label class="field" style="text-align:left"><span>Owner login ID</span><input class="input" id="owner-login-id" inputmode="numeric" value="" placeholder="Enter owner ID" autocomplete="username" required></label>
+161:         <label class="field mt-8" style="text-align:left"><span>Local demo PIN</span><input class="input" id="pin" type="password" inputmode="numeric" minlength="6" maxlength="8" placeholder="Enter 6–8 digit PIN" style="text-align:center;letter-spacing:.3em" required></label>
+162:         <div class="err" id="pin-err"></div>
+163:         <button class="btn btn-block mt-16" type="submit">${icon("lock")} Continue</button>
+164:       </form>
+165:       <div class="small mt-16">Important: this PIN is stored only in this browser and is not secure server authentication. Never use this static demo for real customer records or public admin access.</div>
+166:     </div></section>`,
+167:     mount(root) {
+168:       $("#pin-form", root).addEventListener("submit", (e) => {
+169:         e.preventDefault();
+170:         const v = $("#pin", root).value.trim();
+171:         const ownerId = $("#owner-login-id", root).value.trim();
+172:         const err = $("#pin-err", root);
+173:         if (ownerId !== Admin.OWNER_LOGIN_ID) { err.textContent = "Owner login ID is not recognised."; err.classList.add("show"); return; }
+174:         if (!/^\d{6,8}$/.test(v)) { err.textContent = "Use a 6–8 digit PIN."; err.classList.add("show"); return; }
+175:         if (!Admin.pin()) {
+176:           Shop.save({ adminPin: v });
+177:           sessionStorage.setItem("smw.admin", "1");
+178:           App.render();
+179:           toast("Local demo PIN created. This is not production security.");
+
+======================== assets/js/admin.js match 'TAJ_PRODUCTION_MODE|Admin\\.unlocked|Admin\\.lockScreen' #4 ========================
+939:     if(report){report.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>TAJ COMMUNICATION orders</title><style>@page{size:A4 landscape;margin:14mm}body{font:12px Arial;color:#263244;padding:18px}h1{color:#be1030;margin:0 0 6px}.meta{color:#596579;margin-bottom:18px}table{border-collapse:collapse;width:100%;table-layout:fixed}th{background:#be1030;color:#fff;text-align:left}th,td{border:1px solid #d8bfc5;padding:8px;vertical-align:top;overflow-wrap:anywhere}tbody tr:nth-child(even){background:#fff4f6}td:first-child{color:#be1030;font-weight:bold}.note{margin-top:16px;color:#687386}@media print{button{display:none}}</style></head><body><h1>${safe(shop.name)}</h1><div class="meta">${safe(summary)} · Total orders: ${orders.length}</div><table><thead><tr><th>Order ID</th><th>Date</th><th>Type</th><th>Customer</th><th>Order details / address</th><th>Amount</th><th>Status</th></tr></thead><tbody>${htmlRows}</tbody></table><p class="note">Demo report generated from this browser only. Handle customer information privately.</p><script>window.onload=()=>window.print()<\/script></body></html>`);report.document.close();}
+940:     toast("Print-ready boxed report opened. Choose Save as PDF.");
+941:   }
+942: };
+943: 
+944: 
+945: /* V10: never expose the browser-only demo admin panel on a public deployment.
+946:    Replace this gate only after server-verified Supabase Auth + role checks are wired in. */
+947: if (window.TAJ_PRODUCTION_MODE) {
+948:   Admin.unlocked = function () { return false; };
+949:   Admin.lock = function () { try { sessionStorage.removeItem("smw.admin"); } catch (_) {} };
+950:   Admin.lockScreen = function () {
+951:     const s = Shop.info();
+952:     return {
+953:       title: "Admin portal setup required — " + s.name,
+954:       html: `<section class="section wrap"><div class="card" style="max-width:620px;margin:28px auto;text-align:center">
+955:         <div class="info-ico" style="margin:0 auto 16px;width:58px;height:58px">${icon("shield")}</div>
+956:         <h2 class="h2">Admin portal is protected</h2>
+957:         <p class="lead mt-8">The local demo PIN has been disabled for this public deployment.</p>
+958:         <p class="small mt-12">The secure admin portal will be enabled after Supabase authentication, server-side admin roles and database permissions are configured and tested. This prevents the public demo PIN from exposing local customer data.</p>
+959:         <a class="btn mt-20" href="#/home">Return to storefront</a>
+960:       </div></section>`
+961:     };
+962:   };
+963: }
+
+======================== assets/js/admin.js match 'TAJ_PRODUCTION_MODE|Admin\\.unlocked|Admin\\.lockScreen' #5 ========================
+940:     toast("Print-ready boxed report opened. Choose Save as PDF.");
+941:   }
+942: };
+943: 
+944: 
+945: /* V10: never expose the browser-only demo admin panel on a public deployment.
+946:    Replace this gate only after server-verified Supabase Auth + role checks are wired in. */
+947: if (window.TAJ_PRODUCTION_MODE) {
+948:   Admin.unlocked = function () { return false; };
+949:   Admin.lock = function () { try { sessionStorage.removeItem("smw.admin"); } catch (_) {} };
+950:   Admin.lockScreen = function () {
+951:     const s = Shop.info();
+952:     return {
+953:       title: "Admin portal setup required — " + s.name,
+954:       html: `<section class="section wrap"><div class="card" style="max-width:620px;margin:28px auto;text-align:center">
+955:         <div class="info-ico" style="margin:0 auto 16px;width:58px;height:58px">${icon("shield")}</div>
+956:         <h2 class="h2">Admin portal is protected</h2>
+957:         <p class="lead mt-8">The local demo PIN has been disabled for this public deployment.</p>
+958:         <p class="small mt-12">The secure admin portal will be enabled after Supabase authentication, server-side admin roles and database permissions are configured and tested. This prevents the public demo PIN from exposing local customer data.</p>
+959:         <a class="btn mt-20" href="#/home">Return to storefront</a>
+960:       </div></section>`
+961:     };
+962:   };
+963: }
+
+======================== assets/js/admin.js match 'TAJ_PRODUCTION_MODE|Admin\\.unlocked|Admin\\.lockScreen' #6 ========================
+942: };
+943: 
+944: 
+945: /* V10: never expose the browser-only demo admin panel on a public deployment.
+946:    Replace this gate only after server-verified Supabase Auth + role checks are wired in. */
+947: if (window.TAJ_PRODUCTION_MODE) {
+948:   Admin.unlocked = function () { return false; };
+949:   Admin.lock = function () { try { sessionStorage.removeItem("smw.admin"); } catch (_) {} };
+950:   Admin.lockScreen = function () {
+951:     const s = Shop.info();
+952:     return {
+953:       title: "Admin portal setup required — " + s.name,
+954:       html: `<section class="section wrap"><div class="card" style="max-width:620px;margin:28px auto;text-align:center">
+955:         <div class="info-ico" style="margin:0 auto 16px;width:58px;height:58px">${icon("shield")}</div>
+956:         <h2 class="h2">Admin portal is protected</h2>
+957:         <p class="lead mt-8">The local demo PIN has been disabled for this public deployment.</p>
+958:         <p class="small mt-12">The secure admin portal will be enabled after Supabase authentication, server-side admin roles and database permissions are configured and tested. This prevents the public demo PIN from exposing local customer data.</p>
+959:         <a class="btn mt-20" href="#/home">Return to storefront</a>
+960:       </div></section>`
+961:     };
+962:   };
+963: }
+
+======================== CREATE ORDER EDGE FUNCTION ========================
+1: // TAJ COMMUNICATION — authenticated order creation
+2: import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+3: 
+4: const url = Deno.env.get("SUPABASE_URL") || "";
+5: const publishableKeys = JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS") || "{}");
+6: const secretKeys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}");
+7: const publishableKey = publishableKeys.default || "";
+8: const secretKey = secretKeys.default || "";
+9: 
+10: const allowedOrigins = (Deno.env.get("ALLOWED_ORIGINS") || "")
+11:   .split(",").map((x) => x.trim()).filter(Boolean);
+12: 
+13: function reply(data: unknown, status: number, origin: string) {
+14:   return new Response(JSON.stringify(data), {
+15:     status,
+16:     headers: {
+17:       "Content-Type": "application/json",
+18:       "Cache-Control": "no-store",
+19:       "Access-Control-Allow-Origin": origin,
+20:       "Access-Control-Allow-Headers": "authorization, apikey, x-client-info, content-type",
+21:       "Access-Control-Allow-Methods": "POST, OPTIONS",
+22:       "Vary": "Origin",
+23:     },
+24:   });
+25: }
+26: 
+27: Deno.serve(async (req) => {
+28:   const origin = req.headers.get("Origin") || "";
+29: 
+30:   if (!origin || !allowedOrigins.includes(origin)) {
+31:     return new Response("Origin not allowed.", {
+32:       status: 403,
+33:       headers: { "Vary": "Origin" },
+34:     });
+35:   }
+36: 
+37:   if (req.method === "OPTIONS") {
+38:     return new Response(null, {
+39:       status: 204,
+40:       headers: {
+41:         "Access-Control-Allow-Origin": origin,
+42:         "Access-Control-Allow-Headers": "authorization, apikey, x-client-info, content-type",
+43:         "Access-Control-Allow-Methods": "POST, OPTIONS",
+44:         "Access-Control-Max-Age": "600",
+45:         "Vary": "Origin",
+46:       },
+47:     });
+48:   }
+49: 
+50:   if (req.method !== "POST") {
+51:     return reply({ error: "Method not allowed." }, 405, origin);
+52:   }
+53: 
+54:   if (!url || !publishableKey || !secretKey || !allowedOrigins.length) {
+55:     return reply({ error: "Order service is not configured." }, 503, origin);
+56:   }
+57: 
+58:   const contentLength = Number(req.headers.get("content-length") || "0");
+59:   if (contentLength > 8192) {
+60:     return reply({ error: "Request is too large." }, 413, origin);
+61:   }
+62: 
+63:   const authHeader = req.headers.get("Authorization") || "";
+64:   if (!authHeader.startsWith("Bearer ")) {
+65:     return reply({ error: "Please sign in before submitting an order." }, 401, origin);
+66:   }
+67: 
+68:   let input: Record<string, unknown>;
+69: 
+70:   try {
+71:     const raw = await req.text();
+72:     if (raw.length > 8192) {
+73:       return reply({ error: "Request is too large." }, 413, origin);
+74:     }
+75:     input = JSON.parse(raw);
+76:   } catch {
+77:     return reply({ error: "Invalid request." }, 400, origin);
+78:   }
+79: 
+80:   const authClient = createClient(url, publishableKey, {
+81:     global: { headers: { Authorization: authHeader } },
+82:     auth: { persistSession: false, autoRefreshToken: false },
+83:   });
+84: 
+85:   const {
+86:     data: { user },
+87:     error: authError,
+88:   } = await authClient.auth.getUser();
+89: 
+90:   if (authError || !user) {
+91:     return reply({ error: "Your session is invalid. Please sign in again." }, 401, origin);
+92:   }
+93: 
+94:   // Email/password authentication; phone OTP is not required.
+95:   if (!user.email) {
+96:     return reply({ error: "A valid signed-in customer account is required." }, 403, origin);
+97:   }
+98: 
+99:   const allowedTypes = new Set([
+100:     "recharge",
+101:     "sim",
+102:     "phone",
+103:     "emi",
+104:     "support",
+105:   ]);
+106: 
+107:   const orderType = String(input.order_type || "support");
+108:   const summary = String(input.item_summary || "").trim();
+109:   const customerName = String(input.customer_name || "").trim();
+110:   const customerPhone = String(input.customer_phone || "")
+111:     .replace(/\D/g, "")
+112:     .slice(-10);
+113: 
+114:   const amount =
+115:     input.amount === undefined || input.amount === null || input.amount === ""
+116:       ? 0
+117:       : Number(input.amount);
+118: 
+119:   if (
+120:     !allowedTypes.has(orderType) ||
+121:     !summary ||
+122:     summary.length > 1500 ||
+123:     customerName.length > 100 ||
+124:     !/^[6-9]\d{9}$/.test(customerPhone) ||
+125:     !Number.isFinite(amount) ||
+126:     amount < 0 ||
+127:     amount > 10000000
+128:   ) {
+129:     return reply({ error: "Please check the order details and try again." }, 400, origin);
+130:   }
+131: 
+132:   const adminClient = createClient(url, secretKey, {
+133:     auth: { persistSession: false, autoRefreshToken: false },
+134:   });
+135: 
+136:   const cutoff = new Date(Date.now() - 10 * 60 * 1000).toISOString();
+137: 
+138:   const { error: attemptError } = await adminClient
+139:     .from("order_request_attempts")
+140:     .insert({ user_id: user.id });
+141: 
+142:   if (attemptError) {
+143:     return reply({ error: "Order service is temporarily unavailable." }, 503, origin);
+144:   }
+145: 
+146:   const { count, error: countError } = await adminClient
+147:     .from("order_request_attempts")
+148:     .select("id", { count: "exact", head: true })
+149:     .eq("user_id", user.id)
+150:     .gte("created_at", cutoff);
+151: 
+152:   if (countError) {
+153:     return reply({ error: "Order service is temporarily unavailable." }, 503, origin);
+154:   }
+155: 
+156:   if ((count || 0) > 5) {
+157:     return reply({
+158:       error: "Too many requests. Please wait a few minutes and try again.",
+159:     }, 429, origin);
+160:   }
+161: 
+162:   const reference = `TAJ-${crypto.randomUUID()
+163:     .replaceAll("-", "")
+164:     .slice(0, 12)
+165:     .toUpperCase()}`;
+166: 
+167:   const trackingCode = "TAJ-" + reference.replace(/-/g, "").slice(0, 16).toUpperCase();
+168: 
+169:   const { data, error } = await adminClient
+170:     .from("shop_orders")
+171:     .insert({
+172:       public_reference: reference,
+173:       tracking_code: trackingCode,
+174:       order_type: orderType,
+175:       status: "pending",
+176:       customer_user_id: user.id,
+177:       customer_email: user.email,
+178:       customer_name: customerName || null,
+179:       customer_phone: customerPhone,
+180:       item_summary: summary,
+181:       amount,
+182:     })
+183:     .select("id, public_reference, order_type, status, created_at")
+184:     .single();
+185: 
+186:   if (error || !data) {
+187:     return reply({ error: "Could not save your request. Please try again." }, 400, origin);
+188:   }
+189: 
+190:   return reply({ order: data }, 201, origin);
+191: });
+
+======================== STOREFRONT SCRIPT TAGS ========================
+<script src="assets/js/config.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/core.js"></script>
+<script src="assets/js/views.js"></script>
+<script src="assets/js/admin.js"></script>
+<script src="assets/js/app.js"></script>
+
+======================== PRODUCTION CONFIG FLAGS ========================
+ },
+  highlights: [
+    { label: "Major mobile operators", note: "Airtel • Jio only" },
+    { label: "Local shop assistance", note: "Mirbazar" },
+    { label: "Order desk", note: "+91 77808 12646" },
+    { label: "Shop owner", note: "+91 97978 16686" }
+  ],
+  policies: {
+    sim: "New SIM, replacement and porting requests are enquiries only. Final issuance and activation require verification through the operator's authorised KYC process. Never send Aadhaar, OTPs or identity documents in ordinary WhatsApp messages.",
+    recharge: "Recharge requests submitted to this demo are pending shop processing. A request is not a completed recharge until confirmed by the operator or an authorised recharge provider.",
+    phone: "Product availability, final price, delivery and manufacturer warranty are confirmed by the shop before payment.",
+    emi: "EMI availability and approval are subject to the finance provider's terms and verification.",
+    exchange: "Exchange eligibility and value are confirmed by the shop after inspection.",
+    refund: "Refund eligibility and timelines are confirmed by the shop and the applicable payment provider."
+  },
+  documents: {
+    sim: ["Bring original, valid identity and address proof for the operator's authorised KYC process. Do not upload or WhatsApp identity documents here."],
+    emi: ["Finance provider requirements will be explained through its authorised process."]
+  },
+  departments: [
+    { name: "Admin / Order desk", phone: "+91 77808 12646", note: "Orders and website enquiries" },
+    { name: "Shop owner", phone: "+91 97978 16686", note: "Shop owner and customer assistance" }
+  ]
+};
+
+// V10 deployment safety switch: demo browser-only admin/accounts are disabled until a hosted auth backend is connected.
+window.TAJ_PRODUCTION_MODE = true;
