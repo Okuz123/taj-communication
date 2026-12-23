@@ -200,3 +200,34 @@ button:focus-visible,.btn:focus-visible,.side-link:focus-visible,.quick:focus-vi
 .payment-qr-code{display:flex;justify-content:center;align-items:center;min-height:250px;padding:8px}
 .payment-qr-code img,.payment-qr-code canvas{max-width:100%;height:auto!important}
 .payment-open-app{display:flex;width:fit-content;max-width:100%;justify-content:center;align-items:center;padding:13px 20px!important;font-weight:850!important}
+
+/* Refined TAJ storefront and admin visual system */
+:root{--bg:#f6f7fb;--panel:#fff;--panel2:#f2f4f8;--line:#e1e5ee;--muted:#667085;--text:#182033;--purple:#5142c7;--blue:#2865d8;--cyan:#1687a8;--shadow:0 12px 34px rgba(24,32,51,.08)}
+html,body{background:#f6f7fb!important;color:#182033!important}
+body{background:radial-gradient(ellipse at 12% 0%,#eef0ff 0,transparent 34%),#f6f7fb!important;color:#182033!important}
+header.site-header,.admin-top,.footer{background:rgba(255,255,255,.94)!important;border-color:#e4e7ef!important}
+.site-header{box-shadow:0 4px 24px rgba(20,28,48,.05)}
+.navlinks a,.brand,.footer a,.footer p,.copyright{color:#182033!important}
+.brand-mark{background:linear-gradient(145deg,#171b2c,#4b46a8)!important;color:#fff!important;box-shadow:0 8px 20px #33346b28!important}
+.panel,.stat,.product-card,.service-card,.admin-card,.login-card{border:1px solid #e5e8f0!important;border-radius:18px!important;box-shadow:0 8px 26px rgba(22,30,50,.055)!important}
+.panel{background:#fff!important;color:#182033!important}
+.stat{background:linear-gradient(145deg,#fff,#f8f9fd)!important}
+.page-title h1,.section-head h2{letter-spacing:-.035em}
+button,.btn{border-radius:11px;transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
+button:hover,.btn:hover{transform:translateY(-1px);box-shadow:0 7px 18px rgba(41,53,91,.12)}
+button.primary,.btn.primary,.primary{background:linear-gradient(110deg,#5142c7,#2865d8)!important;color:#fff!important;border:0!important}
+.outline{background:#fff!important;border:1px solid #d9deea!important;color:#303a52!important}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px solid rgba(81,66,199,.22)!important;outline-offset:2px}
+.side-link{border-radius:11px!important;margin:3px 8px;width:calc(100% - 16px);transition:background .16s ease,color .16s ease}
+.side-link.active{background:linear-gradient(100deg,#5142c7,#315fc8)!important;color:#fff!important;box-shadow:0 7px 18px #5142c733}
+.table-wrap{border:1px solid #e5e8f0;border-radius:14px;overflow:auto;background:#fff}
+table th{background:#f4f6fb;color:#46516a}
+table td,table th{border-color:#edf0f5}
+.payment-admin-setup,.payment-customer-card{border:1px solid #dfe3f1!important;background:linear-gradient(145deg,#fff 0%,#f8f9ff 65%,#f1f8ff 100%)!important;box-shadow:0 12px 34px rgba(45,54,95,.08)!important}
+.merchant-qr-editor{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:14px;border:1px dashed #c8cfe0;border-radius:14px;background:#fafbff}
+.merchant-qr-editor img{width:170px;height:170px;object-fit:contain;background:#fff;border:1px solid #e2e6ef;border-radius:12px;padding:8px}
+.merchant-qr-empty{width:170px;min-height:120px;display:grid;place-items:center;text-align:center;padding:15px;border:1px dashed #cbd2e2;border-radius:12px;color:#667085;font-size:13px}
+.merchant-qr-customer{margin-top:16px;padding:14px;border:1px solid #e2e6ef;border-radius:14px;background:#fff}
+.merchant-qr-customer img{display:block;width:min(100%,260px);height:auto;max-height:300px;object-fit:contain;margin:10px auto}
+.payment-qr-wrap{border-color:#e2e6ef!important;box-shadow:0 5px 18px rgba(20,30,55,.05)}
+@media(max-width:700px){.merchant-qr-editor{align-items:flex-start}.payment-panel-head{align-items:flex-start}.payment-admin-setup{padding:15px!important}}
