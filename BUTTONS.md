@@ -431,3 +431,13 @@ Security and integration notes
 - Shop-counter and cash-on-delivery selections are recorded and shown in the admin Orders list. COD eligibility for digital services such as recharge/SIM is subject to shop confirmation; it is not automatically promised.
 - Order details show preferred payment, preferred amount and confirmed payable amount separately to avoid confusing an estimate with the final amount.
 - Existing payment review remains manual; a customer preference or proof submission does not mark an order paid.
+
+
+## Operator recharge catalogue and payment handoff (2026-12-23)
+
+- Storefront recharge form collects customer name/contact, operator (Jio, Airtel, Vi or BSNL), prepaid/postpaid type, recharge mobile number, a shop-published plan and payment preference.
+- Selecting a published plan fills the order amount and plan details. Choosing Online UPI and continuing through the signed-in customer flow opens the existing order-specific UPI checkout when the shop has enabled UPI. The checkout shows the dynamic QR, payee/VPA, generic UPI-app handoff and proof submission controls.
+- SIM / Recharge in admin now includes a shop-managed plan catalogue. Admins can publish operator, type, plan name, price, validity and benefit notes, and remove plans. The storefront reads active plans from the existing site_settings table; no new database tables or RLS policies are created.
+- The recharge form includes a WhatsApp request action that composes the customer/operator/number/plan/payment details for the shop's existing WhatsApp contact. This opens WhatsApp; it does not send a message automatically or execute a recharge.
+- Jio, Airtel, Vi and BSNL are available as operator choices, but live operator plan APIs and recharge execution are not connected. The catalogue is empty until the shop publishes verified current offers. Do not represent unverified plans, prices, benefits or availability as live. A recharge remains a shop-handled request, not an automatic operator transaction.
+- Verification performed: JavaScript syntax and source-level control checks. No live customer/admin browser test, actual UPI payment, WhatsApp send, operator recharge or Cloudflare deployment is claimed.
