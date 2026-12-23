@@ -248,3 +248,42 @@ It is an implementation handover, not runnable application code. Some labels are
 - Admin access is denied unless the signed-in identity passes the existing `taj_is_admin` database function.
 - The admin dashboard uses live order, product, customer and alert records. The revenue tile is based only on records explicitly marked paid / paid-at-counter; request amounts are not treated as revenue.
 - Coupon validation, payment gateway checkout/refunds, platform backup/restore controls, and external recharge/SIM/EMI execution are not implemented by the retained schema or this static frontend. Those actions remain enquiries or manual admin records.
+
+
+---
+
+## 8. Current-source button audit (2026-12-23)
+
+This section supersedes the historical inventory above when deciding what is present in the current redesign. The historical sections describe an older source snapshot and must not be read as proof that those controls still exist.
+
+### Verified in current source
+
+**Storefront (index.html and assets/js/storefront.js)**
+- Header navigation: Home, Mobiles, Recharge, SIM, EMI, Offers and Support anchors.
+- Search icon focuses the product search field; cart icon opens the support enquiry.
+- Customer account opens sign-in; customer form supports account creation, sign-in and password-reset email; Sign out calls the customer logout function and updates the header controls.
+- Mobile menu toggles the compact navigation links.
+- Shop Now and Explore Offers navigate to their page sections.
+- Service cards open the corresponding phone, recharge, SIM, EMI or support enquiry form.
+- Product Enquire and Details both open a product-specific enquiry (Details is not a separate product-detail page).
+- Request tracking searches only the signed-in customer's orders.
+- Enquiry submission requires customer sign-in and creates an order/enquiry record; it is not a completed recharge, SIM activation, EMI approval or payment.
+- Design, announcement, popup text and maintenance message are loaded from existing site settings where configured.
+
+**Admin (admin.html and assets/js/admin.js)**
+- Admin sign-in is protected by Supabase authentication and the admin-role check; Forgot password requests password recovery.
+- Sidebar modules: Dashboard, Orders, Customers, Products, Design & Layout, Offers & Coupons, Notifications, Payments, EMI Management, SIM / Recharge, Support inbox, Reports, Security, Recycle bin, Exports & backups and Settings.
+- Sidebar toggle, module navigation and sign out are present.
+- Current modules expose their implemented actions: refresh, order edit/status save, private reply, order soft-delete/restore, customer block/unblock, product add/edit/save, design/offer/maintenance save, customer notice, mark alert read, payment review/manual payment record, security diagnostic and CSV exports.
+
+### Not present in the retained current implementation
+
+The following items appear in the historical inventory but are not current working controls/pages in the retained redesign: a full cart/checkout, public order-history/messages/alerts centre, operator/plan selector and live recharge, new-SIM activation, EMI application/approval, receipt/PDF generation, WhatsApp submission from every enquiry, customer-facing saved notes, language selector, social profile controls, product brand-filter chips, FAQ accordion, password visibility toggle, admin version library, order assignment/transfer, customer-account deletion, bulk archive purge, UPI checkout/payment gateway/refunds, PDF/JSON full-platform backup and restore, Google Search Console/trust/hosting tools. Do not display these as working features until their screens, backend permissions and handlers are implemented and tested.
+
+### Button colour and responsive styling
+
+The current stylesheet uses a coordinated purple/blue/cyan primary gradient, lavender secondary actions, blue-tinted outline actions, cyan icon controls, distinct active admin navigation, and optional red/green danger/success variants. Focus outlines and touch-friendly button heights are included. CSS styling does not itself add missing features or prove that an action's backend succeeds.
+
+### Verification limits
+
+This is a source-code audit, not a live browser/device test. Every action still needs end-to-end verification with valid customer/admin test accounts and representative records at desktop, tablet and phone widths. Payment, recharge, SIM, EMI and backup limitations above remain in force.
