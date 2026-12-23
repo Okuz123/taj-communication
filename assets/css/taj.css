@@ -131,3 +131,14 @@ button.primary,.btn.primary,.gold{background:linear-gradient(110deg,#713cff,#286
 button.primary:hover,.btn.primary:hover,.gold:hover{box-shadow:0 0 0 2px #7655ff44,0 0 25px #5a67ff99!important}
 button:focus-visible,.btn:focus-visible,.side-link:focus-visible,.quick:focus-visible{outline:3px solid #1687ff!important;outline-offset:3px!important}
 @media(max-width:520px){button,.btn,.quick,.side-link{min-height:44px}.nav-actions button{min-height:42px}}
+
+
+/* Brand directory and footer action colours */
+.brands{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.brand-chip{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:12px 16px!important;min-height:54px!important;border-radius:15px!important;background:linear-gradient(135deg,#fff,#f0edff)!important;border:1px solid #c9baff!important;color:#35266f!important;font-weight:750!important;cursor:pointer}
+.brand-chip img{width:25px;height:25px;object-fit:contain}
+.brand-chip.active{background:linear-gradient(110deg,#713cff,#2869ed 65%,#08a9ce)!important;color:#fff!important;border-color:#6849e7!important;box-shadow:0 6px 18px #673bff55!important}
+.footer-grid a{display:inline-flex;align-items:center;width:max-content;max-width:100%;margin:5px 0;padding:8px 12px;border-radius:10px;background:linear-gradient(120deg,#eee9ff,#e4f5ff);border:1px solid #c9d6ff;color:#45339a!important;font-weight:650;text-decoration:none;transition:transform .18s ease,box-shadow .18s ease}
+.footer-grid a:hover{transform:translateY(-2px);box-shadow:0 5px 15px #456bdb33;background:linear-gradient(120deg,#e4dcff,#d9f4ff)}
+.copyright a{display:inline-flex;padding:7px 11px;border-radius:9px;background:linear-gradient(120deg,#e9e2ff,#dff4ff);border:1px solid #c7d5ff;color:#3d348d!important;font-weight:700;text-decoration:none}
+@media(max-width:520px){.brand-chip{flex:1 1 calc(50% - 8px);min-width:0}.footer-grid a{min-height:40px}}
