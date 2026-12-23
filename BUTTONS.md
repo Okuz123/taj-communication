@@ -409,3 +409,14 @@ Security and integration notes
 - UPI QR/intent is a direct UPI payment instruction, not a hosted payment gateway. PhonePe, Paytm, Google Pay, BHIM and other compatible apps are reached through the standard UPI intent/app chooser; app availability and handoff vary by device/browser.
 - Hosted payment gateway redirect, server-side signature verification, webhook/callback reconciliation, refunds and automatic payment confirmation require a verified merchant account and provider integration. A responsible adult/shop owner should configure the merchant VPA and any gateway account.
 - Screenshot and UTR are customer-submitted claims, not independent proof of settlement. Admin must verify the actual credit before marking paid.
+
+
+## Editable UPI QR and payment presentation update (2026-12-23)
+
+- Admin Payments & UPI now supports uploading/replacing the shop's own QR image, previewing it before save, and removing the saved QR image.
+- Accepted QR uploads: PNG, JPG or WEBP up to 4 MB. The browser resizes and compresses the image before saving it in the existing admin-managed `site_settings.payment_config` setting; no new table, bucket, schema or RLS policy is required.
+- Customer checkout displays both the uploaded shop QR and the order-specific dynamic QR. The dynamic QR contains the confirmed order amount; a static merchant QR may require the customer to enter/check the amount in their UPI app.
+- Existing generic UPI-app handoff, UPI ID, payee name, customer instructions, UTR and proof screenshot submission, and admin review remain available.
+- The storefront and admin visual system received a responsive design pass: clearer surfaces, consistent action styles, stronger focus states, refined tables/cards, improved payment panels and QR image presentation.
+- Hosted gateway checkout, provider callbacks, automatic settlement verification and refunds remain unconnected; the payment page explains this distinction. Customer-submitted UTR/screenshots are not automatically trusted or marked paid.
+- Source JavaScript syntax was checked before commit. No real payment was initiated and no browser/device end-to-end test or Pages deployment was confirmed.
