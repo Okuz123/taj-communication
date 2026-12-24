@@ -27,9 +27,20 @@ function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&l
 $("#flowForm").addEventListener("submit",async e=>{e.preventDefault();pendingFlow=Object.fromEntries(new FormData(e.currentTarget));pendingFlow.order_type=flowType;if(flowType==="recharge"){const p=selectedRechargePlan(),num=String(pendingFlow.recharge_number||"").replace(/\D/g,"");if(!/^[6-9]\d{9}$/.test(num)){toast("Enter a valid 10-digit number to recharge.");return}if(!pendingFlow.recharge_operator){toast("Choose your mobile operator.");return}if(!p){toast("Choose a current shop plan or send your request on WhatsApp.");return}pendingFlow.amount=Number(p.amount);pendingFlow.item_summary="Recharge "+pendingFlow.recharge_operator+" "+pendingFlow.recharge_type+" for "+num+" · "+p.name+" · "+money(p.amount);pendingFlow.details={recharge_operator:pendingFlow.recharge_operator,recharge_type:pendingFlow.recharge_type,recharge_number:num,recharge_plan_id:p.id,recharge_plan_name:p.name,recharge_plan_validity:p.validity||"",recharge_plan_benefits:p.benefits||""}}else{pendingFlow.item_summary=pendingFlow.summary;pendingFlow.amount=Number(pendingFlow.amount||0)}delete pendingFlow.summary;delete pendingFlow.email;try{const session=await TAJ_AUTH.session();if(!session){closeModal("flowModal");openCustomer();$("#customerMessage").textContent="Sign in or create an account to submit this request. After sign-in, your recharge request will continue.";toast("Please sign in to continue.");return}await submitFlow()}catch(err){toast(err.message||"Could not submit enquiry.")}});
 
 window.orderWhatsAppUrl=function(order){
- const d=order.order_details||order.details||{};
- const lines=["TAJ COMMUNICATION — Order / Request","Order ID: "+order.id,"Reference: "+(order.public_reference||"Pending"),"Customer: "+(order.customer_name||"—"),"Phone: "+(order.customer_phone||"—"),"Service: "+(order.order_type||"—"),"Details: "+(order.item_summary||"—"),"Amount: ₹"+(order.amount??"To be confirmed"),"Status: "+(order.status||"pending"),"Submitted: "+(order.created_at?new Date(order.created_at).toLocaleString():"—"),"Form details: "+JSON.stringify(d,null,2),"Please confirm receipt and next steps."];
- return "https://wa.me/917780812646?text="+encodeURIComponent(lines.join("\n"));
+ const details=order.order_details||order.details||{};
+ const humanize=key=>String(key).replace(/_/g," ").replace(/\b\w/g,ch=>ch.toUpperCase());
+ const excluded=new Set(["source","payment_preference","customer_preferred_amount","created_at","updated_at","status","amount","order_id","id"]);
+ const cleanValue=value=>{
+  if(value===null||value===undefined||value==="")return "";
+  if(Array.isArray(value))return value.map(cleanValue).filter(Boolean).join(", ");
+  if(typeof value==="object")return Object.entries(value).filter(([k,v])=>!excluded.has(String(k).toLowerCase())&&v!==null&&v!==undefined&&v!=="").map(([k,v])=>humanize(k)+": "+cleanValue(v)).join("\n");
+  return String(value);
+ };
+ const lines=["*TAJ COMMUNICATION — Order Request*","Order number: "+(order.public_reference||"Pending"),"Customer: "+(order.customer_name||"—"),"Contact number: "+(order.customer_phone||"—"),"Request type: "+humanize(order.order_type||"service"),"Request details: "+(order.item_summary||"—")];
+ const extra=cleanValue(details);
+ if(extra)lines.push("Additional details:\n"+extra);
+ lines.push("Please confirm my request and let me know the next steps.");
+ return "https://wa.me/917780812646?text="+encodeURIComponent(lines.join("\n\n"));
 };
 window.sendOrderToWhatsApp=function(id){
  const order=(window.customerOrders||[]).find(o=>o.id===id);
