@@ -307,3 +307,37 @@ body.theme-green .brand-mark,body.theme-green .service-icon,body.theme-green .pr
 body.theme-green .eyebrow{background:#eaf8f1;border-color:#c8ecd9;color:#087e62}
 body.pattern-gradient .service-card,body.pattern-gradient .product-card{background:linear-gradient(145deg,#fff,#fff6f3);border-color:#f4ded9}
 body.pattern-minimal .service-card,body.pattern-minimal .product-card,body.pattern-minimal .panel{box-shadow:none;border-radius:12px}
+
+/* Repair pass: consistent marks, readable notice, compact mobile controls */
+.brand-mark{display:grid;place-items:center;flex:0 0 48px}
+.brand-mark svg{width:28px;height:28px;display:block}
+.taj-btn-icon{display:inline-flex;align-items:center;justify-content:center;min-width:1.15em;margin-right:.42em;font:700 1em/1 system-ui;color:currentColor;vertical-align:-.06em}
+button .taj-btn-icon,.btn .taj-btn-icon{pointer-events:none}
+#announcementBar{background:#fff7e8!important;color:#73430b!important;border:1px solid #f3d39c!important;font-weight:650}
+#announcementBar:not(.hidden){margin-bottom:0}
+@media(max-width:640px){
+ .site-header .nav{gap:8px;flex-wrap:nowrap}
+ .site-header .brand{flex:1;min-width:0}
+ .site-header .brand-mark{width:42px;height:42px;flex-basis:42px}
+ .site-header .brand>span:last-child{font-size:17px}
+ .site-header .brand small{font-size:9px;letter-spacing:.14em}
+ .nav-actions{gap:6px;flex:0 0 auto}
+ .nav-actions .primary{max-width:112px;white-space:nowrap}
+ .nav-actions .outline{padding:8px 9px;font-size:11px;white-space:nowrap}
+ .mobile-menu{width:40px;height:40px;flex:0 0 40px}
+ .app-bottom-nav{padding:6px 4px}
+ .app-bottom-nav a,.app-bottom-nav button{min-width:0;min-height:54px;font-size:11px}
+ .app-bottom-nav .taj-btn-icon{margin:0 0 2px;font-size:18px}
+ .app-bottom-nav a span:not(.taj-btn-icon),.app-bottom-nav button span:not(.taj-btn-icon){font-size:0}
+ .app-shortcut{min-height:110px}
+}
+.admin-body .table-wrap{overflow-x:auto}
+.admin-body table{min-width:640px}
+.admin-body .table-wrap th{position:sticky;top:0;background:#f7f8fc;z-index:1}
+.admin-body .page-title{gap:12px;align-items:flex-start}
+.admin-body .panel h3{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.order-history{display:grid;gap:10px;margin-top:14px}
+.order-history-item{border:1px solid #e4e8ef;border-radius:12px;padding:12px;background:#fbfcff}
+.order-history-item time{display:block;color:#697589;font-size:12px;margin-bottom:5px}
+.team-admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:640px){.team-admin-grid{grid-template-columns:1fr}.admin-top{gap:8px}.admin-top>div{min-width:0}.admin-content{padding:14px}}
