@@ -353,3 +353,11 @@ button .taj-btn-icon,.btn .taj-btn-icon{pointer-events:none}
 
 .account-actions{gap:8px}.account-actions button{min-height:44px}.customer-order-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 @media(max-width:640px){.account-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.account-actions button{width:100%;font-size:12px;padding:10px 7px}.customer-order-actions button{flex:1 1 100%}}
+
+/* Customer account clarity and readable contact controls */
+#accountProfile{padding:20px;background:linear-gradient(135deg,#fff,#f5f7ff);border:1px solid #e2e7f0;border-radius:18px;box-shadow:0 8px 24px #263b6410}
+#accountProfile h3{margin:0 0 12px;color:#1c2940}
+#accountProfile p{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0;padding:9px 0;border-bottom:1px solid #edf0f5;color:#46536a}
+#accountProfile p:last-child{border-bottom:0}
+#accountContent>.panel{border-radius:16px}
+@media(max-width:600px){#accountProfile{padding:15px}#accountProfile p{display:block}#accountProfile p b{display:block;margin-bottom:3px}}
