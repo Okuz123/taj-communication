@@ -249,6 +249,7 @@
     async logout(){const result=await auth.signOut();if(result.error)throw result.error;},
     async resetPassword(email){return auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});},
     async completePasswordReset(password){const token=auth.recoveryToken();if(!token)throw new Error("Reset link is missing or expired. Request a new password-reset email.");const result=await auth.updatePassword(password,token);try{history.replaceState(null,"",location.pathname+location.search+"#/login");}catch(_){}return result.data;},
+    async completeInvitePassword(password,token){if(!token)throw new Error("Invitation link is missing or expired. Ask the main admin to send a new invitation.");const result=await auth.updatePassword(password,token);return result.data;},
     async session(){const result=await auth.getSession();return result.data.session;},
     async profile(){const s=await this.session();if(!s)return null;const r=await db.from("customer_profiles").select("*").eq("user_id",s.user.id).maybeSingle();if(r.error)throw r.error;return r.data;}
   };
