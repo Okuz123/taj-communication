@@ -72,12 +72,12 @@ Deno.serve(async(req:Request)=>{
         if(profileError) throw profileError;
         const {error:auditError}=await service.from("admin_audit_logs").insert({
           actor_user_id:actor.id,
-          action:admin?"admin_whatsapp_opened":"customer_whatsapp_opened",
+          action:admin?"admin_whatsapp_clicked":"customer_whatsapp_clicked",
           target_type:order?"order":"whatsapp_contact",
           target_id:order?order.id:actor.id,
           details:{
             channel:"whatsapp",
-            event:"opened",
+            event:"click",
             customer_name:order?.customer_name||profile?.display_name||null,
             customer_email:order?.customer_email||profile?.email||null,
             customer_phone:order?.customer_phone||profile?.phone||null,
@@ -85,7 +85,7 @@ Deno.serve(async(req:Request)=>{
           }
         });
         if(auditError) throw auditError;
-        return reply(origin,200,{ok:true,tracked:true,event:"whatsapp_opened"});
+        return reply(origin,200,{ok:true,tracked:true,event:"whatsapp_click_recorded"});
       }
       if(action!=="delete_order") return reply(origin,400,{error:"Invalid administrator action."});
       const id=String(input.order_id||"");
