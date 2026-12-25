@@ -53,11 +53,9 @@ Deno.serve(async(req:Request)=>{
       const actor=userData.user;
       if(userError||!actor) return reply(origin,401,{error:"Your administrator session is invalid. Sign in again."});
       const {data:isAdmin,error:adminError}=await caller.rpc("taj_is_admin");
-      if(adminError||isAdmin!==true) return reply(origin,403,{error:"Only an authorised administrator can permanently delete recycled orders."});
+      const admin=!adminError && isAdmin===true;
       const action=String(input.action||"");
       if(action==="log_whatsapp_contact") {
-        const {data:isAdmin,error:roleError}=await caller.rpc("taj_is_admin");
-        const admin=!roleError && isAdmin===true;
         const requestedOrder=String(input.order_id||"").trim();
         let order:any=null;
         if(requestedOrder) {
@@ -87,12 +85,15 @@ Deno.serve(async(req:Request)=>{
         if(auditError) throw auditError;
         return reply(origin,200,{ok:true,tracked:true,event:"whatsapp_click_recorded"});
       }
+      if(!admin) return reply(origin,403,{error:"Only an authorised administrator can permanently delete recycled orders."});
       if(action!=="delete_order") return reply(origin,400,{error:"Invalid administrator action."});
       const id=String(input.order_id||"");
       if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) return reply(origin,400,{error:"A valid order ID is required."});
       const {data:order,error:orderError}=await service.from("shop_orders").select("id,deleted_at,public_reference").eq("id",id).maybeSingle();
       if(orderError) throw orderError;
       if(!order||!order.deleted_at) return reply(origin,404,{error:"Only orders in the Recycle Bin can be permanently deleted."});
+      const {error:alertError}=await service.from("admin_alerts").delete().eq("order_id",id);
+      if(alertError) throw new Error("Could not clear linked admin alerts: "+alertError.message);
       const {data:proofs,error:proofError}=await service.from("payment_submissions").select("proof_path").eq("order_id",id);
       if(proofError) throw proofError;
       await removeProofFiles(service,(proofs||[]).map((x:any)=>x.proof_path));
