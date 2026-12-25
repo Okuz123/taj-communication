@@ -273,11 +273,23 @@ async function superAdminPage(host){
  '<section class="panel" style="margin-top:14px"><h3>Recent admin audit events</h3>'+table(audit.slice(0,25),[["When",r=>new Date(r.created_at).toLocaleString()],["Action",r=>esc(r.action)],["Target",r=>esc(r.target_type+" · "+r.target_id)],["Details",r=>esc(JSON.stringify(r.details||{}))]])+'</section>';
 }
 async function securityPage(host){host.innerHTML=title("Security","Check the authenticated admin security-report endpoint.")+'<section class="panel"><h3>Connection checks</h3><div id="securityResult" class="notice">Ready to run the authenticated diagnostic.</div><button class="primary" id="runSecurity" style="margin-top:14px">Run security diagnostic</button><p class="muted small">The check verifies your signed-in admin session and Edge Function path. It does not perform penetration testing.</p></section>';$("#runSecurity").onclick=async()=>{const box=$("#securityResult");box.textContent="Running…";try{const s=await TAJ_AUTH.session();const response=await fetch(window.TAJ_SUPABASE_URL+"/functions/v1/security-report",{method:"POST",headers:{"Content-Type":"application/json","apikey":window.TAJ_SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+s.access_token},body:JSON.stringify({mode:"diagnostic"})});const data=await response.json();if(!response.ok)throw new Error(data.error||"Diagnostic failed");box.textContent="✓ Admin session and security-report endpoint verified."}catch(e){box.textContent="Diagnostic could not complete: "+e.message}}}
+window.viewOrderDetails=async id=>{
+ const o=(await rows("shop_orders","*",{eq:{id},limit:1}))[0];
+ if(!o){toast("Order not found or no longer available.");return;}
+ cache.orders=[o,...cache.orders.filter(x=>x.id!==o.id)];activeOrderId=o.id;
+ openForm("Order details "+(o.public_reference||"TAJ request"),
+  '<div class="toolbar"><span class="muted small">'+esc(o.order_type||"Request")+' · '+esc(o.status||"unknown")+' · '+(o.deleted_at?"In recycle bin":"Active order")+'</span><button type="button" class="outline" id="viewOrderWhatsApp">WhatsApp customer</button>'+(o.deleted_at?'<button type="button" id="restoreOrderFromView">Restore order</button>':'<button type="button" class="outline" id="editOrderFromView">Edit order</button>')+'</div>');
+ $("#viewOrderWhatsApp").onclick=()=>adminWhatsAppCustomer(o.id);
+ if(o.deleted_at)$("#restoreOrderFromView").onclick=async()=>{await restoreOrder(o.id);closeRecord();};
+ else $("#editOrderFromView").onclick=()=>editOrder(o.id);
+ await appendOrderHistory(o.id);await appendOrderContext(o);
+};
 async function recyclePage(host){
  const data=await rows("shop_orders","*",{order:"deleted_at",ascending:false,limit:5000});const deleted=data.filter(o=>o.deleted_at);
  host.innerHTML=title("Recycle bin","Orders remain recoverable for 30 days. Expired orders are automatically purged daily.")+
  '<div class="notice">Automatic cleanup runs daily at 02:15 UTC. You may restore an order or permanently delete it now. Permanent deletion also removes its linked payment submissions, messages and order history.</div>'+
- table(deleted,[["Reference",r=>esc(r.public_reference)],["Customer",r=>esc(r.customer_name)],["Deleted",r=>new Date(r.deleted_at).toLocaleString()],["Auto-delete",r=>new Date(new Date(r.deleted_at).getTime()+30*86400000).toLocaleString()],["Action",r=>'<button data-restore-id="'+r.id+'">Restore</button> <button class="danger" data-purge-id="'+r.id+'">Delete permanently</button>']]);
+ table(deleted,[["Reference",r=>esc(r.public_reference)],["Customer",r=>esc(r.customer_name)],["Deleted",r=>new Date(r.deleted_at).toLocaleString()],["Auto-delete",r=>new Date(new Date(r.deleted_at).getTime()+30*86400000).toLocaleString()],["Action",r=>'<button class="outline" data-view-id="'+r.id+'">View details</button> <button data-restore-id="'+r.id+'">Restore</button> <button class="danger" data-purge-id="'+r.id+'">Delete permanently</button>']]);
+ host.querySelectorAll("[data-view-id]").forEach(b=>b.addEventListener("click",()=>viewOrderDetails(b.dataset.viewId)));
  host.querySelectorAll("[data-restore-id]").forEach(b=>b.addEventListener("click",()=>restoreOrder(b.dataset.restoreId)));
  host.querySelectorAll("[data-purge-id]").forEach(b=>b.addEventListener("click",()=>permanentlyDeleteOrder(b.dataset.purgeId)));
 }
