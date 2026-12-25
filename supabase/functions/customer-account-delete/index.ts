@@ -103,6 +103,7 @@ Deno.serve(async (req: Request) => {
     const {data:ownedObjects,error:ownedError} = await caller.rpc("taj_admin_customer_storage_objects",{p_user_id:targetId});
     if (ownedError) throw ownedError;
     const stagedObjects: Array<{bucket:string,source:string,destination:string}> = [];
+    let proofReferencesUpdated = false;
     try {
       for (const object of (ownedObjects || []) as Array<{bucket_id:string,name:string}>) {
         const bucket = String(object.bucket_id || "");
@@ -120,17 +121,21 @@ Deno.serve(async (req: Request) => {
         const {error:pathError} = await service.from("payment_submissions").update({proof_path:item.destination}).eq("proof_path",item.source);
         if (pathError) throw new Error("A payment-proof reference could not be updated. The account was not deleted.");
       }
+      proofReferencesUpdated = true;
 
-      // Remove original owner-bound objects only after all copies and references are ready.
+      // If storage removal partially fails, keep the new copies and their references.
+      // Rolling them back could point a payment record at an original already removed.
       for (const item of stagedObjects) {
         const {error:removeError} = await service.storage.from(item.bucket).remove([item.source]);
-        if (removeError) throw new Error("A customer-owned upload could not be re-homed. The account was not deleted.");
+        if (removeError) throw new Error("A customer-owned upload could not be fully re-homed. The copied files and payment references were preserved; retry account deletion after checking Storage.");
       }
     } catch (storageError) {
-      // Best-effort rollback: point proof references back to originals and discard staged copies.
-      for (const item of stagedObjects) {
-        await service.from("payment_submissions").update({proof_path:item.source}).eq("proof_path",item.destination);
-        await service.storage.from(item.bucket).remove([item.destination]);
+      if (!proofReferencesUpdated) {
+        // Originals are still present; safe to restore any references and discard staged copies.
+        for (const item of stagedObjects) {
+          await service.from("payment_submissions").update({proof_path:item.source}).eq("proof_path",item.destination);
+          await service.storage.from(item.bucket).remove([item.destination]);
+        }
       }
       throw storageError;
     }
