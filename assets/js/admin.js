@@ -43,7 +43,7 @@ async function ordersPage(host){const data=await rows("shop_orders","*",{order:"
 window.filterRows=(id,q)=>{const v=q.toLowerCase();document.querySelectorAll("#"+id+" tbody tr").forEach(tr=>tr.style.display=tr.textContent.toLowerCase().includes(v)?"":"none")};
 window.filterStatus=()=>{const s=$("#orderStatus").value;document.querySelectorAll("#ordersTable tbody tr").forEach(tr=>tr.style.display=(!s||tr.cells[5]?.textContent.toLowerCase().includes(s))?"":"none")};
 
-async function trackAdminWhatsAppOpen(orderId){
+async function trackAdminWhatsAppClick(orderId){
  try{const session=await TAJ_AUTH.session();if(!session?.access_token)return;await fetch(window.TAJ_SUPABASE_URL+"/functions/v1/recycle-bin-admin",{method:"POST",headers:{"Content-Type":"application/json","apikey":window.TAJ_SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+session.access_token},body:JSON.stringify({action:"log_whatsapp_contact",order_id:orderId||undefined})});}catch(e){console.info("WhatsApp contact tracking unavailable.",e.message)}
 }
 window.adminWhatsAppCustomer=function(id){
@@ -53,7 +53,7 @@ window.adminWhatsAppCustomer=function(id){
  if(!phone){toast("This order has no customer mobile number.");return;}
  const target=phone.length===10?"91"+phone:phone;
  const msg=["Hello "+(o.customer_name||"customer")+", this is TAJ COMMUNICATION.","We are contacting you about order "+(o.public_reference||o.id)+".","Service: "+(o.order_type||"—"),"Details: "+(o.item_summary||"—"),"Current status: "+(o.status||"pending"),"Tracking: "+(o.tracking_code||"Not assigned"),"Please reply if you need assistance."].join("\n");
- window.open("https://wa.me/"+target+"?text="+encodeURIComponent(msg),"_blank","noopener");trackAdminWhatsAppOpen(id);
+ window.open("https://wa.me/"+target+"?text="+encodeURIComponent(msg),"_blank","noopener");trackAdminWhatsAppClick(id);
 };
 
 async function appendOrderHistory(orderId){
@@ -227,20 +227,20 @@ window.adminWhatsAppTrackedContact=function(phone,name){
  const target=digits.length===10?"91"+digits:digits;
  const msg="Hello "+(name||"customer")+", this is TAJ COMMUNICATION. We are following up on your WhatsApp contact request. How may we help?";
  window.open("https://wa.me/"+target+"?text="+encodeURIComponent(msg),"_blank","noopener");
- trackAdminWhatsAppOpen();
+ trackAdminWhatsAppClick();
 };
 async function whatsappEnquiriesPage(host){
  const [data,events]=await Promise.all([
   rows("shop_orders","*",{order:"created_at",ascending:false,limit:1000}),
-  rows("admin_audit_logs","*",{eq:{action:"customer_whatsapp_opened"},order:"created_at",ascending:false,limit:500})
+  rows("admin_audit_logs","*",{eq:{action:"customer_whatsapp_clicked"},order:"created_at",ascending:false,limit:500})
  ]);
  cache.orders=data;
  const items=data.filter(o=>o.order_type==="finance_enquiry"||o.order_details?.source==="whatsapp_enquiry"||o.order_details?.enquiry_channel==="whatsapp");
  const eventRows=events.map(e=>({id:e.id,created_at:e.created_at,details:e.details||{},target_id:e.target_id}));
- host.innerHTML=title("WhatsApp contacts & enquiries","Track customer WhatsApp launch events and saved enquiries. “Opened” means WhatsApp was opened from the site; it does not confirm that a message was sent.")+
+ host.innerHTML=title("WhatsApp contacts & enquiries","Track customer WhatsApp contact clicks and saved enquiries. A click means the customer selected a WhatsApp link; it does not confirm that WhatsApp opened or that a message was sent.")+
  '<section class="panel"><h3>Saved WhatsApp enquiries ('+items.length+')</h3>'+table(items,[["Reference",r=>esc(r.public_reference)],["Customer",r=>esc(r.customer_name)],["Phone",r=>esc(r.customer_phone)],["Brand / provider",r=>esc((r.order_details||r.details||{}).finance_provider||"General enquiry")],["Request",r=>esc(r.item_summary)],["Logged",r=>new Date(r.created_at).toLocaleString()],["Action",r=>'<button class="outline" onclick="adminWhatsAppCustomer(\''+r.id+'\')">Reply on WhatsApp</button> <button class="outline" onclick="editOrder(\''+r.id+'\')">View full order</button>']])+'</section>'+
- '<section class="panel" style="margin-top:14px"><h3>Customer WhatsApp opens ('+eventRows.length+')</h3>'+table(eventRows,[["Customer",r=>esc(r.details.customer_name||"Signed-in customer")],["Email",r=>esc(r.details.customer_email||"—")],["Phone",r=>esc(r.details.customer_phone||"—")],["Related order",r=>esc(r.details.order_reference||"General contact")],["Event",r=>"WhatsApp opened"],["Time",r=>new Date(r.created_at).toLocaleString()],["Action",r=>r.details.customer_phone?'<button class="outline" data-wa-phone="'+esc(r.details.customer_phone)+'" data-wa-name="'+esc(r.details.customer_name||"Customer")+'">Reply on WhatsApp</button>':"No phone saved"]])+'</section>'+
- '<p class="muted small">This log records the click/open event from the customer account. WhatsApp does not send delivery/read receipts back to this website, so message-sent status cannot be guaranteed.</p>';
+ '<section class="panel" style="margin-top:14px"><h3>Customer WhatsApp button clicks ('+eventRows.length+')</h3>'+table(eventRows,[["Customer",r=>esc(r.details.customer_name||"Signed-in customer")],["Email",r=>esc(r.details.customer_email||"—")],["Phone",r=>esc(r.details.customer_phone||"—")],["Related order",r=>esc(r.details.order_reference||"General contact")],["Event",r=>"WhatsApp button clicked"],["Time",r=>new Date(r.created_at).toLocaleString()],["Action",r=>r.details.customer_phone?'<button class="outline" data-wa-phone="'+esc(r.details.customer_phone)+'" data-wa-name="'+esc(r.details.customer_name||"Customer")+'">Reply on WhatsApp</button>':"No phone saved"]])+'</section>'+
+ '<p class="muted small">This log records a WhatsApp link click from the customer account. WhatsApp does not send delivery/read receipts back to this website, so message-sent status cannot be guaranteed.</p>';
  host.querySelectorAll("[data-wa-phone]").forEach(b=>b.addEventListener("click",()=>adminWhatsAppTrackedContact(b.dataset.waPhone,b.dataset.waName)));
 }
 async function superAdminPage(host){
