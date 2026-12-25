@@ -97,8 +97,7 @@ Deno.serve(async(req:Request)=>{
           const {data:order,error:orderError}=await service.from("shop_orders").select("id,deleted_at,public_reference,customer_name").eq("id",id).maybeSingle();
           if(orderError) throw orderError;
           if(!order||!order.deleted_at) throw new Error("Order is not in the Recycle Bin or was already deleted.");
-          const {error:alertError}=await service.from("admin_alerts").delete().eq("order_id",id);
-          if(alertError) throw new Error("Could not clear linked admin alerts: "+alertError.message);
+          // admin_alerts.order_id uses ON DELETE SET NULL; keep the alert record and let the FK clear its order link.
           const {data:proofRows,error:proofError}=await service.from("payment_submissions").select("proof_path").eq("order_id",id);
           if(proofError) cleanupWarnings.push({id,warning:"Payment proof paths could not be listed: "+proofError.message});
           const proofs=proofRows||[];
