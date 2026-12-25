@@ -430,7 +430,7 @@ button .taj-btn-icon,.btn .taj-btn-icon{pointer-events:none}
 .account-whatsapp-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 0 4px;padding:12px 14px;border:1px solid #dcefe5;border-radius:14px;background:linear-gradient(110deg,#f4fff8,#fff)}
 .account-whatsapp-row>span{font-size:13px;color:#5c6b61}
 .account-whatsapp-mini{display:inline-flex;align-items:center;gap:8px;border:1px solid #b9e2c8!important;border-radius:999px!important;background:#e9f9ef!important;color:#11763c!important;padding:7px 14px!important;font-weight:750}
-.account-whatsapp-mini span{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#159447;color:white;font-size:15px}
+.account-whatsapp-mini svg{display:block;width:22px;height:22px;flex:0 0 22px;color:#159447}
 .admin-body .admin-content .panel{transition:box-shadow .18s ease,border-color .18s ease}
 .admin-body .admin-content .panel:hover{border-color:#d7ddeb;box-shadow:0 10px 28px #18233b0d}
 .admin-body .page-title{background:linear-gradient(105deg,#fff 0%,#fff8f8 70%,#f5f7ff 100%);border:1px solid #eceef4;border-radius:16px;padding:16px 18px;margin-bottom:16px}
