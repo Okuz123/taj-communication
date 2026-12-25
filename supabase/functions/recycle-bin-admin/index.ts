@@ -110,7 +110,7 @@ Deno.serve(async(req:Request)=>{
           catch(error) { cleanupWarnings.push({id,warning:error instanceof Error?error.message:"Payment proof file cleanup failed."}); }
           const warnings=cleanupWarnings.filter(x=>x.id===id).map(x=>x.warning);
           const {error:auditError}=await service.from("admin_audit_logs").insert({actor_user_id:actor.id,action:"order_permanently_deleted",target_type:"order",target_id:id,details:{source:"recycle_bin",manual:true,public_reference:order.public_reference,customer_name:order.customer_name,payment_proof_paths_found:proofs.length,cleanup_warnings:warnings}});
-          if(auditError) console.error("Order deletion audit log failed:",auditError.message);
+          if(auditError) { console.error("Order deletion audit log failed:",auditError.message); cleanupWarnings.push({id,warning:"Order deleted but audit history could not be saved: "+auditError.message}); }
         } catch(error) { failed.push({id,error:error instanceof Error?error.message:"Permanent deletion failed."}); }
       }
       return reply(origin,200,{ok:failed.length===0,deleted_count:deletedIds.length,deleted_ids:deletedIds,failed,cleanup_warnings:cleanupWarnings});
