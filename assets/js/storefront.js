@@ -73,16 +73,16 @@ window.orderWhatsAppUrl=function(order){
  lines.push("Please confirm my request and let me know the next steps.");
  return "https://wa.me/917780812646?text="+encodeURIComponent(lines.join("\n\n"));
 };
-async function logCustomerWhatsAppOpen(orderId){
+async function logCustomerWhatsAppClick(orderId){
  try{const session=await TAJ_AUTH.session();if(!session?.access_token)return;await fetch(window.TAJ_SUPABASE_URL+"/functions/v1/recycle-bin-admin",{method:"POST",headers:{"Content-Type":"application/json","apikey":window.TAJ_SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+session.access_token},body:JSON.stringify({action:"log_whatsapp_contact",order_id:orderId||undefined})});}catch(e){console.info("WhatsApp contact tracking unavailable.",e.message)}
 }
 window.sendOrderToWhatsApp=function(id){
  const order=(window.customerOrders||[]).find(o=>o.id===id);
  if(!order){toast("Order details are not available. Refresh your account.");return;}
- window.open(orderWhatsAppUrl(order),"_blank","noopener");void logCustomerWhatsAppOpen(order.id);
+ window.open(orderWhatsAppUrl(order),"_blank","noopener");void logCustomerWhatsAppClick(order.id);
 };
 window.contactTAJWhatsApp=function(message){
- window.open("https://wa.me/917780812646?text="+encodeURIComponent(message||"Hello TAJ COMMUNICATION, I need assistance with my account."),"_blank","noopener");void logCustomerWhatsAppOpen();
+ window.open("https://wa.me/917780812646?text="+encodeURIComponent(message||"Hello TAJ COMMUNICATION, I need assistance with my account."),"_blank","noopener");void logCustomerWhatsAppClick();
 };
 window.goToAccountSupport=function(){showAccountMessages();toast("Choose an order below to message the TAJ team.");};
 async function submitFlow(){
@@ -95,7 +95,7 @@ async function submitFlow(){
  closeModal("flowModal");pendingFlow=null;await refreshAccount();
  if(finance){
   const url=window.orderWhatsAppUrl(order);
-  if(pendingWhatsAppWindow&&!pendingWhatsAppWindow.closed){pendingWhatsAppWindow.location.href=url;pendingWhatsAppWindow=null;void logCustomerWhatsAppOpen(order.id);}
+  if(pendingWhatsAppWindow&&!pendingWhatsAppWindow.closed){pendingWhatsAppWindow.location.href=url;pendingWhatsAppWindow=null;void logCustomerWhatsAppClick(order.id);}
   else {toast("Enquiry saved for the admin. If WhatsApp did not open, share the order from My orders.");}
  }
  const idx=(window.customerOrders||[]).findIndex(x=>x.id===order.id);
