@@ -454,3 +454,12 @@ button .taj-btn-icon,.btn .taj-btn-icon{pointer-events:none}
 .order-detail-row b{flex:0 0 36%;text-transform:capitalize;color:#4a566c}
 .order-detail-row span{min-width:0;overflow-wrap:anywhere;text-align:right;color:#253148;white-space:pre-wrap}
 @media(max-width:640px){.order-detail-list{grid-template-columns:1fr}.order-detail-row b{flex-basis:32%}}
+
+
+/* Admin readable data and disclosure panels */
+.admin-advanced-data{margin:12px 0;padding:12px 14px;border:1px solid var(--line,#dbe1e8);border-radius:12px;background:var(--surface,#fff)}
+.admin-advanced-data>summary{cursor:pointer;font-weight:700;color:var(--muted,#64748b);padding:3px 0}
+.admin-advanced-data textarea{font-family:inherit;line-height:1.55;white-space:pre-wrap}
+.order-detail-row{align-items:start;line-height:1.55}
+.order-detail-row b{text-transform:capitalize}
+.order-detail-row span{white-space:pre-wrap;overflow-wrap:anywhere}
