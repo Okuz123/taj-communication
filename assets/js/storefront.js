@@ -38,8 +38,8 @@ $("#flowForm").addEventListener("submit",async e=>{
  e.preventDefault();pendingFlow=Object.fromEntries(new FormData(e.currentTarget));
  pendingFlow.order_type=flowType==="finance"?"finance_enquiry":flowType;
  if(flowType==="finance"){
-  pendingFlow.details={finance_provider:pendingFlow.finance_provider||"Other / not sure",enquiry_channel:"whatsapp"};
-  pendingFlow.item_summary="WhatsApp-only finance information enquiry: "+pendingFlow.details.finance_provider;
+  pendingFlow.details={finance_provider:pendingFlow.finance_provider||"Other / not sure",enquiry_channel:"whatsapp",customer_message:pendingFlow.summary||"Please share current programme information."};
+  pendingFlow.item_summary="WhatsApp-only finance information enquiry: "+pendingFlow.details.finance_provider+". Customer message: "+pendingFlow.details.customer_message;
   pendingFlow.amount=0;pendingWhatsAppWindow=window.open("about:blank","_blank");
  }
  if(flowType==="recharge"){
