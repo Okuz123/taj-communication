@@ -417,3 +417,11 @@ button .taj-btn-icon,.btn .taj-btn-icon{pointer-events:none}
  .admin-body .page-title>div+*{margin-top:12px}
  #accountContent .customer-order-actions button{flex:1 1 100%}
 }
+
+/* PDF export and finance information panels */
+.pdf-export-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:14px 0 18px}
+.pdf-export-options label{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--line,#e5e7eb);border-radius:10px;background:var(--surface,#fff);font-size:13px}
+.pdf-export-options input{width:16px;height:16px;accent-color:var(--accent,#e34c55)}
+.account-finance-panel{margin:14px 0;border:1px solid var(--line,#e5e7eb);background:var(--surface,#fff)}
+.account-finance-panel h3{margin:0 0 8px}
+@media(max-width:600px){.pdf-export-options{grid-template-columns:1fr}.pdf-export-options label{min-height:42px}}
