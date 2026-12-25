@@ -89,34 +89,6 @@ Deno.serve(async (req: Request) => {
     const {data:targetData,error:targetError} = await service.auth.admin.getUserById(targetId);
     if (targetError || !targetData?.user) return response(origin,404,{error:"Customer Auth account not found. Refresh the customer list and try again."});
 
-    // Re-home customer-owned uploads with a service-only copy before Auth deletion.
-    // Copies made without a user JWT have no customer owner, allowing Auth deletion
-    // while retaining payment evidence for the order's 30-day recycle period.
-    const {data:ownedObjects,error:ownedError} = await caller.rpc("taj_admin_customer_storage_objects",{p_user_id:targetId});
-    if (ownedError) throw ownedError;
-    const movedObjects: Array<{bucket:string,source:string,destination:string}> = [];
-    for (const object of (ownedObjects || []) as Array<{bucket_id:string,name:string}>) {
-      const bucket = String(object.bucket_id || "");
-      const source = String(object.name || "");
-      if (!bucket || !source) continue;
-      const leaf = source.split("/").pop() || "upload";
-      const destination = "account-retention/" + targetId + "/" + crypto.randomUUID() + "-" + leaf;
-      const {error:copyError} = await service.storage.from(bucket).copy(source,destination);
-      if (copyError) throw new Error("A customer upload could not be safely retained (" + copyError.message + "). The account was not deleted.");
-      const {error:pathError} = await service.from("payment_submissions").update({proof_path:destination}).eq("proof_path",source);
-      if (pathError) {
-        await service.storage.from(bucket).remove([destination]);
-        throw new Error("A payment-proof reference could not be updated. The account was not deleted.");
-      }
-      const {error:removeError} = await service.storage.from(bucket).remove([source]);
-      if (removeError) {
-        await service.from("payment_submissions").update({proof_path:source}).eq("proof_path",destination);
-        await service.storage.from(bucket).remove([destination]);
-        throw new Error("A customer-owned upload could not be re-homed. The account was not deleted.");
-      }
-      movedObjects.push({bucket,source,destination});
-    }
-
     const orderSnapshots: Array<Record<string,unknown>> = [];
     for (let offset=0; offset<100000; offset+=1000) {
       const {data,error} = await service.from("shop_orders")
@@ -125,6 +97,42 @@ Deno.serve(async (req: Request) => {
       if (error) throw error;
       orderSnapshots.push(...(data || []));
       if ((data || []).length < 1000) break;
+    }
+
+    // Stage every owned upload before changing a reference or deleting an original.
+    const {data:ownedObjects,error:ownedError} = await caller.rpc("taj_admin_customer_storage_objects",{p_user_id:targetId});
+    if (ownedError) throw ownedError;
+    const stagedObjects: Array<{bucket:string,source:string,destination:string}> = [];
+    try {
+      for (const object of (ownedObjects || []) as Array<{bucket_id:string,name:string}>) {
+        const bucket = String(object.bucket_id || "");
+        const source = String(object.name || "");
+        if (!bucket || !source) continue;
+        const leaf = source.split("/").pop() || "upload";
+        const destination = "account-retention/" + targetId + "/" + crypto.randomUUID() + "-" + leaf;
+        const {error:copyError} = await service.storage.from(bucket).copy(source,destination);
+        if (copyError) throw new Error("A customer upload could not be safely retained (" + copyError.message + "). The account was not deleted.");
+        stagedObjects.push({bucket,source,destination});
+      }
+
+      // Update references only after every copy has succeeded.
+      for (const item of stagedObjects) {
+        const {error:pathError} = await service.from("payment_submissions").update({proof_path:item.destination}).eq("proof_path",item.source);
+        if (pathError) throw new Error("A payment-proof reference could not be updated. The account was not deleted.");
+      }
+
+      // Remove original owner-bound objects only after all copies and references are ready.
+      for (const item of stagedObjects) {
+        const {error:removeError} = await service.storage.from(item.bucket).remove([item.source]);
+        if (removeError) throw new Error("A customer-owned upload could not be re-homed. The account was not deleted.");
+      }
+    } catch (storageError) {
+      // Best-effort rollback: point proof references back to originals and discard staged copies.
+      for (const item of stagedObjects) {
+        await service.from("payment_submissions").update({proof_path:item.source}).eq("proof_path",item.destination);
+        await service.storage.from(item.bucket).remove([item.destination]);
+      }
+      throw storageError;
     }
 
     const {error:ordersError} = await service.from("shop_orders").update({
