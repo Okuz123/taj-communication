@@ -41,7 +41,7 @@ Deno.serve(async(req:Request)=>{
   if(req.method!=="POST") return reply(origin,405,{error:"Method not allowed."});
   if(!url||!publishable||!secret) return reply(origin,503,{error:"Recycle-bin service is not configured."});
   let input:Record<string,unknown>;
-  try { const raw=await req.text(); if(raw.length>5000)return reply(origin,413,{error:"Request too large."}); input=JSON.parse(raw); }
+  try { const raw=await req.text(); if(raw.length>20000)return reply(origin,413,{error:"Request too large."}); input=JSON.parse(raw); }
   catch { return reply(origin,400,{error:"Invalid request."}); }
 
   const service=createClient(url,secret,{auth:{persistSession:false,autoRefreshToken:false}});
@@ -86,31 +86,34 @@ Deno.serve(async(req:Request)=>{
         return reply(origin,200,{ok:true,tracked:true,event:"whatsapp_click_recorded"});
       }
       if(!admin) return reply(origin,403,{error:"Only an authorised administrator can permanently delete recycled orders."});
-      if(action!=="delete_order") return reply(origin,400,{error:"Invalid administrator action."});
-      const id=String(input.order_id||"");
-      if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) return reply(origin,400,{error:"A valid order ID is required."});
-      const {data:order,error:orderError}=await service.from("shop_orders").select("id,deleted_at,public_reference").eq("id",id).maybeSingle();
-      if(orderError) throw orderError;
-      if(!order||!order.deleted_at) return reply(origin,404,{error:"Only orders in the Recycle Bin can be permanently deleted."});
-      const cleanupWarnings:string[]=[];
-      const {error:alertError}=await service.from("admin_alerts").delete().eq("order_id",id);
-      if(alertError) cleanupWarnings.push("Linked admin alerts could not be cleared: "+alertError.message);
-      let proofs:Array<{proof_path:string|null}>=[];
-      const {data:proofRows,error:proofError}=await service.from("payment_submissions").select("proof_path").eq("order_id",id);
-      if(proofError) cleanupWarnings.push("Payment proof paths could not be listed: "+proofError.message);
-      else proofs=(proofRows||[]) as Array<{proof_path:string|null}>;
-      // Delete the order and cascading database records first. Storage cleanup must not block deletion.
-      const {data:deleted,error:deleteError}=await service.from("shop_orders").delete().eq("id",id).not("deleted_at","is",null).select("id").maybeSingle();
-      if(deleteError) throw deleteError;
-      if(!deleted) return reply(origin,409,{error:"The order was not deleted. Refresh the Recycle Bin and try again."});
-      try { await removeProofFiles(service,proofs.map(x=>x.proof_path||"")); }
-      catch(error) { cleanupWarnings.push(error instanceof Error?error.message:"Payment proof file cleanup failed."); }
-      const {error:auditError}=await service.from("admin_audit_logs").insert({
-        actor_user_id:actor.id,action:"order_permanently_deleted",target_type:"order",target_id:id,
-        details:{source:"recycle_bin",manual:true,payment_proof_paths_found:proofs.length,cleanup_warnings:cleanupWarnings}
-      });
-      if(auditError) console.error("Order deletion audit log failed:",auditError.message);
-      return reply(origin,200,{ok:true,message:"Order and linked database history were permanently deleted.",payment_proofs_removed:proofs.length,cleanup_warnings:cleanupWarnings});
+      if(action!=="delete_order" && action!=="delete_orders") return reply(origin,400,{error:"Invalid administrator action."});
+      const rawIds=action==="delete_order"?[input.order_id]:input.order_ids;
+      if(!Array.isArray(rawIds)||rawIds.length<1||rawIds.length>100) return reply(origin,400,{error:"Provide between 1 and 100 order IDs per request."});
+      const ids=[...new Set(rawIds.map(x=>String(x||"").trim()))];
+      if(ids.some(id=>!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id))) return reply(origin,400,{error:"One or more order IDs are invalid."});
+      const deletedIds:string[]=[],failed:Array<{id:string,error:string}>=[],cleanupWarnings:Array<{id:string,warning:string}>=[];
+      for(const id of ids) {
+        try {
+          const {data:order,error:orderError}=await service.from("shop_orders").select("id,deleted_at,public_reference,customer_name").eq("id",id).maybeSingle();
+          if(orderError) throw orderError;
+          if(!order||!order.deleted_at) throw new Error("Order is not in the Recycle Bin or was already deleted.");
+          const {error:alertError}=await service.from("admin_alerts").delete().eq("order_id",id);
+          if(alertError) throw new Error("Could not clear linked admin alerts: "+alertError.message);
+          const {data:proofRows,error:proofError}=await service.from("payment_submissions").select("proof_path").eq("order_id",id);
+          if(proofError) cleanupWarnings.push({id,warning:"Payment proof paths could not be listed: "+proofError.message});
+          const proofs=proofRows||[];
+          const {data:deleted,error:deleteError}=await service.from("shop_orders").delete().eq("id",id).not("deleted_at","is",null).select("id").maybeSingle();
+          if(deleteError) throw deleteError;
+          if(!deleted) throw new Error("Order was not deleted; refresh the Recycle Bin and retry.");
+          deletedIds.push(id);
+          try { await removeProofFiles(service,proofs.map((x:any)=>x.proof_path||"")); }
+          catch(error) { cleanupWarnings.push({id,warning:error instanceof Error?error.message:"Payment proof file cleanup failed."}); }
+          const warnings=cleanupWarnings.filter(x=>x.id===id).map(x=>x.warning);
+          const {error:auditError}=await service.from("admin_audit_logs").insert({actor_user_id:actor.id,action:"order_permanently_deleted",target_type:"order",target_id:id,details:{source:"recycle_bin",manual:true,public_reference:order.public_reference,customer_name:order.customer_name,payment_proof_paths_found:proofs.length,cleanup_warnings:warnings}});
+          if(auditError) console.error("Order deletion audit log failed:",auditError.message);
+        } catch(error) { failed.push({id,error:error instanceof Error?error.message:"Permanent deletion failed."}); }
+      }
+      return reply(origin,200,{ok:failed.length===0,deleted_count:deletedIds.length,deleted_ids:deletedIds,failed,cleanup_warnings:cleanupWarnings});
     }
 
     const purgeToken=req.headers.get("x-taj-purge-token")||"";
