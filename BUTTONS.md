@@ -480,3 +480,11 @@ Security and integration notes
 - Permanent deletion writes one audit entry per order, including the public reference and customer name. The Recycle Bin shows a 🗑️ Recently permanently deleted history list; these entries are audit records only and cannot be restored.
 - Super Admin has a refreshed owner overview with live operational metrics, data-integrity checks, quick navigation, refresh and a readable administrator activity timeline. Metric scopes and query limits are disclosed.
 - Validation: browser client and admin JavaScript syntax checks passed; Supabase `recycle-bin-admin` is active at version 8. The live authenticated bulk-delete workflow and actual PDF download have not been exercised in a browser; no real customer orders were deleted during this update.
+
+
+## Admin workspace and Recycle Bin update — 25 December 2026
+
+- Recycle Bin supports selecting individual orders, selecting all orders, clearing the selection, and permanently deleting selected or all recycled orders.
+- Permanent deletion is handled by the authenticated `recycle-bin-admin` Edge Function. The function no longer attempts to delete linked `admin_alerts` rows first; the verified `ON DELETE SET NULL` foreign key preserves alert history while clearing the deleted order reference.
+- The admin workspace Settings page includes Midnight, Slate, and Light themes plus Comfortable and Compact spacing. These appearance preferences are stored in the current browser only and do not alter the public storefront.
+- Admin JS/CSS asset versions were bumped to force clients to request the refreshed workspace assets.
