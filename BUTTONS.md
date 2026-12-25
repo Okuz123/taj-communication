@@ -471,3 +471,12 @@ Security and integration notes
 - Order request details are shown as readable field/value rows by default. The raw JSON editor remains available only inside a collapsed advanced disclosure for admins who need it.
 - Exports now use jsPDF to create and download an actual PDF file, with selectable tables, portrait/landscape layout, readable field labels, nested-value formatting, page numbers and masked IP addresses. The PDF engine is loaded from a pinned CDN with a jsDelivr fallback. CSV exports remain available.
 - Verification: admin JavaScript syntax check passed; source files committed; Supabase Edge Function version 6 is active. Database foreign keys to `shop_orders` were checked: linked histories and payment submissions cascade, and admin alert order references are set null. Live browser PDF download and authenticated permanent deletion were not run from this maintenance session, so a final browser check is still required. No customer order was deleted as a test.
+
+
+## 2026-12-25 — pagination, bulk recycle deletion and Super Admin dashboard
+
+- Fixed the PDF export `range is not a function` error by implementing PostgREST range pagination in the site's custom REST client. It now sends the documented `Range-Unit: items` and inclusive `Range` headers for `.range(from,to)` calls.
+- Recycle Bin now supports row selection, select all, delete selected and a separate permanently delete all control. The UI submits batches of up to 50; the Edge Function validates admin access and processes up to 100 IDs per request, one order at a time.
+- Permanent deletion writes one audit entry per order, including the public reference and customer name. The Recycle Bin shows a 🗑️ Recently permanently deleted history list; these entries are audit records only and cannot be restored.
+- Super Admin has a refreshed owner overview with live operational metrics, data-integrity checks, quick navigation, refresh and a readable administrator activity timeline. Metric scopes and query limits are disclosed.
+- Validation: browser client and admin JavaScript syntax checks passed; Supabase `recycle-bin-admin` is active at version 8. The live authenticated bulk-delete workflow and actual PDF download have not been exercised in a browser; no real customer orders were deleted during this update.
