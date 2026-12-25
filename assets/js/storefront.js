@@ -60,7 +60,7 @@ $("#flowForm").addEventListener("submit",async e=>{
 window.orderWhatsAppUrl=function(order){
  const details=order.order_details||order.details||{};
  const humanize=key=>String(key).replace(/_/g," ").replace(/\b\w/g,ch=>ch.toUpperCase());
- const excluded=new Set(["source","payment_preference","customer_preferred_amount","created_at","updated_at","status","amount","order_id","id"]);
+ const excluded=new Set(["source","enquiry_channel","payment_preference","customer_preferred_amount","created_at","updated_at","status","amount","order_id","id"]);
  const cleanValue=value=>{
   if(value===null||value===undefined||value==="")return "";
   if(Array.isArray(value))return value.map(cleanValue).filter(Boolean).join(", ");
