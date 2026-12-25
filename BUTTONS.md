@@ -488,3 +488,16 @@ Security and integration notes
 - Permanent deletion is handled by the authenticated `recycle-bin-admin` Edge Function. The function no longer attempts to delete linked `admin_alerts` rows first; the verified `ON DELETE SET NULL` foreign key preserves alert history while clearing the deleted order reference.
 - The admin workspace Settings page includes Midnight, Slate, and Light themes plus Comfortable and Compact spacing. These appearance preferences are stored in the current browser only and do not alter the public storefront.
 - Admin JS/CSS asset versions were bumped to force clients to request the refreshed workspace assets.
+
+
+
+## Super Admin command centre expansion — 25 December 2026
+
+- Replaced hard-coded email checks for Super Admin/team access with the database-backed `taj_is_owner()` role check.
+- Added a 20-control owner command centre linking to operational areas, plus four advanced owner tools: customer consent records, IP blocklist review, security reports, and database health.
+- Added dedicated owner-only views for audit trail, visitor analytics (without IP/user-agent display), guest enquiries (status update), registration activity, customer consent records (masked contact), IP blocklist activation review, and security report resolution.
+- Added `taj_super_admin_metrics()`, a `SECURITY INVOKER` JSONB RPC guarded by `taj_is_owner()`. Execution is granted to authenticated users only; anonymous execution is revoked. It returns operational counts without exposing raw customer records.
+- Granted authenticated UPDATE on `guest_enquiries` and `ip_blocklist`; existing RLS policies still restrict guest enquiry changes to admins and IP blocklist changes to owners.
+- Updated CSV export ordering for consent and registration tables.
+- Validation: admin JavaScript syntax passes; all 20 primary routes and 8 additional owner routes exist; the metrics RPC was tested under an authenticated simulated owner JWT and returned live counts. No customer records were modified during this work.
+- Supabase security advisors also report pre-existing SECURITY DEFINER function warnings and disabled leaked-password protection; these were not broadly changed as part of the dashboard work.
