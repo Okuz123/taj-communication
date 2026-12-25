@@ -119,7 +119,7 @@
     }
   };
   function query(table) {
-    let method="GET", body=null, params=new URLSearchParams(), prefer="", single=false;
+    let method="GET", body=null, params=new URLSearchParams(), prefer="", single=false, range=null;
     const builder={
       select(columns="*"){params.set("select",columns); if(method==="POST"||method==="PATCH")prefer=prefer?prefer+",return=representation":"return=representation";return builder;},
       upsert(value,opts={}){method="POST";body=value;prefer="resolution=merge-duplicates,return=representation";if(opts.onConflict)params.set("on_conflict",opts.onConflict);return builder;},
@@ -131,6 +131,7 @@
       not(column,operator,value){params.append(column,"not."+operator+"."+value);return builder;},
       order(column,opts={}){params.append("order",column+"."+(opts.ascending===false?"desc":"asc"));return builder;},
       limit(value){params.set("limit",String(value));return builder;},
+      range(from,to){const start=Number(from),end=Number(to);if(!Number.isInteger(start)||!Number.isInteger(end)||start<0||end<start)throw new Error("Invalid query range.");range={start,end};return builder;},
       maybeSingle(){single=true;return execute();},
       then(resolve,reject){return execute().then(resolve,reject);}
     };
@@ -138,6 +139,7 @@
       const current=await refreshIfNeeded();
       const headers=authHeaders(current?.access_token);
       if(prefer)headers.Prefer=prefer;
+      if(range){headers["Range-Unit"]="items";headers.Range=range.start+"-"+range.end;}
       if(single)headers.Accept="application/vnd.pgrst.object+json";
       if(body!==null)headers["Content-Type"]="application/json";
       const suffix=params.toString()?"?"+params.toString():"";
