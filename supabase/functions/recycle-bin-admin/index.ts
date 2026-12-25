@@ -92,20 +92,25 @@ Deno.serve(async(req:Request)=>{
       const {data:order,error:orderError}=await service.from("shop_orders").select("id,deleted_at,public_reference").eq("id",id).maybeSingle();
       if(orderError) throw orderError;
       if(!order||!order.deleted_at) return reply(origin,404,{error:"Only orders in the Recycle Bin can be permanently deleted."});
+      const cleanupWarnings:string[]=[];
       const {error:alertError}=await service.from("admin_alerts").delete().eq("order_id",id);
-      if(alertError) throw new Error("Could not clear linked admin alerts: "+alertError.message);
-      const {data:proofs,error:proofError}=await service.from("payment_submissions").select("proof_path").eq("order_id",id);
-      if(proofError) throw proofError;
-      await removeProofFiles(service,(proofs||[]).map((x:any)=>x.proof_path));
+      if(alertError) cleanupWarnings.push("Linked admin alerts could not be cleared: "+alertError.message);
+      let proofs:Array<{proof_path:string|null}>=[];
+      const {data:proofRows,error:proofError}=await service.from("payment_submissions").select("proof_path").eq("order_id",id);
+      if(proofError) cleanupWarnings.push("Payment proof paths could not be listed: "+proofError.message);
+      else proofs=(proofRows||[]) as Array<{proof_path:string|null}>;
+      // Delete the order and cascading database records first. Storage cleanup must not block deletion.
       const {data:deleted,error:deleteError}=await service.from("shop_orders").delete().eq("id",id).not("deleted_at","is",null).select("id").maybeSingle();
       if(deleteError) throw deleteError;
       if(!deleted) return reply(origin,409,{error:"The order was not deleted. Refresh the Recycle Bin and try again."});
+      try { await removeProofFiles(service,proofs.map(x=>x.proof_path||"")); }
+      catch(error) { cleanupWarnings.push(error instanceof Error?error.message:"Payment proof file cleanup failed."); }
       const {error:auditError}=await service.from("admin_audit_logs").insert({
         actor_user_id:actor.id,action:"order_permanently_deleted",target_type:"order",target_id:id,
-        details:{source:"recycle_bin",manual:true,payment_proofs_removed:(proofs||[]).length}
+        details:{source:"recycle_bin",manual:true,payment_proof_paths_found:proofs.length,cleanup_warnings:cleanupWarnings}
       });
       if(auditError) console.error("Order deletion audit log failed:",auditError.message);
-      return reply(origin,200,{ok:true,message:"Order and linked database history were permanently deleted.",payment_proofs_removed:(proofs||[]).length});
+      return reply(origin,200,{ok:true,message:"Order and linked database history were permanently deleted.",payment_proofs_removed:proofs.length,cleanup_warnings:cleanupWarnings});
     }
 
     const purgeToken=req.headers.get("x-taj-purge-token")||"";
