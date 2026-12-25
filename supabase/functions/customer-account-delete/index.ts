@@ -178,7 +178,7 @@ Deno.serve(async (req: Request) => {
       action:"customer_account_deleted",
       target_type:"customer",
       target_id:targetId,
-      details:{orders_moved_to_recycle_bin:orderSnapshots.length,retention_days:30,storage_objects_rehomed:movedObjects.length,email_can_register_again:true},
+      details:{orders_moved_to_recycle_bin:orderSnapshots.length,retention_days:30,storage_objects_rehomed:stagedObjects.length,email_can_register_again:true},
     });
     if (auditError) console.error("Customer deletion audit log insert failed:",auditError.message);
 
@@ -186,7 +186,7 @@ Deno.serve(async (req: Request) => {
       ok:true,
       message:"Customer account deleted. Linked orders are in the 30-day recycle bin; the email can be registered again.",
       orders_moved_to_recycle_bin:orderSnapshots.length,
-      storage_objects_rehomed:movedObjects.length,
+      storage_objects_rehomed:stagedObjects.length,
     });
   } catch (error) {
     console.error("Customer account deletion failed:",error);
