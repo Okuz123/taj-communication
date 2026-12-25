@@ -13,7 +13,7 @@ window.openFlow=type=>{
  $("#flowTitle").textContent=names[type]||"Send an enquiry";$("#flowForm").reset();
  $("#flowForm").querySelector('[name=summary]').value=type==="recharge"?"Please confirm the latest available recharge plans and complete my recharge request.":type==="sim"?"Please contact me about a new SIM or porting.":type==="finance"?"Please share current information about this manufacturer or lender programme. I understand this is an enquiry only and availability and approval are decided by the provider.":type==="phone"?"Please contact me about a mobile phone.":"I would like to contact TAJ COMMUNICATION.";
  $("#rechargeFields").classList.toggle("hidden",type!=="recharge");$("#financeFields").classList.toggle("hidden",type!=="finance");
- $("#flowEmailField").classList.toggle("hidden",type==="recharge");$("#flowEmailField").querySelector("input").required=type!=="recharge";
+ $("#flowEmailField").classList.toggle("hidden",type==="recharge"||type==="finance");$("#flowEmailField").querySelector("input").required=type!=="recharge"&&type!=="finance";
  $("#flowAmountField").classList.toggle("hidden",type==="recharge"||type==="finance");$("#flowSummaryField").classList.toggle("hidden",type==="recharge");
  $("#flowPaymentField").classList.toggle("hidden",type==="finance");$("#rechargeWhatsappBtn").classList.toggle("hidden",type!=="recharge");
  $("#flowSubmitBtn").textContent=type==="finance"?"Save enquiry & open WhatsApp":"Continue securely";
