@@ -567,3 +567,11 @@ button .taj-btn-icon,.btn .taj-btn-icon{pointer-events:none}
 .order-quick-summary b{overflow-wrap:anywhere}
 .admin-body .order-context-panel{margin-top:14px}
 @media(max-width:640px){.order-quick-summary{grid-template-columns:1fr 1fr}.order-summary-cell{max-width:180px}}
+
+/* Distinguish approved, completed, failed and cancelled states */
+.admin-body .status-approved{background:#e5edff!important;color:#294da5!important;border-color:#b7c9ff!important}
+.admin-body .status-failed{background:#ffe1e6!important;color:#a01838!important;border-color:#ffb0bf!important}
+.admin-body .status-cancelled{background:#f0e9ec!important;color:#6c4350!important;border-color:#d8c1c9!important}
+.admin-body[data-admin-theme="midnight"] .status-approved{background:#202f5b!important;color:#cbd8ff!important;border-color:#465da4!important}
+.admin-body[data-admin-theme="midnight"] .status-failed{background:#4b1e2b!important;color:#ffc0cc!important;border-color:#8a354b!important}
+.admin-body[data-admin-theme="midnight"] .status-cancelled{background:#3a3038!important;color:#e9cbd4!important;border-color:#66515b!important}
