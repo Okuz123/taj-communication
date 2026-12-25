@@ -540,3 +540,30 @@ button .taj-btn-icon,.btn .taj-btn-icon{pointer-events:none}
 .admin-body[data-admin-theme="slate"] .super-command-card,.admin-body[data-admin-theme="slate"] .super-metric-card{background:linear-gradient(145deg,#24364e,#1b2a3e);border-color:#415673}
 @media(max-width:1100px){.super-command-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.super-owner-hero{grid-template-columns:auto minmax(0,1fr)}.super-owner-hero-actions{grid-column:2;display:flex;flex-wrap:wrap}.super-metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:720px){.super-owner-hero{grid-template-columns:1fr;padding:18px}.super-owner-mark{width:58px;height:58px;font-size:32px}.super-owner-hero-actions{grid-column:auto;min-width:0;display:flex;flex-wrap:wrap}.super-command-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.super-secondary-grid{grid-template-columns:1fr}.super-metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.super-command-card{padding:10px;gap:8px}.super-command-icon{width:32px;height:32px;flex-basis:32px}}
+
+
+/* Order workspace: readable summaries and unambiguous status colours */
+.admin-body .status{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1px solid transparent;border-radius:999px;font-size:10px;font-weight:800;letter-spacing:.02em;white-space:nowrap;text-transform:capitalize}
+.admin-body .status-pending{background:#fff3d6!important;color:#8a5300!important;border-color:#f4d28a!important}
+.admin-body .status-review{background:#f1eaff!important;color:#6434a5!important;border-color:#d7c0ff!important}
+.admin-body .status-processing{background:#e2f2ff!important;color:#075b9b!important;border-color:#a9d9ff!important}
+.admin-body .status-approved,.admin-body .status-success{background:#dcfce9!important;color:#087443!important;border-color:#9ce5b9!important}
+.admin-body .status-ready{background:#d9fbf7!important;color:#08786e!important;border-color:#96e7dc!important}
+.admin-body .status-shipped{background:#e3eaff!important;color:#344eaa!important;border-color:#b6c6ff!important}
+.admin-body .status-failed,.admin-body .status-cancelled{background:#ffe4e8!important;color:#a51f3d!important;border-color:#ffb6c3!important}
+.admin-body .status-neutral{background:#edf0f5!important;color:#566174!important;border-color:#d4dbe5!important}
+.admin-body[data-admin-theme="midnight"] .status-pending{background:#493719!important;color:#ffdc96!important;border-color:#795a25!important}
+.admin-body[data-admin-theme="midnight"] .status-review{background:#35244e!important;color:#dfc5ff!important;border-color:#62428c!important}
+.admin-body[data-admin-theme="midnight"] .status-processing{background:#163a55!important;color:#b9e3ff!important;border-color:#28668f!important}
+.admin-body[data-admin-theme="midnight"] .status-approved,.admin-body[data-admin-theme="midnight"] .status-success{background:#123d30!important;color:#a7f3ce!important;border-color:#286c50!important}
+.admin-body[data-admin-theme="midnight"] .status-ready{background:#123e3b!important;color:#a8f5e8!important;border-color:#28756c!important}
+.admin-body[data-admin-theme="midnight"] .status-shipped{background:#252f59!important;color:#cbd5ff!important;border-color:#46589c!important}
+.admin-body[data-admin-theme="midnight"] .status-failed,.admin-body[data-admin-theme="midnight"] .status-cancelled{background:#4b2431!important;color:#ffc0cb!important;border-color:#82384d!important}
+.admin-body[data-admin-theme="midnight"] .status-neutral{background:#293247!important;color:#d4dbea!important;border-color:#46516a!important}
+.order-summary-cell{display:inline-block;max-width:260px;white-space:normal;line-height:1.4;overflow-wrap:anywhere}
+.order-quick-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:14px}
+.order-quick-summary>div{display:grid;gap:5px;min-width:0;padding:12px;border:1px solid var(--line,#dbe1e8);border-radius:12px;background:var(--surface-soft,#f7f8fb)}
+.order-quick-summary small{color:var(--muted,#64748b);font-size:11px}
+.order-quick-summary b{overflow-wrap:anywhere}
+.admin-body .order-context-panel{margin-top:14px}
+@media(max-width:640px){.order-quick-summary{grid-template-columns:1fr 1fr}.order-summary-cell{max-width:180px}}
