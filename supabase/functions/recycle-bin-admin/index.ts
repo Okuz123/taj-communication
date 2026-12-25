@@ -62,7 +62,7 @@ Deno.serve(async(req:Request)=>{
         let order:any=null;
         if(requestedOrder) {
           if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestedOrder)) return reply(origin,400,{error:"Invalid order reference."});
-          const {data,error}=await service.from("shop_orders").select("id,public_reference,customer_user_id").eq("id",requestedOrder).maybeSingle();
+          const {data,error}=await service.from("shop_orders").select("id,public_reference,customer_user_id,customer_name,customer_phone,customer_email").eq("id",requestedOrder).maybeSingle();
           if(error) throw error;
           if(!data) return reply(origin,404,{error:"Order not found."});
           order=data;
@@ -78,9 +78,9 @@ Deno.serve(async(req:Request)=>{
           details:{
             channel:"whatsapp",
             event:"opened",
-            customer_name:profile?.display_name||null,
-            customer_email:profile?.email||null,
-            customer_phone:profile?.phone||null,
+            customer_name:order?.customer_name||profile?.display_name||null,
+            customer_email:order?.customer_email||profile?.email||null,
+            customer_phone:order?.customer_phone||profile?.phone||null,
             order_reference:order?.public_reference||null
           }
         });
