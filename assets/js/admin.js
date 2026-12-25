@@ -38,12 +38,12 @@ async function openAdminAlert(id){
 function title(h,sub,action=""){return '<div class="page-title"><div><h1>'+h+'</h1><div class="muted small">'+sub+'</div></div>'+action+'</div>'}
 function table(data,cols){if(!data.length)return '<div class="empty">No records found.</div>';return '<div class="table-wrap"><table><thead><tr>'+cols.map(c=>'<th>'+c[0]+'</th>').join("")+'</tr></thead><tbody>'+data.map(row=>'<tr>'+cols.map(c=>'<td>'+(c[1](row)??"—")+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>'}
 function status(s){
- const raw=String(s||"unknown").trim().toLowerCase().replace(/[\\s-]+/g,"_");
+ const raw=String(s||"unknown").trim().toLowerCase().replace(/[\s-]+/g,"_");
  const groups={pending:"pending",submitted:"pending",under_review:"review",review:"review",processing:"processing",in_progress:"processing",approved:"approved",accepted:"approved",ready:"ready",completed:"success",complete:"success",success:"success",paid:"success",delivered:"success",shipped:"shipped",failed:"failed",rejected:"failed",cancelled:"cancelled",canceled:"cancelled",refunded:"neutral",blocked:"failed",active:"success",published:"success"};
- const label=raw.replace(/_/g," ").replace(/\\b\\w/g,c=>c.toUpperCase());
+ const label=raw.replace(/_/g," ").replace(/\b\w/g,c=>c.toUpperCase());
  return '<span class="status status-'+(groups[raw]||"neutral")+'">'+esc(label)+'</span>';
 }
-function humanLabel(key){return String(key||"").replace(/[_-]+/g," ").replace(/\\b\\w/g,c=>c.toUpperCase())}
+function humanLabel(key){return String(key||"").replace(/[_-]+/g," ").replace(/\b\w/g,c=>c.toUpperCase())}
 function parseOrderDetails(value){
  let parsed=value;
  for(let i=0;i<2&&typeof parsed==="string";i++){const t=parsed.trim();if(!t||(!t.startsWith("{")&&!t.startsWith("[")))break;try{parsed=JSON.parse(t)}catch(_){break}}
@@ -81,10 +81,10 @@ async function ordersPage(host){
  const statuses=["pending","under_review","processing","approved","ready","completed","success","shipped","delivered","failed","cancelled"];
  host.innerHTML=title("Orders","A concise view of every request. Open Quick view for submitted details or Manage for full controls.")+
  '<div class="toolbar"><input id="orderSearch" placeholder="Search reference, customer or service…" oninput="filterRows(&quot;ordersTable&quot;,this.value)"><select id="orderStatus" onchange="filterStatus()"><option value="">All statuses</option>'+statuses.map(x=>'<option value="'+x+'">'+humanLabel(x)+'</option>').join("")+'</select><button onclick="loadPage()">↻ Refresh</button><button class="outline" onclick="go(&quot;recycle&quot;)">Recycle bin</button></div><div id="ordersTable">'+
- table(active,[["Order",r=>'<b>'+esc(r.public_reference||"TAJ order")+'</b><div class="muted small">'+esc(r.order_type||"Service")+'</div>'],["Customer",r=>'<b>'+esc(r.customer_name||"Guest")+'</b><div class="muted small">'+esc(r.customer_phone||r.customer_email||"No contact")+'</div>'],["Short details",r=>'<span class="order-summary-cell">'+esc(orderShortSummary(r))+'</span>'],["Amount",r=>money(r.amount)],["Order status",r=>status(r.status)],["Payment",r=>status(r.payment_status||"pending")],["Date",r=>r.created_at?new Date(r.created_at).toLocaleDateString():"—"],["Actions",r=>'<button class="outline" onclick="viewOrderDetails(\''+r.id+'\')">Quick view</button> <button onclick="editOrder(\''+r.id+'\')">Manage</button>']])+'</div>';
+ table(active,[["Order",r=>'<b>'+esc(r.public_reference||"TAJ order")+'</b><div class="muted small">'+esc(r.order_type||"Service")+'</div>'],["Customer",r=>'<b>'+esc(r.customer_name||"Guest")+'</b><div class="muted small">'+esc(r.customer_phone||r.customer_email||"No contact")+'</div>'],["Short details",r=>'<span class="order-summary-cell">'+esc(orderShortSummary(r))+'</span>'],["Amount",r=>money(r.amount)],["Order status",r=>status(r.status)],["Payment",r=>status(r.payment_status||"unknown")],["Date",r=>r.created_at?new Date(r.created_at).toLocaleDateString():"—"],["Actions",r=>'<button class="outline" onclick="viewOrderDetails(\''+r.id+'\')">Quick view</button> <button onclick="editOrder(\''+r.id+'\')">Manage</button>']])+'</div>';
 }
 window.filterRows=(id,q)=>{const v=q.toLowerCase();document.querySelectorAll("#"+id+" tbody tr").forEach(tr=>tr.style.display=tr.textContent.toLowerCase().includes(v)?"":"none")};
-window.filterStatus=()=>{const s=$("#orderStatus").value;document.querySelectorAll("#ordersTable tbody tr").forEach(tr=>tr.style.display=(!s||tr.cells[4]?.textContent.toLowerCase().replace(/[\\s-]+/g,"_").includes(s))?"":"none")};
+window.filterStatus=()=>{const s=$("#orderStatus").value;document.querySelectorAll("#ordersTable tbody tr").forEach(tr=>tr.style.display=(!s||tr.cells[4]?.textContent.toLowerCase().replace(/[\s-]+/g,"_").includes(s))?"":"none")};
 
 async function trackAdminWhatsAppClick(orderId){
  try{const session=await TAJ_AUTH.session();if(!session?.access_token)return;await fetch(window.TAJ_SUPABASE_URL+"/functions/v1/recycle-bin-admin",{method:"POST",cache:"no-store",headers:{"Content-Type":"application/json","apikey":window.TAJ_SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+session.access_token},body:JSON.stringify({action:"log_whatsapp_contact",order_id:orderId||undefined})});}catch(e){console.info("WhatsApp contact tracking unavailable.",e.message)}
@@ -147,7 +147,7 @@ window.viewOrderDetails=async id=>{
  try{
   const o=(await rows("shop_orders","*",{eq:{id},limit:1}))[0];if(!o){toast("Order not found.");return}
   openForm("Order summary · "+(o.public_reference||"TAJ order"),
-   '<div class="order-quick-summary"><div><small>Customer</small><b>'+esc(o.customer_name||"Guest")+'</b></div><div><small>Order status</small>'+status(o.status)+'</div><div><small>Amount</small><b>'+money(o.amount)+'</b></div><div><small>Payment</small>'+status(o.payment_status||"pending")+'</div></div><section class="panel"><h3>Request details</h3><div class="order-detail-list">'+readableDetailRows(orderDetailsOf(o))+'</div><p class="muted small">This is a concise view. Open full management for customer history, payment records and admin actions.</p></section><div class="toolbar"><button class="primary" type="button" id="quickManageOrder">Open full management</button></div>');
+   '<div class="order-quick-summary"><div><small>Customer</small><b>'+esc(o.customer_name||"Guest")+'</b></div><div><small>Order status</small>'+status(o.status)+'</div><div><small>Amount</small><b>'+money(o.amount)+'</b></div><div><small>Payment</small>'+status(o.payment_status||"unknown")+'</div></div><section class="panel"><h3>Request details</h3><div class="order-detail-list">'+readableDetailRows(orderDetailsOf(o))+'</div><p class="muted small">This is a concise view. Open full management for customer history, payment records and admin actions.</p></section><div class="toolbar"><button class="primary" type="button" id="quickManageOrder">Open full management</button></div>');
   $("#quickManageOrder").onclick=()=>editOrder(o.id);
  }catch(e){toast(e.message||"Could not open order details.")}
 };
