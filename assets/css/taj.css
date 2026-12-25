@@ -286,7 +286,7 @@ button,.btn{background:#fff;color:#202b3d;border-color:#e0e5ed}.primary,.gold{ba
 .app-shortcut{background:#fff;border:1px solid #e8ebf1;border-radius:18px;padding:16px 10px;text-align:center;cursor:pointer;box-shadow:0 6px 18px #1b2b4308;transition:.2s}
 .app-shortcut:hover{transform:translateY(-3px);border-color:#f0b1aa;box-shadow:0 12px 25px #1b2b4312}
 .shortcut-icon{display:grid;place-items:center;width:48px;height:48px;margin:0 auto 8px;border-radius:16px;background:#fff0ee;color:#d3293c;font-size:23px;font-weight:800}
-.sim-icon{background:#eef5ff;color:#3567bb}.phone-icon{background:#f2efff;color:#6c4cc7}.emi-icon{background:#fff5e5;color:#b87513}.account-icon{background:#eaf8f1;color:#16875b}.support-icon{background:#eef4f8;color:#42627c}
+.sim-icon{background:#eef5ff;color:#3567bb}.phone-icon{background:#f2efff;color:#6c4cc7}.brandinfo-icon{background:#fff5e5;color:#b87513}.account-icon{background:#eaf8f1;color:#16875b}.support-icon{background:#eef4f8;color:#42627c}
 .app-shortcut b{display:block;font-size:13px;color:#202b3d}.app-shortcut small{font-size:11px;color:#758094}
 .catalog-toolbar{display:flex;gap:12px;align-items:center;margin:14px 0 9px}.catalog-search{display:flex;align-items:center;gap:9px;flex:1;background:#fff;border:1px solid #e0e5ed;border-radius:14px;padding:0 13px;color:#8a94a5}.catalog-search .searchbox{border:0;outline:0;box-shadow:none;min-width:0}.catalog-toolbar select{min-width:180px;padding:12px;border-radius:13px}
 .catalog-note{font-size:12px;color:#667386;margin:8px 0 16px}.catalog-note span{color:#1a9a68;font-weight:900;margin-right:6px}
