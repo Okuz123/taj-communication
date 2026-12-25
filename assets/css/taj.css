@@ -448,3 +448,9 @@ button .taj-btn-icon,.btn .taj-btn-icon{pointer-events:none}
 .order-context-row p{flex-basis:100%;margin:2px 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .order-context-row a{font-weight:700;color:#b63242}
 @media(max-width:640px){.order-context-grid{grid-template-columns:1fr}.account-whatsapp-row{align-items:flex-start}.account-whatsapp-mini{width:100%;justify-content:center}}
+
+.order-detail-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 16px}
+.order-detail-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid #e8ecf3;border-radius:10px;background:#fbfcff;font-size:13px;min-width:0}
+.order-detail-row b{flex:0 0 36%;text-transform:capitalize;color:#4a566c}
+.order-detail-row span{min-width:0;overflow-wrap:anywhere;text-align:right;color:#253148;white-space:pre-wrap}
+@media(max-width:640px){.order-detail-list{grid-template-columns:1fr}.order-detail-row b{flex-basis:32%}}
