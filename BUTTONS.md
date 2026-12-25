@@ -272,13 +272,13 @@ This section supersedes the historical inventory above when deciding what is pre
 
 **Admin (admin.html and assets/js/admin.js)**
 - Admin sign-in is protected by Supabase authentication and the admin-role check; Forgot password requests password recovery.
-- Sidebar modules: Dashboard, Orders, Customers, Products, Design & Layout, Offers & Coupons, Notifications, Payments, EMI Management, SIM / Recharge, Support inbox, Reports, Security, Recycle bin, Exports & backups and Settings.
+- Sidebar modules: Dashboard, Orders, Customers, Products, Design & Layout, Offers & Coupons, Notifications, Payments, WhatsApp enquiries, SIM / Recharge, Support inbox, Reports, Security, Recycle bin, Exports & backups, owner-only Super Admin and Team & access, and Settings.
 - Sidebar toggle, module navigation and sign out are present.
 - Current modules expose their implemented actions: refresh, order edit/status save, private reply, order soft-delete/restore, customer block/unblock, product add/edit/save, design/offer/maintenance save, customer notice, mark alert read, payment review/manual payment record, security diagnostic and CSV exports.
 
 ### Not present in the retained current implementation
 
-The following items appear in the historical inventory but are not current working controls/pages in the retained redesign: a full cart/checkout, public order-history/messages/alerts centre, operator/plan selector and live recharge, new-SIM activation, EMI application/approval, receipt/PDF generation, WhatsApp submission from every enquiry, customer-facing saved notes, language selector, social profile controls, product brand-filter chips, FAQ accordion, password visibility toggle, admin version library, order assignment/transfer, customer-account deletion, bulk archive purge, UPI checkout/payment gateway/refunds, PDF/JSON full-platform backup and restore, Google Search Console/trust/hosting tools. Do not display these as working features until their screens, backend permissions and handlers are implemented and tested.
+The following items remain outside the current implementation: a full cart/checkout, live operator recharge execution, new-SIM activation, EMI application or finance approval, receipt-specific PDFs, automatic WhatsApp Business inbound/outbound synchronization, customer-facing saved notes, language selector, social profile controls, FAQ accordion, admin version library, UPI payment gateway/refunds, full-platform backup and restore, Google Search Console/trust/hosting tools. The current PDF feature is a printable business-data report, not a restorable database backup. The finance section is enquiry-only and does not claim EMI/finance availability. Do not display these as working features until their screens, backend permissions and handlers are implemented and tested.
 
 ### Button colour and responsive styling
 
@@ -367,7 +367,7 @@ Manage customer | Opens account management actions for the selected customer.
 Archive account | Calls taj_admin_archive_customer; reversible, blocks customer sign-in, and records an audit log.
 Restore account | Calls taj_admin_restore_customer for an account archived with the ACCOUNT_ARCHIVED marker; restores sign-in and records an audit log.
 Transfer orders | Calls taj_admin_transfer_customer_orders after selecting another active customer and confirming. Database function rejects admin accounts and blocked/nonexistent destinations and writes an audit log.
-Delete account | Requires typing DELETE and confirming the exact email before calling taj_admin_delete_customer. The database function removes the customer's Auth account and retains their linked orders as archived/unassigned records. This is a destructive action.
+Delete account | Requires typing DELETE and confirming the exact email before calling taj_admin_delete_customer. The database function removes the customer's Auth account and moves all linked orders to the Recycle Bin. Orders remain recoverable for 30 days, then are automatically purged; admins can also permanently delete a recycled order immediately. This is a destructive action.
 Block / Unblock | Continues to call taj_admin_set_customer_blocked.
 Password visibility eye | Toggles the admin login password field locally.
 
@@ -441,3 +441,14 @@ Security and integration notes
 - The recharge form includes a WhatsApp request action that composes the customer/operator/number/plan/payment details for the shop's existing WhatsApp contact. This opens WhatsApp; it does not send a message automatically or execute a recharge.
 - Jio, Airtel, Vi and BSNL are available as operator choices, but live operator plan APIs and recharge execution are not connected. The catalogue is empty until the shop publishes verified current offers. Do not represent unverified plans, prices, benefits or availability as live. A recharge remains a shop-handled request, not an automatic operator transaction.
 - Verification performed: JavaScript syntax and source-level control checks. No live customer/admin browser test, actual UPI payment, WhatsApp send, operator recharge or Cloudflare deployment is claimed.
+
+
+## 2026-12-25 — Account deletion, retention, owner controls and WhatsApp finance enquiries
+
+- **Customer account deletion:** the Super Admin/customer management delete action requires typing DELETE and confirming the exact email. Supabase logs identified the former failure: foreign-key references from audit/payment records blocked Auth user deletion. The database relationships now preserve audit/payment records without requiring the deleted Auth user to remain. Linked orders are detached from the old account and moved into the Recycle Bin.
+- **Re-registration:** deleting the Auth user releases the email for a new registration. Supabase creates a new Auth user ID and customer profile for the new registration; the old account's orders are not automatically assigned to the new account.
+- **Recycle Bin:** restore clears both deleted and archived flags. A separate permanent-delete action is available for each recycled order. A daily Supabase Cron job runs at 02:15 UTC and purges orders whose deleted_at is at least 30 days old. Permanent order deletion cascades to linked payment submissions, messages and order history. Existing expired-order count was zero when this update was checked.
+- **Owner-only Super Admin:** owner dashboard includes active order, recycle-bin, customer and product totals, recent audit events, and links to Team & access, Recycle bin and exports.
+- **WhatsApp-only finance information:** EMI Management has been removed from the admin navigation. The storefront no longer advertises EMI availability or online finance applications. Customers can ask about Samsung Finance+, Bajaj Finserv, HDFC Bank or another provider via WhatsApp. The request is first saved as a `finance_enquiry` order and appears in the admin WhatsApp enquiries page; WhatsApp then opens with a prepared message for the customer to review and send. Actual lender availability and approval are not promised.
+- **PDF business-data report:** the admin Exports page offers a styled, selectable report for orders, customers, products, payments, conversations, order histories, audit events, alerts and notifications. It uses the browser print dialog; choose Save as PDF. This is not a database backup or restore.
+- **Verification limits:** JS syntax checks passed and Supabase constraints, RPC permissions, RLS read policies and Cron registration were queried. No real customer was deleted for testing, no email was re-registered, no PDF print dialog was run, no WhatsApp message was sent, and no full live browser/Cloudflare end-to-end test was performed.
